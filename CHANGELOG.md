@@ -1,5 +1,10 @@
 # Historia zmian Lanwatch
 
+## 1.8.1 — 2026-11-30
+
+- Tymczasowy adres i data DNS aktualizują się w monitorze bez przebudowania wiersza, aby nie przerywać edycji notatki ani nie gubić kursora.
+- Pełna paczka zawiera funkcje 1.8.0: zwarty dziennik zmian i wyszukiwalne, kopiowalne tymczasowe IP.
+
 ## 1.8.0 — 2026-11-30
 
 - Zwarta historia zmian: dane dodania, usunięcia i przywrócenia są domyślnie zwinięte, a szerokości kolumn i długie wartości nie rozciągają tabeli.

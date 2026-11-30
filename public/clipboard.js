@@ -24,6 +24,16 @@ function makeCopyButton(value, label) {
   });
   return button;
 }
+function temporaryAddressTitle(device) {
+  return `Ostatnio rozpoznane: ${device.temporaryIpCheckedAt?new Date(device.temporaryIpCheckedAt).toLocaleString('pl-PL'):'—'}. Kolejne sprawdzenia nadal używają nazwy hosta.`;
+}
+function refreshDeviceAddress(line,device) {
+  if(!line)return;
+  const address=device.ip||device.temporaryIp||'',temporary=!!address&&!device.ip;
+  if((line.querySelector('.device-ip-copy')?.textContent||'')===address && line.classList.contains('device-address-temporary')===temporary){
+    const marker=line.querySelector('.temporary-ip-label');if(marker)marker.title=temporaryAddressTitle(device);
+  }else line.replaceWith(makeDeviceAddress(device));
+}
 function makeDeviceAddress(device) {
   const line=document.createElement('div');line.className='device-address-line';
   const address=device.ip||device.temporaryIp;
@@ -39,6 +49,6 @@ function makeDeviceAddress(device) {
     catch(error){notify(error.message,'danger');}
     finally{button.disabled=false;setTimeout(()=>{if(button.isConnected){delete button.dataset.copied;button.title='Kliknij, aby skopiować adres IP';feedback.textContent='';}},1800);}
   });
-  if(temporary){const marker=document.createElement('small');marker.className='temporary-ip-label';marker.textContent='DNS · tymczasowe';marker.title=`Ostatnio rozpoznane: ${device.temporaryIpCheckedAt?new Date(device.temporaryIpCheckedAt).toLocaleString('pl-PL'):'—'}. Kolejne sprawdzenia nadal używają nazwy hosta.`;line.append(marker);}
+  if(temporary){const marker=document.createElement('small');marker.className='temporary-ip-label';marker.textContent='DNS · tymczasowe';marker.title=temporaryAddressTitle(device);line.append(marker);}
   line.prepend(button);line.append(feedback);return line;
 }

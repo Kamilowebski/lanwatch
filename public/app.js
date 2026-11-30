@@ -1337,6 +1337,7 @@ function updateVisibleDeviceStatuses() {
     const health = row.querySelector(".group-health-counts");
     if (health) updateGroupHealth(health, relatedDevices);
     const representative = relatedDevices[0];
+    if(relatedDevices.length===1)refreshDeviceAddress(row.querySelector(".device-address-line"),representative);
     const subjectLabel = row.dataset.subjectLabel;
     const summary = statusSummary(relatedDevices);
     row.dataset.status = relatedDevices.length===1&&pendingSingleRowPings.has(relatedDevices[0].id)?"checking":rowStatusColor(relatedDevices);
@@ -1477,6 +1478,7 @@ function createMonitorNoteCell(device) {
 }
 
 function updateMonitorStatus(row, device) {
+  refreshDeviceAddress(row.querySelector(".device-address-line"),device);
   if(pendingSingleRowPings.has(device.id))row.setAttribute("aria-busy","true");else row.removeAttribute("aria-busy");
   row.dataset.status = pendingSingleRowPings.has(device.id)?"checking":device.statusCheckedAt ? device.status : "unchecked";
   const status = row.querySelector(".monitor-status");
@@ -1547,7 +1549,7 @@ function renderMonitor() {
     unknown: "Nieustalony",
   };
   for (const device of monitoredDevices) {
-    const metadata = JSON.stringify([device.id, device.hostName, device.ip,device.temporaryIp,device.temporaryIpCheckedAt, device.category,
+    const metadata = JSON.stringify([device.id, device.hostName, device.ip, device.category,
       device.groupName, device.location,device.tags, device.notifyOnline, device.notifyOffline, device.monitorAutomatic, dependencyReasons.get(device.id),
       pendingMonitorUpdates.has(device.id)]);
     const existing = previousRows.get(String(device.id));
@@ -1703,7 +1705,7 @@ function inventoryMetadataChanged(nextDevices) {
   const metadata = (item) => JSON.stringify([
     item.hostName,
     item.favorite,
-    item.ip,item.temporaryIp,item.temporaryIpCheckedAt,
+    item.ip,item.temporaryIp,
     item.groupName,
     item.location,
     item.categoryId,
