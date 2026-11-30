@@ -96,7 +96,7 @@ async function runBackup(manual=false) {
 }
 
 async function checkDevice(device, priority = false) {
-  const key = `${device.id}:${device.hostName}:${device.ip}`;
+  const key = `${device.auditUid || device.id}:${device.id}:${device.hostName}:${device.ip}`;
   if (activePings.has(key)) {
     if (priority) {
       const index = pingWaiters.findIndex(item => item.key === key);
@@ -131,7 +131,7 @@ async function checkDevice(device, priority = false) {
         checkedAt: new Date().toISOString(),
       };
       const current = getDevice(device.id);
-      if (current && current.hostName === device.hostName && current.ip === device.ip) {
+      if (current && current.auditUid === device.auditUid && current.hostName === device.hostName && current.ip === device.ip) {
         saveDeviceStatus(device.id, checkedResult);
       }
       return checkedResult;

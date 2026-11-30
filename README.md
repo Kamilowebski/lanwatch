@@ -519,3 +519,22 @@ Brak pomiarów jest oznaczony kreską, a okres ucięty retencją ma wyraźny kom
 Wynik porównania można dołączyć do wydruku PDF, pozostawiając tę sekcję otwartą.
 
 Wszystkie nowe dane są w bazie SQLite i pełnych kopiach. CSV ewidencji ich nie przenosi.
+
+### Tymczasowy adres IPv4 z DNS (1.8.0)
+
+Jeżeli maszyna nie ma wpisanego stałego IP, sprawdzenie nazwy hosta zapamiętuje
+rozpoznany prywatny IPv4. Adres pojawia się pod nazwą z oznaczeniem **DNS · tymczasowe**,
+można go skopiować i wyszukać w ewidencji, monitorze oraz wyborze zależności.
+Podpowiedź przy oznaczeniu pokazuje datę ostatniego rozpoznania.
+
+Nie jest to zmiana pola IP maszyny: kolejne sprawdzenia nadal zaczynają od nazwy
+hosta i ponownego rozpoznania DNS. Adres zostaje odświeżony także wtedy, gdy DNS
+zadziałał, ale ICMP nie odpowiedziało. Po błędzie DNS pozostaje ostatni znany adres
+z dawną datą; nie dowodzi on bieżącego przypisania. Dane przetrwają restart.
+Zmiana nazwy hosta lub wpisanego IP usuwa tymczasowy adres wraz z bieżącym statusem.
+Stały IP, jeśli jest wpisany, nadal ma pierwszeństwo. CSV i szablony nie promują
+tymczasowego adresu do stałego IP.
+
+W historii zmian pełne dane dodanej, usuniętej lub przywróconej maszyny rozwija
+się przyciskiem „Pokaż dane maszyny”. Długie pola mają ograniczony obszar
+przewijania i nie powiększają całej tabeli.

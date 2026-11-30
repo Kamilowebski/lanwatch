@@ -44,17 +44,18 @@
       const result=await api(`/api/device-changes?${params}`);if(token!==changesVersion)return;
       for(const item of result.items) {
         const row=document.createElement('tr');
-        for(const text of [new Date(item.recordedAt).toLocaleString('pl-PL'),item.hostName,actions[item.action]||item.action]) {
-          const cell=document.createElement('td');cell.textContent=text;row.append(cell);
+        for(const [index,text] of [new Date(item.recordedAt).toLocaleString('pl-PL'),item.hostName,actions[item.action]||item.action].entries()) {
+          const cell=document.createElement('td');if(index===1){const host=document.createElement('span');host.className='change-host';host.textContent=text;host.title=text;cell.append(host);}else cell.textContent=text;row.append(cell);
         }
-        const cell=document.createElement('td');
+        const cell=document.createElement('td'),changes=document.createElement('div');changes.className='change-detail-list';
         for(const change of item.changes) {
           const detail=document.createElement('details'),summary=document.createElement('summary');
           summary.textContent=fieldNames[change.field] || change.field;
           const before=document.createElement('p'),after=document.createElement('p');
           before.textContent=`Przed: ${display(change.before)}`;after.textContent=`Po: ${display(change.after)}`;
-          detail.append(summary,before,after);cell.append(detail);
+          detail.append(summary,before,after);changes.append(detail);
         }
+        if(['create','delete','restore'].includes(item.action)){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=`Pokaż dane maszyny · ${item.changes.length} pól`;detail.className='change-snapshot';detail.append(summary,changes);cell.append(detail);}else cell.append(changes);
         row.append(cell);$('changes-list').append(row);
       }
       nextChanges=result.nextBefore;more.hidden=!nextChanges;
@@ -132,7 +133,7 @@
       node.append(svgElement('circle',{cx:14,cy:20,r:4}));
       const title=device.hostName.length>24?device.hostName.slice(0,23)+'…':device.hostName;
       node.append(svgElement('text',{x:27,y:24,class:'map-host'},title));
-      node.append(svgElement('text',{x:14,y:47,class:'map-meta'},device.ip || device.location));
+      node.append(svgElement('text',{x:14,y:47,class:'map-meta'},device.ip || device.temporaryIp || device.location));
       node.append(svgElement('title',{},`${device.hostName} · ${device.category} · ${device.status}`));
       const open=()=>{mapDialog.close();openDeviceDetails(device);};
       node.addEventListener('mouseenter',()=>emphasize(device.id));node.addEventListener('mouseleave',()=>emphasize(null));node.addEventListener('focus',()=>emphasize(device.id));node.addEventListener('blur',()=>emphasize(null));

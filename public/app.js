@@ -331,7 +331,7 @@ function renderDependencyOptions() {
   const query = elements.dependencySearch.value.trim().toLocaleLowerCase("pl");
   const availableDevices = devices.filter((device) => device.id !== dependencyCurrentDeviceId);
   const matchingDevices = availableDevices.filter((device) => containsQuery(
-    [device.hostName, device.groupName, device.ip, device.location, device.category],
+    [device.hostName, device.groupName, device.ip,device.temporaryIp, device.location, device.category],
     query,
   ));
   elements.dependencyOptions.replaceChildren();
@@ -369,7 +369,7 @@ function renderDependencyOptions() {
       meta.className = "dependency-option-meta";
       meta.textContent = [
         device.groupName,
-        device.ip || "bez IP",
+        device.ip || device.temporaryIp || "bez IP",
         device.location,
       ].filter(Boolean).join(" · ");
       details.append(host, meta);
@@ -424,7 +424,7 @@ function renderDependencyManager() {
     .filter((device) =>
       device.id !== dependencyEditorDeviceId && !stagedDependencyIds.has(device.id))
     .filter((device) => containsQuery(
-      [device.hostName, device.groupName, device.ip, device.location, device.category],
+      [device.hostName, device.groupName, device.ip,device.temporaryIp, device.location, device.category],
       query,
     ))
     .sort((left, right) => left.hostName.localeCompare(right.hostName, "pl"));
@@ -447,7 +447,7 @@ function renderDependencyManager() {
       const meta = document.createElement("small");
       meta.textContent = [
         device.groupName,
-        device.ip || "bez IP",
+        device.ip || device.temporaryIp || "bez IP",
         device.location,
       ].filter(Boolean).join(" · ");
       details.append(name, meta);
@@ -586,7 +586,7 @@ function matchesDeviceQuery(group, query) {
     ...group.devices.flatMap((device) => [
       device.hostName,
       device.groupName,
-      device.ip,
+      device.ip,device.temporaryIp,
       device.location,
       device.category, ...(device.tags||[]),
     ]),
@@ -858,7 +858,7 @@ function openDeviceDetails(device) {
   const devicesById = new Map(devices.map((item) => [item.id, item]));
   const detailValues = [
     ["Nazwa hosta", device.hostName],
-    ["Adres IP", device.ip],
+    ["Adres IP", device.ip],...(device.temporaryIp?[["Tymczasowy IPv4 z DNS",device.temporaryIp]]:[]),
     ["Grupa", device.groupName],
     ["Lokalizacja", device.location],
     ["Typ", device.category],
@@ -875,7 +875,7 @@ function openDeviceDetails(device) {
     term.textContent = label;
     const description = document.createElement("dd");
     description.textContent = value || "—";
-    if (["Nazwa hosta","Adres IP"].includes(label)) {
+    if (["Nazwa hosta","Adres IP","Tymczasowy IPv4 z DNS"].includes(label)) {
       description.classList.add("device-copy-value");
       const text=document.createElement("span");text.textContent=value || "—";
       description.replaceChildren(text,makeCopyButton(value,`Kopiuj ${label === "Nazwa hosta" ? "host" : "IP"}: ${device.hostName}`));
@@ -1547,7 +1547,7 @@ function renderMonitor() {
     unknown: "Nieustalony",
   };
   for (const device of monitoredDevices) {
-    const metadata = JSON.stringify([device.id, device.hostName, device.ip, device.category,
+    const metadata = JSON.stringify([device.id, device.hostName, device.ip,device.temporaryIp,device.temporaryIpCheckedAt, device.category,
       device.groupName, device.location,device.tags, device.notifyOnline, device.notifyOffline, device.monitorAutomatic, dependencyReasons.get(device.id),
       pendingMonitorUpdates.has(device.id)]);
     const existing = previousRows.get(String(device.id));
@@ -1703,7 +1703,7 @@ function inventoryMetadataChanged(nextDevices) {
   const metadata = (item) => JSON.stringify([
     item.hostName,
     item.favorite,
-    item.ip,
+    item.ip,item.temporaryIp,item.temporaryIpCheckedAt,
     item.groupName,
     item.location,
     item.categoryId,

@@ -1,5 +1,14 @@
 # Historia zmian Lanwatch
 
+## 1.8.0 — 2026-11-30
+
+- Zwarta historia zmian: dane dodania, usunięcia i przywrócenia są domyślnie zwinięte, a szerokości kolumn i długie wartości nie rozciągają tabeli.
+- Tymczasowy IPv4 z ostatniego rozpoznania DNS dla maszyn bez wpisanego IP: widoczny i kopiowalny w ewidencji oraz monitorze, dostępny w wyszukiwaniu i szczegółach.
+- Tymczasowy IP nie zmienia stałego adresu ewidencji, nie trafia do CSV jako stałe IP i nie jest używany zamiast nazwy w następnych sprawdzeniach. Każda kolejna próba ponownie rozpoznaje host.
+- Test odrzucania zbyt dużego JSON obsługuje również wcześniejsze zamknięcie połączenia przez serwer i sprawdza potwierdzenie HTTP 413 w logu.
+- Trwające pingi rozróżniają trwałe identyfikatory maszyn, aby wynik starego wpisu nie trafił do nowej maszyny po ponownym użyciu numeru ID.
+- Ostatni rozpoznany adres z datą pozostaje po błędzie DNS i restarcie; nowa odpowiedź go aktualizuje, a zmiana hosta lub stałego IP resetuje.
+
 ## 1.7.2 — 2026-11-25
 
 - Poprawione sprzątanie procesu serwera w teście bezpieczeństwa HTTP na Windows: zakończenie sygnałem jest rozpoznawane bez ponownego oczekiwania na zakończony proces.

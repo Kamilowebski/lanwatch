@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { DatabaseSync } = require("node:sqlite");
+const {isPrivateAddress}=require("./ping");
 
 const databasePath = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
@@ -117,6 +118,12 @@ if (!deviceStatusColumns.some((column) => column.name === "latency_ms")) {
   database.exec("ALTER TABLE device_status ADD COLUMN latency_ms REAL");
 }
 
+if(!deviceStatusColumns.some(column=>column.name==='resolved_ip'))database.exec("ALTER TABLE device_status ADD COLUMN resolved_ip TEXT NOT NULL DEFAULT ''");
+if(!deviceStatusColumns.some(column=>column.name==='resolved_at'))database.exec("ALTER TABLE device_status ADD COLUMN resolved_at TEXT NOT NULL DEFAULT ''");
+for(const row of database.prepare("SELECT s.device_id,s.target,s.checked_at FROM device_status s JOIN devices d ON d.id=s.device_id WHERE d.ip='' AND s.resolved_ip=''").all()){
+ if(isPrivateAddress(row.target))database.prepare('UPDATE device_status SET resolved_ip=?,resolved_at=? WHERE device_id=?').run(row.target,row.checked_at,row.device_id);
+}
+
 database.exec(`
   INSERT OR IGNORE INTO locations (name)
   SELECT DISTINCT location FROM devices WHERE trim(location) <> '';
@@ -159,7 +166,7 @@ function getDevice(id) {
       d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
-      ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs,
+      ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
       COALESCE(m.enabled, 0) AS monitorEnabled, COALESCE(m.automatic, 0) AS monitorAutomatic,
       COALESCE(m.notify_online, 0) AS notifyOnline,
       COALESCE(m.notify_offline, 0) AS notifyOffline, COALESCE(m.note, '') AS monitorNote
@@ -229,7 +236,7 @@ function getDevices() {
       d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
-      ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs,
+      ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
       COALESCE(m.enabled, 0) AS monitorEnabled, COALESCE(m.automatic, 0) AS monitorAutomatic,
       COALESCE(m.notify_online, 0) AS notifyOnline,
       COALESCE(m.notify_offline, 0) AS notifyOffline, COALESCE(m.note, '') AS monitorNote
@@ -280,6 +287,7 @@ const monitorSettingsStore = require("./monitoring").createMonitorStore(database
 function getMonitorSettings() { return monitorSettingsStore.get(); }
 function setMonitorSettings(value) { return monitorSettingsStore.set(value); }
 function failureState(device) {
+  if(device.ip){device.temporaryIp='';device.temporaryIpCheckedAt='';}
   device.tags = machineTools.tags(device.id);
   device.failureStreak = database.prepare("SELECT streak FROM monitor_failures WHERE device_id=?").get(device.id)?.streak || 0;
   device.notificationStatus = device.status === "offline" && device.failureStreak < getMonitorSettings().failureThreshold ? "unknown" : device.status;
@@ -304,16 +312,19 @@ function saveDeviceStatus(deviceId, result) {
   database.prepare(`INSERT INTO monitor_failures(device_id,streak) VALUES(?,?)
     ON CONFLICT(device_id) DO UPDATE SET streak=CASE WHEN excluded.streak=1 THEN MIN(streak+1,1000000) ELSE 0 END`).run(deviceId,result.status==='offline'?1:0);
   workspaceStore.recordStatus(deviceId,result.status,result.checkedAt,getMonitorSettings().failureThreshold,database.prepare("SELECT streak FROM monitor_failures WHERE device_id=?").get(deviceId).streak);
+  const resolved=!database.prepare('SELECT ip FROM devices WHERE id=?').get(deviceId)?.ip && isPrivateAddress(result.target) ? result.target : '';
   database.prepare(`
-    INSERT INTO device_status (device_id, status, checked_at, replies, target, message, latency_ms)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO device_status (device_id, status, checked_at, replies, target, message, latency_ms,resolved_ip,resolved_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?,?,?)
     ON CONFLICT(device_id) DO UPDATE SET
       status = excluded.status,
       checked_at = excluded.checked_at,
       replies = excluded.replies,
       target = excluded.target,
       message = excluded.message,
-      latency_ms = excluded.latency_ms
+      latency_ms = excluded.latency_ms,
+      resolved_ip=CASE WHEN excluded.resolved_ip<>'' THEN excluded.resolved_ip ELSE device_status.resolved_ip END,
+      resolved_at=CASE WHEN excluded.resolved_ip<>'' THEN excluded.resolved_at ELSE device_status.resolved_at END
   `).run(
     deviceId,
     result.status,
@@ -322,6 +333,7 @@ function saveDeviceStatus(deviceId, result) {
     result.target,
     result.message,
     result.latencyMs ?? null,
+    resolved,resolved?result.checkedAt:'',
   );
   database.prepare(`
     INSERT INTO device_history (device_id, status, checked_at, replies, target, message, latency_ms)
@@ -696,6 +708,8 @@ function restoreDevice(trashId) {
   database.prepare('DELETE FROM device_changes WHERE device_uid=?').run(restored.auditUid);
   database.prepare('UPDATE devices SET audit_uid=?,favorite=? WHERE id=?').run(archived.uid,Number(device.favorite),restored.id);
   for(const [table,items] of Object.entries(rows)){if(!items.length)continue;const keys=Object.keys(items[0]).filter(key=>key!=='id');const insert=database.prepare(`INSERT INTO ${table} (${keys.join(',')}) VALUES (${keys.map(()=>'?').join(',')})`);for(const row of items)insert.run(...keys.map(key=>key==='device_id'?restored.id:row[key]));}
+  const oldStatus=rows.device_status?.[0];
+  if(!device.ip && oldStatus && !oldStatus.resolved_ip && isPrivateAddress(oldStatus.target))database.prepare('UPDATE device_status SET resolved_ip=?,resolved_at=? WHERE device_id=?').run(oldStatus.target,oldStatus.checked_at,restored.id);
   const pending=database.prepare('SELECT a.id AS a,b.id AS b,l.from_uid,l.to_uid FROM trash_links l JOIN devices a ON a.audit_uid=l.from_uid JOIN devices b ON b.audit_uid=l.to_uid').all();
   const affected=new Map(pending.filter(link=>link.a!==restored.id).map(link=>[link.a,inventorySnapshot(getDevice(link.a))]));
   for(const link of pending){database.prepare('INSERT OR IGNORE INTO device_dependencies VALUES(?,?)').run(link.a,link.b);database.prepare('DELETE FROM trash_links WHERE from_uid=? AND to_uid=?').run(link.from_uid,link.to_uid);}

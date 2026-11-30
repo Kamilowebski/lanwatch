@@ -26,16 +26,19 @@ function makeCopyButton(value, label) {
 }
 function makeDeviceAddress(device) {
   const line=document.createElement('div');line.className='device-address-line';
-  if(!device.ip)return line;
+  const address=device.ip||device.temporaryIp;
+  if(!address)return line;
+  const temporary=!device.ip;line.classList.toggle('device-address-temporary',temporary);
   const button=document.createElement('button');button.type='button';button.className='device-ip-copy';
-  button.textContent=device.ip;button.title='Kliknij, aby skopiować adres IP';
-  const label=`Kopiuj IP ${device.ip}: ${device.hostName}`;button.setAttribute('aria-label',label);
+  button.textContent=address;button.title='Kliknij, aby skopiować adres IP';
+  const label=`Kopiuj IP ${address}: ${device.hostName}`;button.setAttribute('aria-label',label);
   const feedback=document.createElement('span');feedback.className='visually-hidden';feedback.setAttribute('role','status');
   button.addEventListener('click',async event=>{
     event.stopPropagation();if(button.disabled)return;button.disabled=true;
-    try{await copyPlainText(device.ip,button);button.dataset.copied='true';feedback.textContent=`Skopiowano ${device.ip}`;button.title='Adres IP skopiowany';}
+    try{await copyPlainText(address,button);button.dataset.copied='true';feedback.textContent=`Skopiowano ${address}`;button.title='Adres IP skopiowany';}
     catch(error){notify(error.message,'danger');}
     finally{button.disabled=false;setTimeout(()=>{if(button.isConnected){delete button.dataset.copied;button.title='Kliknij, aby skopiować adres IP';feedback.textContent='';}},1800);}
   });
-  line.append(button,feedback);return line;
+  if(temporary){const marker=document.createElement('small');marker.className='temporary-ip-label';marker.textContent='DNS · tymczasowe';marker.title=`Ostatnio rozpoznane: ${device.temporaryIpCheckedAt?new Date(device.temporaryIpCheckedAt).toLocaleString('pl-PL'):'—'}. Kolejne sprawdzenia nadal używają nazwy hosta.`;line.append(marker);}
+  line.prepend(button);line.append(feedback);return line;
 }
