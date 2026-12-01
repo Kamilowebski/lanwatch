@@ -138,3 +138,6 @@ body { min-width:360px; font-size:14px; }
 :root[data-theme=dark] .dashboard-icon.icon-green { background:#37a875; }
 :root[data-theme=dark] .dashboard-icon.icon-red { background:#d65b57; }
 :root[data-theme=dark] .dashboard-icon.icon-violet { background:#9985cd; }
+:root[data-theme=dark] #inventory-view .btn-primary,
+:root[data-theme=dark] #device-dialog .dialog-actions .btn-primary,
+:root[data-theme=dark] .settings-card .btn-primary { color:#102b32; --bs-btn-hover-color:#102b32; }
