@@ -10,6 +10,7 @@ const { monitorEventLoopDelay } = require("node:perf_hooks");
 const databaseFile = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(__dirname,"data","lanwatch.sqlite");
 const diagnostics = require("./diagnostics").createLogger(path.join(path.dirname(databaseFile),"logs"));
 const {
+  getTigerVncSettings, updateTigerVncSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,workspaceStore,backupDatabase, getMonitorSettings,setMonitorSettings,
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
   importDeviceRows, bulkUpdateDevices,
@@ -39,6 +40,7 @@ const {
 const { pingLocalTarget } = require("./ping");
 const { parseDeviceCsv, exportDeviceCsv } = require("./device-csv");
 const { startVncTunnel } = require("./terminal");
+const { validateViewerPath, startTigerVnc } = require("./vnc");
 
 const port = Number(process.env.PORT) || 3000;
 const host = "127.0.0.1";
@@ -59,6 +61,7 @@ const staticFiles = {
   "/snippets.js": {file:"snippets.js",type:"text/javascript; charset=utf-8"},
   "/report.js": {file:"report.js",type:"text/javascript; charset=utf-8"},
   "/diagnostics.js": { file: "diagnostics.js", type: "text/javascript; charset=utf-8" },
+  "/tigervnc.js": { file: "tigervnc.js", type: "text/javascript; charset=utf-8" },
   "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
   "/modern.css": { file: "modern.css", type: "text/css; charset=utf-8" },
   "/styles.css": { file: "styles.css", type: "text/css; charset=utf-8" },
@@ -303,12 +306,12 @@ function isLocalOrigin(request) {
   }
 }
 
-function assertLocalTerminalRequest(request) {
+function assertLocalTerminalRequest(request, feature = "Funkcje SSH") {
   if (
     !isLoopbackAddress(request.socket.remoteAddress) ||
     !isLocalOrigin(request)
   ) {
-    throw new HttpError(403, "Funkcje SSH są dostępne wyłącznie lokalnie z aplikacji Lanwatch.");
+    throw new HttpError(403, `${feature} są dostępne wyłącznie lokalnie z aplikacji Lanwatch.`);
   }
 }
 
@@ -530,6 +533,22 @@ async function handleApi(request, response, pathname) {
     sendJson(response,200,{active:backupActive,error:lastBackupError,count:names.length,directory,
       latestFile:latest,lastSuccessAt:stat?.mtime.toISOString() || null});
     return;
+  }
+  if (pathname === "/api/tigervnc/settings" && request.method === "GET") {
+    sendJson(response, 200, getTigerVncSettings()); return;
+  }
+  if (pathname === "/api/tigervnc/settings" && request.method === "PUT") {
+    assertLocalTerminalRequest(request, "Ustawienia TigerVNC");
+    const body = await readJson(request);
+    const executablePath = validateViewerPath(body?.executablePath);
+    sendJson(response, 200, updateTigerVncSettings(executablePath)); return;
+  }
+  const tigerVncMatch = pathname.match(/^\/api\/devices\/(\d+)\/tigervnc$/);
+  if (tigerVncMatch && request.method === "POST") {
+    assertLocalTerminalRequest(request, "Funkcje TigerVNC");
+    const device = getDevice(Number(tigerVncMatch[1]));
+    if (!device) throw new HttpError(404, "Nie znaleziono maszyny.");
+    sendJson(response, 200, await startTigerVnc(device, getTigerVncSettings().executablePath)); return;
   }
   if (pathname === "/api/settings" && request.method === "GET") {
     sendJson(response, 200, getAppSettings());

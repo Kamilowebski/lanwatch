@@ -1032,6 +1032,11 @@ function renderDeviceRow(device, isGroupMember = false) {
   remove.type = "button";
   remove.textContent = "Usuń";
   remove.addEventListener("click", () => removeDevice(device));
+  const tigerVnc = document.createElement("button");
+  tigerVnc.type = "button"; tigerVnc.className = "row-action"; tigerVnc.textContent = "TigerVNC";
+  tigerVnc.title = isTerminalDevice(device) ? "Otwórz TigerVNC przez gotowy tunel SSH (localhost:5900)" : "Otwórz TigerVNC dla tej maszyny";
+  tigerVnc.addEventListener("click", () => window.launchTigerVnc(device, tigerVnc));
+  actionsCell.append(tigerVnc);
   actionsCell.append(manageDependencies, edit, remove);
   const menu = document.createElement("div");
   menu.className = "device-action-menu";

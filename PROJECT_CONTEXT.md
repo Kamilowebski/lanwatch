@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-01, wersja 1.9.1.
+Ostatnia aktualizacja: 2026-12-01, wersja 1.10.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -85,3 +85,25 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 - Sprawdzono w Chromium metadane autora/opisu/tytułu, poprawną odpowiedź SVG
   oraz domyślne rozwinięcie obu legend i ręczne zwijanie.
 - Powtórzono scenariusz widoków, filtrów, obu motywów i szerokości 1440/1024/390.
+
+## TigerVNC od 1.10.0 — ważne rozróżnienie
+
+- Żądanie właściciela: przycisk TigerVNC w menu trzech kropek i konfigurowalna
+  ścieżka do programu w osobnej sekcji Konfiguracja → TigerVNC.
+- Wyraźne doprecyzowanie: **Terminale nie łączą się bezpośrednio po IP/hoście**.
+  Najpierw użytkownik otwiera istniejącą akcję „Tunel VNC” i loguje się przez SSH
+  w PowerShell. Dopiero TigerVNC łączy się do `localhost::5900` (jawny port TCP).
+- `vnc.js` sprawdza lokalny port 127.0.0.1:5900 przed uruchomieniem dla Terminala.
+  Sprawdzenie wykrywa nasłuch, nie identyfikuje docelowego terminala: użytkownik
+  ma zamknąć poprzedni tunel przed przełączeniem. Nie uruchamiamy SSH automatycznie.
+- Pozostałe kategorie: stały IP albo nowo rozpoznany prywatny IPv4 z hosta.
+- `app_settings.tigervnc_path`, endpoint `/api/tigervnc/settings` GET/PUT;
+  uruchomienie `/api/devices/:id/tigervnc` POST. Operacje natywne i zapis wymagają
+  lokalnego, zgodnego Origin tak samo jak SSH. Nie naruszać istniejącego /api/settings.
+- Ścieżka do lokalnego vncviewer.exe/tigervncviewer.exe, bez argumentów i UNC.
+  `spawn` bez powłoki, osobna tablica argumentów, widoczne okno, tylko Windows.
+- Program otwiera się na komputerze serwera; hasła i nawiązanie połączenia
+  obsługuje TigerVNC, aplikacja potwierdza jedynie start procesu.
+- Weryfikacja: 81 testów Node (w tym 6 nowych), VM sprawdza uruchamianie Windows,
+  test HTTP trwałość ustawień i Origin; Chromium sprawdza formularz i menu.
+  Rzeczywistego okna TigerVNC/PowerShell na Windows nie uruchamiano w środowisku Linux.

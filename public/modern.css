@@ -141,3 +141,4 @@ body { min-width:360px; font-size:14px; }
 :root[data-theme=dark] #inventory-view .btn-primary,
 :root[data-theme=dark] #device-dialog .dialog-actions .btn-primary,
 :root[data-theme=dark] .settings-card .btn-primary { color:#102b32; --bs-btn-hover-color:#102b32; }
+#settings-tigervnc .settings-form>small { display:block; margin-top:12px; color:var(--muted); line-height:1.6; }

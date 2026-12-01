@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.9.1** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.10.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -552,6 +552,32 @@ tymczasowego adresu do stałego IP.
 W historii zmian pełne dane dodanej, usuniętej lub przywróconej maszyny rozwija
 się przyciskiem „Pokaż dane maszyny”. Długie pola mają ograniczony obszar
 przewijania i nie powiększają całej tabeli.
+
+## TigerVNC (Windows)
+
+Zainstaluj **TigerVNC Viewer** na komputerze, na którym działa serwer Lanwatch.
+W **Konfiguracja → TigerVNC** wpisz pełną ścieżkę, np.
+`C:\Program Files\TigerVNC\vncviewer.exe`, bez cudzysłowów i argumentów, i kliknij
+**Zapisz**. Wyczyszczenie i zapisanie pola wyłącza uruchamianie. Ścieżka pozostaje
+w bazie danych, także po restarcie i w kopiach zapasowych.
+
+Przy maszynie wybierz **⋯ → TigerVNC**:
+
+- **Terminal:** najpierw wybierz **Tunel VNC** i zaloguj się przez SSH w otwartym
+  PowerShell. Potem przycisk TigerVNC uruchamia Viewer do `localhost` na porcie
+  **5900** (argument programu `localhost::5900`, z jawnym portem TCP).
+  Aplikacja sprawdza, czy port nasłuchuje; jeśli nie, pokaże instrukcję otwarcia tunelu.
+  Port może należeć do wcześniejszego tunelu: zamknij poprzedni przed zmianą
+  terminala i upewnij się, że tunel prowadzi do właściwej maszyny.
+- **Inne kategorie:** Viewer łączy się bezpośrednio do wpisanego IP, a bez niego
+  do prywatnego IPv4 rozpoznanego z nazwy hosta. Domyślny port VNC: **5900**.
+  Zapamiętane tymczasowe IP nie zastępuje aktualnego rozpoznania DNS.
+
+Program uruchamia się **na komputerze z serwerem**, nie na innym komputerze
+przeglądarki. Aplikacja nie instaluje Viewera i nie przechowuje hasła VNC;
+uwierzytelnianie odbywa się w samym TigerVNC. Komunikat „uruchomiono” potwierdza
+start programu, a nie zestawienie połączenia. Na systemach innych niż Windows
+przycisk zwraca informację o braku obsługi uruchamiania.
 
 ## Autor
 

@@ -307,6 +307,15 @@ function updateSshUser(sshUser) {
   return getAppSettings();
 }
 
+function getTigerVncSettings() {
+  return { executablePath: database.prepare("SELECT value FROM app_settings WHERE key='tigervnc_path'").get()?.value || '' };
+}
+
+function updateTigerVncSettings(executablePath) {
+  database.prepare("INSERT INTO app_settings(key,value) VALUES('tigervnc_path',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(executablePath);
+  return getTigerVncSettings();
+}
+
 function saveDeviceStatus(deviceId, result) {
   withTransaction(() => {
   database.prepare(`INSERT INTO monitor_failures(device_id,streak) VALUES(?,?)
@@ -808,6 +817,7 @@ function backupDatabase(manual=false) {
 const snippetStore = require("./snippets").createSnippetStore(database);
 
 module.exports = {
+  getTigerVncSettings, updateTigerVncSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,
   workspaceStore,
   getMonitorSettings,setMonitorSettings,

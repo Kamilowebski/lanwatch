@@ -1,5 +1,14 @@
 # Historia zmian Lanwatch
 
+## 1.10.0 — 2026-12-01
+
+- TigerVNC w menu trzech kropek każdej maszyny; Viewer uruchamia się na komputerze z serwerem Lanwatch.
+- Konfiguracja → TigerVNC: zapis ścieżki do vncviewer.exe; puste pole wyłącza uruchamianie, ustawienie jest częścią bazy i kopii.
+- Terminale: połączenie wyłącznie przez istniejący tunel SSH do localhost:5900. Brak nasłuchującego portu wyświetla instrukcję otwarcia „Tunel VNC” i zalogowania się w PowerShell.
+- Pozostałe kategorie: połączenie bezpośrednio do prywatnego IPv4, z pierwszeństwem wpisanego IP i rozpoznaniem nazwy przy jego braku; tymczasowe IP nie zastępuje nowego DNS.
+- Uruchamianie bez powłoki, z osobną tablicą argumentów. Ścieżki do innych programów, argumenty w ścieżce i obce źródła żądań są odrzucane.
+- Dodano testy ścieżek, argumentów procesu, zachowania terminali, błędów i trwałości ustawienia.
+
 ## 1.9.1 — 2026-12-01
 
 - Dodano lokalną ikonę karty przeglądarki SVG, spójną ze znakiem Lanwatch.
