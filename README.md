@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.9.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.9.1** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -16,7 +16,8 @@ i **Windows PowerShell**. Biblioteka komend służy wyłącznie do kopiowania te
 ## Interfejs
 
 Ekran Maszyny pokazuje podsumowanie, szybkie filtry i wyszukiwarkę. Dodatkowe
-opcje rozwiniesz przez **Filtry i grupowanie**, **Narzędzia** lub **Legendę statusów**.
+opcje rozwiniesz przez **Filtry i grupowanie** i **Narzędzia**.
+**Legenda statusów** jest domyślnie rozwinięta w Maszynach i Monitorze; można ją zwinąć.
 Licznik przy filtrach informuje o aktywnych ograniczeniach również po ich zwinięciu.
 
 Zapisane widoki są domyślnie ukryte. Przełącznik **Konfiguracja → Wygląd → Zapisane
@@ -551,3 +552,7 @@ tymczasowego adresu do stałego IP.
 W historii zmian pełne dane dodanej, usuniętej lub przywróconej maszyny rozwija
 się przyciskiem „Pokaż dane maszyny”. Długie pola mają ograniczony obszar
 przewijania i nie powiększają całej tabeli.
+
+## Autor
+
+**Kamilowebski** · [GitHub](https://github.com/Kamilowebski) · licencja MIT.

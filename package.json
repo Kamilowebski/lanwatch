@@ -1,6 +1,6 @@
 {
   "name": "lanwatch",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "private": true,
   "description": "Ewidencja maszyn w lokalnej sieci",
   "scripts": {
@@ -10,5 +10,6 @@
   "engines": {
     "node": ">=22.13.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "author": "Kamilowebski"
 }

@@ -45,6 +45,7 @@ const host = "127.0.0.1";
 const {isPaused: isMonitorPaused} = require("./monitoring");
 const publicDirectory = path.join(__dirname, "public");
 const staticFiles = {
+  "/favicon.svg": { file: "favicon.svg", type: "image/svg+xml; charset=utf-8" },
   "/": { file: "index.html", type: "text/html; charset=utf-8" },
   "/vendor/bootstrap-5.3.8.min.css": {file:"vendor/bootstrap-5.3.8.min.css",type:"text/css; charset=utf-8"},
   "/clipboard.js": {file:"clipboard.js",type:"text/javascript; charset=utf-8"},

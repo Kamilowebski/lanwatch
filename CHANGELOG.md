@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.9.1 — 2026-12-01
+
+- Dodano lokalną ikonę karty przeglądarki SVG, spójną ze znakiem Lanwatch.
+- Uzupełniono tytuł strony, opis, autora Kamilowebski, nazwę aplikacji, słowa kluczowe i kolory przeglądarki. Lokalny panel ma znacznik noindex/nofollow.
+- Legenda statusów w Maszynach i Monitorze jest domyślnie rozwinięta, z możliwością zwinięcia.
+- Release zawiera również uproszczony interfejs 1.9.0 i przełącznik zapisanych widoków.
+
 ## 1.9.0 — 2026-12-01
 
 - Nowy wspólny wygląd: morski akcent, spokojniejsze tła, czytelniejsza nawigacja, formularze i okna dialogowe w jasnym i ciemnym motywie.

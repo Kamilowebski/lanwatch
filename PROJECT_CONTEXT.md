@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-01, wersja 1.9.0.
+Ostatnia aktualizacja: 2026-12-01, wersja 1.9.1.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -38,7 +38,10 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 ## Interfejs od 1.9.0
 
 - Mniej elementów widocznych jednocześnie. Wyszukiwarka i szybkie filtry zawsze
-  dostępne; dodatkowe filtry, CSV/mapa, legenda oraz pauza monitora rozwijane.
+  dostępne; dodatkowe filtry, CSV/mapa oraz pauza monitora domyślnie zwinięte.
+- Od 1.9.1 legenda statusów w obu zakładkach jest domyślnie rozwinięta.
+- Ikona karty: `public/favicon.svg`; metadane opisu i autora Kamilowebski
+  w `public/index.html`. Panel lokalny ma noindex/nofollow.
 - Podsumowanie w jednym spokojnym pasku. Wspólny motyw w `public/modern.css`
   nakładany po bazowym `styles.css`, jasny/ciemny, morski akcent.
 - Zapisane widoki istnieją w bazie, ale ich panel jest domyślnie ukryty.
@@ -75,3 +78,10 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   pamiętanie ustawienia po odświeżeniu i zachowanie zapisów w bazie; dodatkowo
   filtry, licznik, reset oraz nawigację we wszystkich zakładkach i oba motywy.
 - Dane i zrzuty używane do sprawdzenia UI są syntetyczne, w oddzielnej bazie.
+
+## Weryfikacja 1.9.1
+
+- 75 testów Node przeszło lokalnie.
+- Sprawdzono w Chromium metadane autora/opisu/tytułu, poprawną odpowiedź SVG
+  oraz domyślne rozwinięcie obu legend i ręczne zwijanie.
+- Powtórzono scenariusz widoków, filtrów, obu motywów i szerokości 1440/1024/390.

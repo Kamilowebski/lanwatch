@@ -4,7 +4,7 @@
     for(const [state,label] of [['unchecked','Niesprawdzone'],['checking','Sprawdzanie'],['online','Online'],['offline','Brak odpowiedzi'],['unknown','Nieustalony'],['mixed','Różne wyniki w grupie']]){
       const item=document.createElement('span');item.dataset.tone=state;item.textContent=label;legend.append(item);
     }
-    const help=document.createElement('details');help.className='status-help disclosure';
+    const help=document.createElement('details');help.className='status-help disclosure';help.open=true;
     const summary=document.createElement('summary');summary.textContent='Legenda statusów';help.append(summary,legend);
     const footer=panel.querySelector('.table-footer');if(footer)footer.after(help);else panel.append(help);
   }
