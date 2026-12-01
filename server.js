@@ -59,6 +59,7 @@ const staticFiles = {
   "/report.js": {file:"report.js",type:"text/javascript; charset=utf-8"},
   "/diagnostics.js": { file: "diagnostics.js", type: "text/javascript; charset=utf-8" },
   "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
+  "/modern.css": { file: "modern.css", type: "text/css; charset=utf-8" },
   "/styles.css": { file: "styles.css", type: "text/css; charset=utf-8" },
 };
 const activePings = new Map();

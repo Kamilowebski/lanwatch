@@ -1,5 +1,14 @@
 # Historia zmian Lanwatch
 
+## 1.9.0 — 2026-12-01
+
+- Nowy wspólny wygląd: morski akcent, spokojniejsze tła, czytelniejsza nawigacja, formularze i okna dialogowe w jasnym i ciemnym motywie.
+- Uproszczony ekran Maszyny: jeden pasek podsumowania zamiast dużych kart; dodatkowe filtry, narzędzia CSV/mapy oraz legenda statusów są domyślnie zwinięte.
+- Licznik aktywnych filtrów pozostaje widoczny po zwinięciu; dodano przycisk ich czyszczenia.
+- Zapisane widoki domyślnie ukryte. Konfiguracja → Wygląd → Zapisane widoki włącza je od razu w Maszynach i Monitorze. Preferencja jest lokalna dla przeglądarki; zapisane widoki pozostają w bazie.
+- Sterowanie pauzą monitora przeniesione do rozwijanej sekcji. Tabele na małych ekranach przewijają się we własnym obszarze.
+- Dodano PROJECT_CONTEXT.md z ustaleniami projektu i procedurą weryfikacji.
+
 ## 1.8.1 — 2026-11-30
 
 - Tymczasowy adres i data DNS aktualizują się w monitorze bez przebudowania wiersza, aby nie przerywać edycji notatki ani nie gubić kursora.

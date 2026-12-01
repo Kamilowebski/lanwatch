@@ -7,6 +7,7 @@
     <title>Lanwatch — maszyny</title>
     <link href="/vendor/bootstrap-5.3.8.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/modern.css">
   </head>
   <body>
     <div class="app-shell">
@@ -34,9 +35,9 @@
         <section class="view-panel" id="inventory-view">
         <section class="welcome-row">
           <div>
-            <p class="eyebrow">PANEL ADMINISTRACYJNY</p>
+            <p class="eyebrow">TWOJA SIEĆ</p>
             <h1>Maszyny</h1>
-            <p class="page-subtitle">Przegląd urządzeń i infrastruktury w Twojej sieci.</p>
+            <p class="page-subtitle">Maszyny, dostępność i zależności w jednym miejscu.</p>
           </div>
           <button class="btn btn-primary add-device-button" id="add-device" type="button">
             <span aria-hidden="true">＋</span> Dodaj maszynę
@@ -71,7 +72,7 @@
             <div>
               <h2>Inwentarz urządzeń</h2>
               <p>Lista maszyn zapisanych w systemie</p>
-            </div><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div>
+            </div><details class="inventory-tools disclosure"><summary>Narzędzia</summary><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></details>
           </div>
 
           <div class="inventory-quick-filters" role="group" aria-label="Szybkie filtry maszyn">
@@ -81,11 +82,16 @@
             <button type="button" data-quick-filter="favorites">Ulubione <span></span></button>
           </div>
           <div class="table-toolbar">
-            <div class="table-filters">
               <label class="search-box" for="device-search">
                 <span aria-hidden="true">⌕</span>
                 <input id="device-search" type="search" placeholder="Szukaj nazwy, IP, grupy, typu lub lokalizacji">
               </label>
+            <span class="result-count" id="result-count"></span>
+            <button class="btn btn-sm btn-outline-secondary" id="ping-visible-devices" type="button" disabled>Pinguj widoczne</button>
+          </div>
+          <details class="inventory-filters disclosure" id="inventory-filters">
+            <summary><span>Filtry i grupowanie</span><span class="filter-summary" id="filter-summary"></span></summary>
+            <div class="advanced-filters"><div class="table-filters">
               <label class="filter-select">
                 <span>Typ</span>
                 <select id="filter-category" class="form-select" aria-label="Filtruj po typie"></select>
@@ -103,14 +109,12 @@
                   <option value="unknown">Nieustalony</option>
                 </select>
               </label>
-            </div>
+            </div><div class="filter-extras">
             <label class="monitor-sort-option" title="Grupy z maszyną lub zależnością bez odpowiedzi; wyniki nieustalone nie są traktowane jako awaria."><input type="checkbox" id="inventory-problem-groups"> Grupy z problemami</label>
             <button class="monitor-action" id="collapse-all-groups" type="button">Zwiń wszystkie grupy</button>
-            <label class="monitor-sort-option">Tag<select class="form-select" id="inventory-tag-filter"><option value="">Wszystkie tagi</option></select></label><span class="result-count" id="result-count"></span>
-            <button class="btn btn-sm btn-outline-secondary" id="ping-visible-devices" type="button" disabled>
-              Pinguj widoczne
-            </button>
-          </div>
+            <label class="monitor-sort-option">Tag<select class="form-select" id="inventory-tag-filter"><option value="">Wszystkie tagi</option></select></label>            <button type="button" class="monitor-text-action" id="clear-inventory-filters">Wyczyść filtry</button>
+            </div></div>
+          </details>
 
           <div class="inventory-bulk-bar" id="inventory-bulk-bar" hidden><span id="inventory-selected-count" role="status"></span><button type="button" class="monitor-action" id="bulk-change">Zmień lokalizację / kategorię</button><button type="button" class="monitor-action" id="bulk-monitor-on">Włącz monitor</button><button type="button" class="monitor-action" id="bulk-monitor-off">Wyłącz monitor</button><button type="button" class="monitor-text-action" id="bulk-clear">Wyczyść zaznaczenie</button></div>
           <div class="table-responsive">
@@ -164,9 +168,9 @@
             </div>
             <div class="monitor-control-panel">
               <div class="monitor-filter-row"><label for="monitor-search">Szukaj w monitorze<input type="search" id="monitor-search" class="form-control" placeholder="Nazwa, IP, grupa lub notatka"></label><label class="monitor-sort-option"><input type="checkbox" id="monitor-problems"> Tylko problemy</label></div>
-              <div class="monitor-pause-row"><button type="button" class="monitor-action" id="monitor-pause-all">Wstrzymaj monitor</button><label for="monitor-pause-group">Grupa<select class="form-select" id="monitor-pause-group"><option value="">Bez grupy</option></select></label><button type="button" class="monitor-action" id="monitor-pause-selected">Wstrzymaj grupę</button></div>
+              <details class="monitor-options disclosure"><summary>Sterowanie monitorem</summary><div class="monitor-pause-row"><button type="button" class="monitor-action" id="monitor-pause-all">Wstrzymaj monitor</button><label for="monitor-pause-group">Grupa<select class="form-select" id="monitor-pause-group"><option value="">Bez grupy</option></select></label><button type="button" class="monitor-action" id="monitor-pause-selected">Wstrzymaj grupę</button></div>
               <p id="monitor-runtime-status" role="status">Wczytywanie stanu monitora…</p>
-              <small>Pauza zachowuje maszyny i notatki. Trwające próby kończą się; ręczny ping nadal działa.</small>
+              <small>Pauza zachowuje maszyny i notatki. Trwające próby kończą się; ręczny ping nadal działa.</small></details>
             </div>
             <div class="table-responsive">
               <table class="table inventory-table monitor-table align-middle">
@@ -245,11 +249,13 @@
               <div class="settings-card-heading">
                 <div>
                   <h2>Wygląd i widok listy</h2>
-                  <p>Ustaw liczbę pozycji wyświetlanych na stronie</p>
+                  <p>Dostosuj interfejs do swojego sposobu pracy</p>
                 </div>
               </div>
               <div class="settings-form">
                 <label for="settings-theme">Motyw</label><select class="form-select" id="settings-theme"><option value="light">Jasny</option><option value="dark">Ciemny</option></select>
+                <label class="preference-switch" for="saved-views-setting"><span><strong>Zapisane widoki</strong><small>Pokaż wybór i zapisywanie widoków w Maszynach i Monitorze.</small></span><input type="checkbox" role="switch" id="saved-views-setting" aria-describedby="saved-views-help"></label>
+                <small id="saved-views-help">Zmiana działa od razu, tylko w tej przeglądarce. Wyłączenie nie usuwa zapisanych widoków.</small>
                 <label for="page-size-setting">Pozycji na stronie</label>
                 <select class="form-select page-size-select" id="page-size-setting">
                   <option value="10">10</option>

@@ -4,8 +4,23 @@
     for(const [state,label] of [['unchecked','Niesprawdzone'],['checking','Sprawdzanie'],['online','Online'],['offline','Brak odpowiedzi'],['unknown','Nieustalony'],['mixed','Różne wyniki w grupie']]){
       const item=document.createElement('span');item.dataset.tone=state;item.textContent=label;legend.append(item);
     }
-    panel.querySelector('.table-responsive')?.before(legend);
+    const help=document.createElement('details');help.className='status-help disclosure';
+    const summary=document.createElement('summary');summary.textContent='Legenda statusów';help.append(summary,legend);
+    const footer=panel.querySelector('.table-footer');if(footer)footer.after(help);else panel.append(help);
   }
+  const filterIds=['filter-category','filter-location','filter-status','inventory-tag-filter','inventory-problem-groups'];
+  function updateFilterSummary(){
+    const count=filterIds.filter(id=>{const input=document.getElementById(id);return input.type==='checkbox'?input.checked:!!input.value;}).length;
+    document.getElementById('filter-summary').textContent=count?`Aktywne: ${count}`:'Wszystkie maszyny';
+  }
+  document.getElementById('inventory-filters').addEventListener('change',updateFilterSummary);
+  document.getElementById('clear-inventory-filters').addEventListener('click',()=>{
+    for(const id of filterIds){const input=document.getElementById(id);if(input.type==='checkbox')input.checked=false;else input.value='';input.dispatchEvent(new Event('change',{bubbles:true}));}
+    updateFilterSummary();
+  });
+  // Refreshes and saved views can change filter values without input events.
+  new MutationObserver(updateFilterSummary).observe(document.getElementById('device-list'),{childList:true});
+  updateFilterSummary();
   const view=document.getElementById('settings-view');
   const nav=view.querySelector('.settings-section-nav'),grid=view.querySelector('.settings-grid');
   const cards=[...grid.querySelectorAll(':scope > .settings-card')];

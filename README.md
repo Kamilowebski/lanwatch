@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.3.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.9.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -12,6 +12,19 @@ na tym samym komputerze. Interfejs jest w języku polskim.
 **Dostęp wyłącznie przez localhost.** Serwer nasłuchuje na `127.0.0.1`; nie udostępnia
 panelu przez LAN. Na Windows korzysta z systemowego **`ping.exe`**, **OpenSSH (`ssh`)**
 i **Windows PowerShell**. Biblioteka komend służy wyłącznie do kopiowania tekstu.
+
+## Interfejs
+
+Ekran Maszyny pokazuje podsumowanie, szybkie filtry i wyszukiwarkę. Dodatkowe
+opcje rozwiniesz przez **Filtry i grupowanie**, **Narzędzia** lub **Legendę statusów**.
+Licznik przy filtrach informuje o aktywnych ograniczeniach również po ich zwinięciu.
+
+Zapisane widoki są domyślnie ukryte. Przełącznik **Konfiguracja → Wygląd → Zapisane
+widoki** pokazuje ich obsługę w Maszynach i Monitorze od razu. Ustawienie dotyczy
+tej przeglądarki; ukrycie panelu nie usuwa widoków z bazy i nie zeruje filtrów.
+Motyw i liczba pozycji na stronie również są preferencjami przeglądarki.
+
+Kontekst do dalszej pracy nad kodem: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ## Funkcje
 
