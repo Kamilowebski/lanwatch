@@ -1,4 +1,11 @@
 (() => {
+  const machineDetails=document.getElementById('device-details-dialog');
+  let backdropPress=false;
+  const outsideDetails=event=>{const r=machineDetails.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};
+  machineDetails.addEventListener('pointerdown',event=>{backdropPress=event.target===machineDetails&&outsideDetails(event);});
+  machineDetails.addEventListener('click',event=>{if(backdropPress&&event.target===machineDetails&&outsideDetails(event))machineDetails.close();backdropPress=false;});
+  machineDetails.addEventListener('close',()=>{backdropPress=false;});
+
   for(const panel of document.querySelectorAll('#inventory-view .inventory-panel, #monitor-view .monitor-panel')){
     const legend=document.createElement('p');legend.className='status-color-legend';
     for(const [state,label] of [['unchecked','Niesprawdzone'],['checking','Sprawdzanie'],['online','Online'],['offline','Brak odpowiedzi'],['unknown','Nieustalony'],['mixed','Różne wyniki w grupie']]){

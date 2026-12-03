@@ -201,3 +201,15 @@ body { font-family:"Segoe UI",system-ui,sans-serif; }
 .snippet-card .snippet-description:empty,.snippet-card .snippet-tags:empty { display:none; }
 .snippet-card footer { gap:10px; }
 .snippet-card footer button { padding:5px 8px;font-size:11px; }
+
+.machine-extra-actions { border:0;padding:0; }
+.machine-extra-actions>summary { cursor:pointer;border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:12px;list-style-position:inside; }
+.machine-extra-actions>div { display:flex;flex-direction:column;gap:6px;padding:10px 0; }
+#device-details-dialog .dialog-actions { flex-wrap:wrap;gap:8px;align-items:flex-start; }
+.inventory-table tbody td { height:48px;padding-top:7px;padding-bottom:7px; }
+.inventory-table .group-summary-cell .group-name-cell,.group-check-summary,.group-checking { display:inline;margin-left:10px;font-size:10px; }
+.inventory-table tbody .group-member-row>td:first-child { border-left:3px solid var(--border); }
+.inventory-table tbody .group-end-row>td { border-bottom:3px solid var(--accent);padding-bottom:12px; }
+.inventory-table tbody .group-section-row>td { padding:5px 16px 5px 36px; }
+.group-section-row small { display:none; }
+.group-section-title { font-size:11px; }

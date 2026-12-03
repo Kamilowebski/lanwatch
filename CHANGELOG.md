@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.11.3 — 2026-12-03
+
+- Szczegóły maszyny: dodatkowe akcje schowane pod „Więcej opcji”, edycja pozostaje dostępna. Kliknięcie przyciemnionego tła zamyka szczegóły. W tabeli widoczne Edytuj i menu pozostałych akcji.
+- Niższe wiersze grup i maszyn, wyraźne zakończenie rozwiniętej grupy i boczne prowadzenie jej elementów.
+- Usunięto mylące liczniki spod grupy; czas ostatniego pingowania jest krótki, pełne podsumowanie dostępne w podpowiedzi.
+
 ## 1.11.2 — 2026-12-03
 
 - Usunięto dashboard z Maszyn, aby lista była wyżej na ekranie.
