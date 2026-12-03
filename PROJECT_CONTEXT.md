@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-01, wersja 1.10.0.
+Ostatnia aktualizacja: 2026-12-03, wersja 1.11.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -107,3 +107,16 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 - Weryfikacja: 81 testów Node (w tym 6 nowych), VM sprawdza uruchamianie Windows,
   test HTTP trwałość ustawień i Origin; Chromium sprawdza formularz i menu.
   Rzeczywistego okna TigerVNC/PowerShell na Windows nie uruchamiano w środowisku Linux.
+
+## Interfejs od 1.11.0
+
+- Wzorzec: załączony przez właściciela lanwatch-prototype.html. Przeniesiono
+  język wizualny, a nie demonstracyjne dane ani uproszczone operacje.
+- Lewa nawigacja 190 px (52 px na małym ekranie), ikony SVG, grafitowy motyw
+  ciemny i szałwiowy akcent. Zachowane oba motywy i zapisane preferencje.
+- Szczegóły maszyny jako prawy panel boczny; wszystkie dotychczasowe dialogi
+  oraz identyfikatory kontrolek i logika API pozostają.
+- Weryfikacja: 81 testów Node; Chromium: pięć zakładek w obu motywach przy
+  1440/1024/390 px, otwieranie i zamykanie wszystkich 10 dialogów w obu motywach,
+  dodatkowo zapisane widoki, filtry i ich reset. Testy dialogów obejmują warstwę
+  wizualną i otwieranie/zamykanie, nie każdą kombinację danych formularzy.

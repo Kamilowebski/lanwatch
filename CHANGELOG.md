@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.11.0 — 2026-12-03
+
+- Interfejs na podstawie dostarczonego prototypu: boczna nawigacja z ikonami, grafitowy ciemny motyw i szałwiowy akcent, prostsze obramowania i typografia.
+- Szczegóły maszyny otwierają się jako panel boczny; pozostałe istniejące okna i funkcje zachowane.
+- Wąska nawigacja na małych ekranach i poprawione zawijanie narzędzi biblioteki komend.
+- Zachowane rzeczywiste dane, API, logika monitora, raporty, konfiguracja, SSH i TigerVNC; przykładowa logika prototypu nie została przeniesiona.
+
 ## 1.10.0 — 2026-12-01
 
 - TigerVNC w menu trzech kropek każdej maszyny; Viewer uruchamia się na komputerze z serwerem Lanwatch.
