@@ -51,29 +51,6 @@
           </button>
         </section>
 
-        <section class="dashboard-grid" aria-label="Podsumowanie statusu">
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-blue" aria-hidden="true">▦</div>
-            <div><p id="summary-devices-label">Wszystkie maszyny</p><strong id="summary-devices">—</strong></div>
-            <span class="card-caption">w ewidencji</span>
-          </article>
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-green" aria-hidden="true">●</div>
-            <div><p>Online</p><strong id="summary-online">0</strong></div>
-            <span class="card-caption">odpowiedź na ping</span>
-          </article>
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-red" aria-hidden="true">●</div>
-            <div><p>Brak odpowiedzi</p><strong id="summary-offline">0</strong></div>
-            <span class="card-caption">Brak odpowiedzi ICMP</span>
-          </article>
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-violet" aria-hidden="true">◷</div>
-            <div><p>Nieustalony status</p><strong id="summary-unchecked">0</strong></div>
-            <span class="card-caption">brak wiarygodnego wyniku</span>
-          </article>
-        </section>
-
         <section class="inventory-panel">
           <div class="inventory-heading">
             <div>
@@ -174,7 +151,7 @@
               <label class="monitor-sort-option"><input type="checkbox" id="monitor-offline-first"> Bez odpowiedzi na początku</label>
             </div>
             <div class="monitor-control-panel">
-              <div class="monitor-filter-row"><label for="monitor-search">Szukaj w monitorze<input type="search" id="monitor-search" class="form-control" placeholder="Nazwa, IP, grupa lub notatka"></label><label class="monitor-sort-option"><input type="checkbox" id="monitor-problems"> Tylko problemy</label></div>
+              <div class="monitor-filter-row"><label for="monitor-search">Szukaj w monitorze<input type="search" id="monitor-search" class="form-control" placeholder="Nazwa, IP, grupa lub notatka"></label></div>
               <details class="monitor-options disclosure"><summary>Sterowanie monitorem</summary><div class="monitor-pause-row"><button type="button" class="monitor-action" id="monitor-pause-all">Wstrzymaj monitor</button><label for="monitor-pause-group">Grupa<select class="form-select" id="monitor-pause-group"><option value="">Bez grupy</option></select></label><button type="button" class="monitor-action" id="monitor-pause-selected">Wstrzymaj grupę</button></div>
               <p id="monitor-runtime-status" role="status">Wczytywanie stanu monitora…</p>
               <small>Pauza zachowuje maszyny i notatki. Trwające próby kończą się; ręczny ping nadal działa.</small></details>

@@ -193,19 +193,6 @@ function setTheme(theme) {
     theme === "dark" ? "Jasny motyw" : "Ciemny motyw";
 }
 
-function renderSummary(summaryDevices, hasFilters) {
-  const uniqueDevices = [...new Map(summaryDevices.map((device) => [device.id, device])).values()];
-  document.getElementById("summary-devices-label").textContent =
-    hasFilters ? "Maszyny w wynikach" : "Wszystkie maszyny";
-  document.getElementById("summary-devices").textContent = uniqueDevices.length;
-  document.getElementById("summary-online").textContent =
-    uniqueDevices.filter((device) => device.status === "online").length;
-  document.getElementById("summary-offline").textContent =
-    uniqueDevices.filter((device) => device.status === "offline").length;
-  document.getElementById("summary-unchecked").textContent =
-    uniqueDevices.filter((device) => device.status === "unknown").length;
-}
-
 function renderSelect(select, items, selectedValue, itemLabel) {
   select.replaceChildren();
   const placeholder = document.createElement("option");
@@ -1303,7 +1290,6 @@ function renderDevices() {
 
   window.syncInventorySelection();
   const hasFilters = Boolean(query || categoryFilter || locationFilter || statusFilter || quickFilter !== "all" || document.getElementById("inventory-problem-groups").checked || document.getElementById("inventory-tag-filter").value);
-  renderSummary(filteredGroups.flatMap((group) => group.devices), hasFilters);
   document.getElementById("result-count").textContent =
     hasFilters ? `${filteredGroups.length} wyników` : "";
   const firstPosition = filteredGroups.length ? start + 1 : 0;
@@ -1381,7 +1367,6 @@ function updateVisibleDeviceStatuses() {
   const filteredGroups = searchRelatedGroups(query).filter(matchesDeviceFilters);
   window.syncInventorySelection();
   const hasFilters = Boolean(query || categoryFilter || locationFilter || statusFilter || quickFilter !== "all" || document.getElementById("inventory-problem-groups").checked || document.getElementById("inventory-tag-filter").value);
-  renderSummary(filteredGroups.flatMap((group) => group.devices), hasFilters);
 }
 
 function monitorToggle(device, property, label, disabled = false) {

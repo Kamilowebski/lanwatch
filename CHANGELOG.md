@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.11.2 — 2026-12-03
+
+- Usunięto dashboard z Maszyn, aby lista była wyżej na ekranie.
+- Usunięto „Tylko problemy” z Monitora; stare zapisane widoki nie ukrywają już urządzeń online przez ten filtr. Wyszukiwarka pozostaje dostępna.
+- Kompaktowe kafelki komend: mniejsze odstępy, więcej kolumn na szerokim ekranie, przewijany podgląd długich poleceń bez obcinania kopiowanej treści.
+
 ## 1.11.1 — 2026-12-03
 
 - Naprawiono kolor całego wiersza grupy podczas sprawdzania i po wyniku: styl prototypu oraz najechanie kursorem nie zasłaniają już kolorów statusu.

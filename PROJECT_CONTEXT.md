@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-03, wersja 1.11.1.
+Ostatnia aktualizacja: 2026-12-03, wersja 1.11.2.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -123,3 +123,7 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 
 - Poprawka 1.11.1: tło grupy i hover nie mogą nadpisywać koloru data-status;
   kolor obejmuje wszystkie komórki również podczas najechania kursorem.
+
+- 1.11.2: na żądanie właściciela usunięto dashboard Maszyn i filtr „Tylko problemy”
+  z Monitora (również stosowanie go ze starych zapisanych widoków). Kafelki komend
+  są bardziej zwarte; kopiowanie nadal obejmuje pełną treść.

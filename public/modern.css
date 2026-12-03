@@ -188,3 +188,16 @@ body { font-family:"Segoe UI",system-ui,sans-serif; }
 .inventory-table tbody tr[data-status]:not([data-status=unchecked]):hover>td {
   background:color-mix(in srgb,var(--row-tone) 13%,var(--surface)) !important;
 }
+
+/* Prioritize working space over decorative headers and large command cards. */
+.welcome-row,.settings-heading { margin-bottom:16px; }
+.page-subtitle { margin-top:4px; }
+.inventory-heading { padding:10px 0; }
+.snippet-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;align-items:start; }
+.snippet-card { gap:7px;padding:12px; }
+.snippet-card h2 { font-size:13px; }
+.snippet-card pre { padding:8px 10px;min-height:0;max-height:90px;font-size:12px;line-height:1.45; }
+.snippet-card .snippet-description { margin:0;line-height:1.4;max-height:3em;overflow:auto; }
+.snippet-card .snippet-description:empty,.snippet-card .snippet-tags:empty { display:none; }
+.snippet-card footer { gap:10px; }
+.snippet-card footer button { padding:5px 8px;font-size:11px; }
