@@ -24,11 +24,11 @@
           <span>lanwatch<span class="brand-period">.</span></span>
         </a>
         <nav class="main-nav" aria-label="Nawigacja główna">
-          <button class="main-nav-button active" type="button" data-view="inventory-view">Maszyny</button>
-          <button class="main-nav-button" type="button" data-view="monitor-view">Monitor</button>
-          <button class="main-nav-button" type="button" data-view="snippets-view">Komendy</button>
-          <button class="main-nav-button" type="button" data-view="changes-view">Zmiany</button>
-          <button class="main-nav-button" type="button" data-view="settings-view">Konfiguracja</button>
+          <button class="main-nav-button active" type="button" data-view="inventory-view" aria-label="Maszyny"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v6H3z M3 14h18v6H3z M6 7h1 M6 17h1"/></svg> <span class="main-nav-label">Maszyny</span></button>
+          <button class="main-nav-button" type="button" data-view="monitor-view" aria-label="Monitor"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg> <span class="main-nav-label">Monitor</span></button>
+          <button class="main-nav-button" type="button" data-view="snippets-view" aria-label="Komendy"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7 M13 19h7"/></svg> <span class="main-nav-label">Komendy</span></button>
+          <button class="main-nav-button" type="button" data-view="changes-view" aria-label="Zmiany"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 7 M3 5v7h7 M12 7v5l4 2"/></svg> <span class="main-nav-label">Zmiany</span></button>
+          <button class="main-nav-button" type="button" data-view="settings-view" aria-label="Konfiguracja"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M6 18l2-2 M16 8l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg> <span class="main-nav-label">Konfiguracja</span></button>
         </nav>
         <div class="topbar-actions">
           <span class="network-label connection-indicator" id="connection-indicator" data-state="waiting" role="status" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span><span id="connection-label">Łączenie…</span><small id="connection-time">Brak udanego odświeżenia</small></span></span>
@@ -51,35 +51,12 @@
           </button>
         </section>
 
-        <section class="dashboard-grid" aria-label="Podsumowanie statusu">
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-blue" aria-hidden="true">▦</div>
-            <div><p id="summary-devices-label">Wszystkie maszyny</p><strong id="summary-devices">—</strong></div>
-            <span class="card-caption">w ewidencji</span>
-          </article>
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-green" aria-hidden="true">●</div>
-            <div><p>Online</p><strong id="summary-online">0</strong></div>
-            <span class="card-caption">odpowiedź na ping</span>
-          </article>
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-red" aria-hidden="true">●</div>
-            <div><p>Brak odpowiedzi</p><strong id="summary-offline">0</strong></div>
-            <span class="card-caption">Brak odpowiedzi ICMP</span>
-          </article>
-          <article class="dashboard-card">
-            <div class="dashboard-icon icon-violet" aria-hidden="true">◷</div>
-            <div><p>Nieustalony status</p><strong id="summary-unchecked">0</strong></div>
-            <span class="card-caption">brak wiarygodnego wyniku</span>
-          </article>
-        </section>
-
         <section class="inventory-panel">
           <div class="inventory-heading">
             <div>
               <h2>Inwentarz urządzeń</h2>
               <p>Lista maszyn zapisanych w systemie</p>
-            </div><details class="inventory-tools disclosure"><summary>Narzędzia</summary><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></details>
+            </div>
           </div>
 
           <div class="inventory-quick-filters" role="group" aria-label="Szybkie filtry maszyn">
@@ -171,11 +148,11 @@
                 <h2>Stan maszyn</h2>
                 <p id="monitor-count" class="monitor-count">0 aktywnych</p>
               </div>
-              <label class="monitor-sort-option"><input type="checkbox" id="monitor-offline-first"> Bez odpowiedzi na początku</label>
+
             </div>
             <div class="monitor-control-panel">
-              <div class="monitor-filter-row"><label for="monitor-search">Szukaj w monitorze<input type="search" id="monitor-search" class="form-control" placeholder="Nazwa, IP, grupa lub notatka"></label><label class="monitor-sort-option"><input type="checkbox" id="monitor-problems"> Tylko problemy</label></div>
-              <details class="monitor-options disclosure"><summary>Sterowanie monitorem</summary><div class="monitor-pause-row"><button type="button" class="monitor-action" id="monitor-pause-all">Wstrzymaj monitor</button><label for="monitor-pause-group">Grupa<select class="form-select" id="monitor-pause-group"><option value="">Bez grupy</option></select></label><button type="button" class="monitor-action" id="monitor-pause-selected">Wstrzymaj grupę</button></div>
+              <div class="monitor-filter-row"><label for="monitor-search">Szukaj w monitorze<input type="search" id="monitor-search" class="form-control" placeholder="Nazwa, IP, grupa lub notatka"></label></div>
+              <details class="monitor-options disclosure"><summary>Sterowanie monitorem</summary><label class="monitor-sort-option"><input type="checkbox" id="monitor-offline-first"> Bez odpowiedzi na początku</label><details class="monitor-advanced"><summary>Ustawienia cyklu</summary><div id="monitor-inline-settings"></div></details><div class="monitor-pause-row"><button type="button" class="monitor-action" id="monitor-pause-all">Wstrzymaj monitor</button><label for="monitor-pause-group">Grupa<select class="form-select" id="monitor-pause-group"><option value="">Bez grupy</option></select></label><button type="button" class="monitor-action" id="monitor-pause-selected">Wstrzymaj grupę</button></div>
               <p id="monitor-runtime-status" role="status">Wczytywanie stanu monitora…</p>
               <small>Pauza zachowuje maszyny i notatki. Trwające próby kończą się; ręczny ping nadal działa.</small></details>
             </div>
@@ -216,8 +193,9 @@
               <p class="page-subtitle">Wybierz sekcję, aby zmienić ustawienia aplikacji.</p>
             </div>
           </section>
-          <nav class="settings-section-nav" aria-label="Sekcje konfiguracji"><a href="#settings-categories">Kategorie</a><a href="#settings-locations">Lokalizacje</a><a href="#settings-ssh">SSH</a><a href="#settings-tigervnc">TigerVNC</a><a href="#settings-appearance">Wygląd</a><a href="#settings-backups">Kopie zapasowe</a><a href="#settings-history">Historia</a><a href="#settings-monitor">Monitorowanie</a><a href="#settings-templates">Szablony</a><a href="#settings-trash">Kosz</a></nav>
+          <nav class="settings-section-nav" aria-label="Sekcje konfiguracji"><a href="#settings-tools">Narzędzia</a><a href="#settings-categories">Kategorie</a><a href="#settings-locations">Lokalizacje</a><a href="#settings-ssh">SSH</a><a href="#settings-tigervnc">TigerVNC</a><a href="#settings-appearance">Wygląd</a><a href="#settings-backups">Kopie zapasowe</a><a href="#settings-history">Historia</a><a href="#settings-monitor">Monitorowanie</a><a href="#settings-templates">Szablony</a><a href="#settings-trash">Kosz</a></nav>
           <div class="settings-grid">
+<section class="settings-card" id="settings-tools"><div class="settings-card-heading"><h2>Narzędzia ewidencji</h2><p>Import, eksport i mapa zależności</p></div><div class="settings-form"><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></div></section>
             <section class="settings-card" id="settings-categories">
               <div class="settings-card-heading">
                 <div>
@@ -443,8 +421,9 @@
       </section>
       <div class="dialog-actions">
         <button class="btn btn-outline-secondary" type="button" data-close="device-details-dialog">Zamknij</button>
-        <button type="button" class="monitor-action" id="graph-from-details">Mapa zależności</button><button type="button" class="monitor-action" id="events-from-details">Zdarzenia</button><button type="button" class="monitor-action" id="journal-from-details">Dziennik prac i tagi</button><button type="button" class="monitor-action" id="template-from-details">Zapisz jako szablon</button><button type="button" class="monitor-action" id="changes-from-details">Zmiany maszyny</button>
+        <details class="machine-extra-actions"><summary>Więcej opcji</summary><div>        <button type="button" class="monitor-action" id="graph-from-details">Mapa zależności</button><button type="button" class="monitor-action" id="events-from-details">Zdarzenia</button><button type="button" class="monitor-action" id="journal-from-details">Dziennik prac i tagi</button><button type="button" class="monitor-action" id="template-from-details">Zapisz jako szablon</button><button type="button" class="monitor-action" id="changes-from-details">Zmiany maszyny</button>
         <button class="btn btn-outline-secondary" id="manage-dependencies-from-details" type="button">Zależności</button>
+</div></details>
         <button class="btn btn-primary" id="edit-device-from-details" type="button">Edytuj maszynę</button>
       </div>
     </dialog>

@@ -193,19 +193,6 @@ function setTheme(theme) {
     theme === "dark" ? "Jasny motyw" : "Ciemny motyw";
 }
 
-function renderSummary(summaryDevices, hasFilters) {
-  const uniqueDevices = [...new Map(summaryDevices.map((device) => [device.id, device])).values()];
-  document.getElementById("summary-devices-label").textContent =
-    hasFilters ? "Maszyny w wynikach" : "Wszystkie maszyny";
-  document.getElementById("summary-devices").textContent = uniqueDevices.length;
-  document.getElementById("summary-online").textContent =
-    uniqueDevices.filter((device) => device.status === "online").length;
-  document.getElementById("summary-offline").textContent =
-    uniqueDevices.filter((device) => device.status === "offline").length;
-  document.getElementById("summary-unchecked").textContent =
-    uniqueDevices.filter((device) => device.status === "unknown").length;
-}
-
 function renderSelect(select, items, selectedValue, itemLabel) {
   select.replaceChildren();
   const placeholder = document.createElement("option");
@@ -947,6 +934,10 @@ function attachSingleRowPing(row, device) {
   });
 }
 
+function fixInventoryRowHeight(row) {
+  for(const cell of row.cells){const content=document.createElement('div');content.className='inventory-cell-content';content.append(...cell.childNodes);cell.append(content);}
+}
+
 function renderDeviceRow(device, isGroupMember = false) {
   const row = document.createElement("tr");
   row.dataset.deviceIds = String(device.id);
@@ -1065,9 +1056,13 @@ function renderDeviceRow(device, isGroupMember = false) {
   const details = document.createElement("button");
   details.type = "button"; details.className = "inventory-details"; details.textContent = "Szczegóły";
   details.addEventListener("click", () => openDeviceDetails(device));
-  actionsCell.append(details, more, menu);
+  menu.prepend(details);
+  details.className = "row-action";
+  edit.className = "inventory-details";
+  actionsCell.append(edit, more, menu);
   row.append(actionsCell);
   attachSingleRowPing(row,device);
+  fixInventoryRowHeight(row);
   return row;
 }
 
@@ -1146,12 +1141,13 @@ function renderGroupSummaryRow(group) {
   const counts = document.createElement("small");
   counts.className = "group-health-counts";
   updateGroupHealth(counts, group.devices);
-  hostCell.append(name, count, counts);
+  hostCell.append(name, count);
   const lastCheck=groupCheckSummaries.get(groupSummaryKey(group));
   if(lastCheck){
     const summary=document.createElement("small");summary.className="group-check-summary";
-    summary.textContent=`${new Date(lastCheck.finishedAt).toLocaleTimeString("pl-PL")} · ${lastCheck.message}`;
-    summary.title="Ostatnia zakończona ręczna seria dla tego składu grupy i jej ówczesnych zależności. Podsumowanie jest zapisane w bazie.";
+    summary.textContent=`Ping ${new Date(lastCheck.finishedAt).toLocaleTimeString("pl-PL")}`;
+    summary.title=lastCheck.message;
+    summary.title+= " · Ostatnia ręczna seria pingowania grupy i jej zależności.";
     hostCell.append(summary);
   }
   row.append(hostCell);
@@ -1199,11 +1195,12 @@ function renderGroupSummaryRow(group) {
     const checking = document.createElement("small");
     checking.className = "group-checking";
     checking.setAttribute("role", "status");
-    checking.textContent = "Sprawdzanie dostępności…";
+    checking.textContent = "Pingowanie…";
     hostCell.append(checking);
   }
   actionsCell.append(toggle);
   row.append(actionsCell);
+  fixInventoryRowHeight(row);
   return row;
 }
 
@@ -1251,7 +1248,7 @@ function renderExpandedGroup(group) {
         const source = [...members.values()].find(item => item.hostName === name);
         if (source) relation.append(makeDependencyLink(source));
       }
-      row.querySelector(".host-cell").append(relation);
+      row.querySelector(".host-cell .inventory-cell-content").append(relation);
     }
     elements.deviceList.append(row);
   }
@@ -1261,6 +1258,7 @@ function renderExpandedGroup(group) {
     heading("Zależności spoza grupy", external.length, "Dołączane automatycznie podczas włączania monitora.");
     external.forEach(device => append(device, true));
   }
+  elements.deviceList.lastElementChild?.classList.add("group-end-row");
 
 }
 
@@ -1303,7 +1301,6 @@ function renderDevices() {
 
   window.syncInventorySelection();
   const hasFilters = Boolean(query || categoryFilter || locationFilter || statusFilter || quickFilter !== "all" || document.getElementById("inventory-problem-groups").checked || document.getElementById("inventory-tag-filter").value);
-  renderSummary(filteredGroups.flatMap((group) => group.devices), hasFilters);
   document.getElementById("result-count").textContent =
     hasFilters ? `${filteredGroups.length} wyników` : "";
   const firstPosition = filteredGroups.length ? start + 1 : 0;
@@ -1381,7 +1378,6 @@ function updateVisibleDeviceStatuses() {
   const filteredGroups = searchRelatedGroups(query).filter(matchesDeviceFilters);
   window.syncInventorySelection();
   const hasFilters = Boolean(query || categoryFilter || locationFilter || statusFilter || quickFilter !== "all" || document.getElementById("inventory-problem-groups").checked || document.getElementById("inventory-tag-filter").value);
-  renderSummary(filteredGroups.flatMap((group) => group.devices), hasFilters);
 }
 
 function monitorToggle(device, property, label, disabled = false) {

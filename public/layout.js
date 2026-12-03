@@ -1,4 +1,16 @@
 (() => {
+  document.getElementById('monitor-inline-settings').append(document.getElementById('monitor-settings-form'));
+  const monitorShortcut=document.createElement('button');monitorShortcut.type='button';monitorShortcut.className='monitor-action';monitorShortcut.textContent='Otwórz sterowanie monitorem';
+  monitorShortcut.addEventListener('click',()=>{document.querySelector('[data-view="monitor-view"]').click();document.querySelector('.monitor-options').open=true;document.querySelector('.monitor-advanced').open=true;document.getElementById('monitor-interval').focus();});
+  document.getElementById('settings-monitor').append(monitorShortcut);
+
+  const machineDetails=document.getElementById('device-details-dialog');
+  let backdropPress=false;
+  const outsideDetails=event=>{const r=machineDetails.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};
+  machineDetails.addEventListener('pointerdown',event=>{backdropPress=event.target===machineDetails&&outsideDetails(event);});
+  machineDetails.addEventListener('click',event=>{if(backdropPress&&event.target===machineDetails&&outsideDetails(event))machineDetails.close();backdropPress=false;});
+  machineDetails.addEventListener('close',()=>{backdropPress=false;});
+
   for(const panel of document.querySelectorAll('#inventory-view .inventory-panel, #monitor-view .monitor-panel')){
     const legend=document.createElement('p');legend.className='status-color-legend';
     for(const [state,label] of [['unchecked','Niesprawdzone'],['checking','Sprawdzanie'],['online','Online'],['offline','Brak odpowiedzi'],['unknown','Nieustalony'],['mixed','Różne wyniki w grupie']]){

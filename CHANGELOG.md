@@ -1,5 +1,36 @@
 # Historia zmian Lanwatch
 
+## 1.12.0 — 2026-12-03
+
+- Prosta rozwijana lista dodatkowych akcji maszyny.
+- Stała wysokość wierszy i przewijany obszar tabeli stabilizują stronicowanie; długie wartości przewijają się w komórce.
+- Import/eksport CSV i mapa przeniesione do Konfiguracja → Narzędzia.
+- Ustawienia cyklu oraz sortowanie monitora wewnątrz zwijanego sterowania.
+- Równa wysokość kafelków komend i przewijana pełna treść.
+
+## 1.11.3 — 2026-12-03
+
+- Szczegóły maszyny: dodatkowe akcje schowane pod „Więcej opcji”, edycja pozostaje dostępna. Kliknięcie przyciemnionego tła zamyka szczegóły. W tabeli widoczne Edytuj i menu pozostałych akcji.
+- Niższe wiersze grup i maszyn, wyraźne zakończenie rozwiniętej grupy i boczne prowadzenie jej elementów.
+- Usunięto mylące liczniki spod grupy; czas ostatniego pingowania jest krótki, pełne podsumowanie dostępne w podpowiedzi.
+
+## 1.11.2 — 2026-12-03
+
+- Usunięto dashboard z Maszyn, aby lista była wyżej na ekranie.
+- Usunięto „Tylko problemy” z Monitora; stare zapisane widoki nie ukrywają już urządzeń online przez ten filtr. Wyszukiwarka pozostaje dostępna.
+- Kompaktowe kafelki komend: mniejsze odstępy, więcej kolumn na szerokim ekranie, przewijany podgląd długich poleceń bez obcinania kopiowanej treści.
+
+## 1.11.1 — 2026-12-03
+
+- Naprawiono kolor całego wiersza grupy podczas sprawdzania i po wyniku: styl prototypu oraz najechanie kursorem nie zasłaniają już kolorów statusu.
+
+## 1.11.0 — 2026-12-03
+
+- Interfejs na podstawie dostarczonego prototypu: boczna nawigacja z ikonami, grafitowy ciemny motyw i szałwiowy akcent, prostsze obramowania i typografia.
+- Szczegóły maszyny otwierają się jako panel boczny; pozostałe istniejące okna i funkcje zachowane.
+- Wąska nawigacja na małych ekranach i poprawione zawijanie narzędzi biblioteki komend.
+- Zachowane rzeczywiste dane, API, logika monitora, raporty, konfiguracja, SSH i TigerVNC; przykładowa logika prototypu nie została przeniesiona.
+
 ## 1.10.0 — 2026-12-01
 
 - TigerVNC w menu trzech kropek każdej maszyny; Viewer uruchamia się na komputerze z serwerem Lanwatch.

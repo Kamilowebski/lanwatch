@@ -1,7 +1,7 @@
 (() => {
  const $=id=>document.getElementById(id);
  let views=[];
- function filters(scope){return scope==='inventory'?{query:elements.search.value,tag:$('inventory-tag-filter').value,category:categoryFilter,location:locationFilter,status:statusFilter,quick:quickFilter,problems:$('inventory-problem-groups').checked}:{query:$('monitor-search').value,problems:$('monitor-problems').checked,offlineFirst};}
+ function filters(scope){return scope==='inventory'?{query:elements.search.value,tag:$('inventory-tag-filter').value,category:categoryFilter,location:locationFilter,status:statusFilter,quick:quickFilter,problems:$('inventory-problem-groups').checked}:{query:$('monitor-search').value,offlineFirst};}
  function apply(view){const f=view.filters;
   if(view.scope==='inventory'){
    elements.search.value=f.query||'';categoryFilter=categories.some(item=>String(item.id)===f.category)?f.category:'';locationFilter=locations.some(item=>item.name===f.location)?f.location:'';statusFilter=f.status||'';quickFilter=f.quick||'all';
@@ -10,7 +10,7 @@
    elements.filterCategory.value=categoryFilter;elements.filterLocation.value=locationFilter;elements.filterStatus.value=statusFilter;
    $('inventory-problem-groups').checked=!!f.problems;savePreference('lanwatch-problem-groups',String(!!f.problems));currentPage=1;renderDevices();
   }else{
-   $('monitor-search').value=f.query||'';$('monitor-problems').checked=!!f.problems;offlineFirst=!!f.offlineFirst;$('monitor-offline-first').checked=offlineFirst;savePreference('lanwatch-monitor-offline-first',String(offlineFirst));renderMonitor();
+   $('monitor-search').value=f.query||'';offlineFirst=!!f.offlineFirst;$('monitor-offline-first').checked=offlineFirst;savePreference('lanwatch-monitor-offline-first',String(offlineFirst));renderMonitor();
   }
  }
  const controls=[];
