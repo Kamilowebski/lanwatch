@@ -56,7 +56,7 @@
             <div>
               <h2>Inwentarz urządzeń</h2>
               <p>Lista maszyn zapisanych w systemie</p>
-            </div><details class="inventory-tools disclosure"><summary>Narzędzia</summary><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></details>
+            </div>
           </div>
 
           <div class="inventory-quick-filters" role="group" aria-label="Szybkie filtry maszyn">
@@ -148,11 +148,11 @@
                 <h2>Stan maszyn</h2>
                 <p id="monitor-count" class="monitor-count">0 aktywnych</p>
               </div>
-              <label class="monitor-sort-option"><input type="checkbox" id="monitor-offline-first"> Bez odpowiedzi na początku</label>
+
             </div>
             <div class="monitor-control-panel">
               <div class="monitor-filter-row"><label for="monitor-search">Szukaj w monitorze<input type="search" id="monitor-search" class="form-control" placeholder="Nazwa, IP, grupa lub notatka"></label></div>
-              <details class="monitor-options disclosure"><summary>Sterowanie monitorem</summary><div class="monitor-pause-row"><button type="button" class="monitor-action" id="monitor-pause-all">Wstrzymaj monitor</button><label for="monitor-pause-group">Grupa<select class="form-select" id="monitor-pause-group"><option value="">Bez grupy</option></select></label><button type="button" class="monitor-action" id="monitor-pause-selected">Wstrzymaj grupę</button></div>
+              <details class="monitor-options disclosure"><summary>Sterowanie monitorem</summary><label class="monitor-sort-option"><input type="checkbox" id="monitor-offline-first"> Bez odpowiedzi na początku</label><details class="monitor-advanced"><summary>Ustawienia cyklu</summary><div id="monitor-inline-settings"></div></details><div class="monitor-pause-row"><button type="button" class="monitor-action" id="monitor-pause-all">Wstrzymaj monitor</button><label for="monitor-pause-group">Grupa<select class="form-select" id="monitor-pause-group"><option value="">Bez grupy</option></select></label><button type="button" class="monitor-action" id="monitor-pause-selected">Wstrzymaj grupę</button></div>
               <p id="monitor-runtime-status" role="status">Wczytywanie stanu monitora…</p>
               <small>Pauza zachowuje maszyny i notatki. Trwające próby kończą się; ręczny ping nadal działa.</small></details>
             </div>
@@ -193,8 +193,9 @@
               <p class="page-subtitle">Wybierz sekcję, aby zmienić ustawienia aplikacji.</p>
             </div>
           </section>
-          <nav class="settings-section-nav" aria-label="Sekcje konfiguracji"><a href="#settings-categories">Kategorie</a><a href="#settings-locations">Lokalizacje</a><a href="#settings-ssh">SSH</a><a href="#settings-tigervnc">TigerVNC</a><a href="#settings-appearance">Wygląd</a><a href="#settings-backups">Kopie zapasowe</a><a href="#settings-history">Historia</a><a href="#settings-monitor">Monitorowanie</a><a href="#settings-templates">Szablony</a><a href="#settings-trash">Kosz</a></nav>
+          <nav class="settings-section-nav" aria-label="Sekcje konfiguracji"><a href="#settings-tools">Narzędzia</a><a href="#settings-categories">Kategorie</a><a href="#settings-locations">Lokalizacje</a><a href="#settings-ssh">SSH</a><a href="#settings-tigervnc">TigerVNC</a><a href="#settings-appearance">Wygląd</a><a href="#settings-backups">Kopie zapasowe</a><a href="#settings-history">Historia</a><a href="#settings-monitor">Monitorowanie</a><a href="#settings-templates">Szablony</a><a href="#settings-trash">Kosz</a></nav>
           <div class="settings-grid">
+<section class="settings-card" id="settings-tools"><div class="settings-card-heading"><h2>Narzędzia ewidencji</h2><p>Import, eksport i mapa zależności</p></div><div class="settings-form"><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></div></section>
             <section class="settings-card" id="settings-categories">
               <div class="settings-card-heading">
                 <div>

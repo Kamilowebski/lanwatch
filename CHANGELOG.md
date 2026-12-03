@@ -1,5 +1,13 @@
 # Historia zmian Lanwatch
 
+## 1.12.0 — 2026-12-03
+
+- Prosta rozwijana lista dodatkowych akcji maszyny.
+- Stała wysokość wierszy i przewijany obszar tabeli stabilizują stronicowanie; długie wartości przewijają się w komórce.
+- Import/eksport CSV i mapa przeniesione do Konfiguracja → Narzędzia.
+- Ustawienia cyklu oraz sortowanie monitora wewnątrz zwijanego sterowania.
+- Równa wysokość kafelków komend i przewijana pełna treść.
+
 ## 1.11.3 — 2026-12-03
 
 - Szczegóły maszyny: dodatkowe akcje schowane pod „Więcej opcji”, edycja pozostaje dostępna. Kliknięcie przyciemnionego tła zamyka szczegóły. W tabeli widoczne Edytuj i menu pozostałych akcji.

@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-03, wersja 1.11.3.
+Ostatnia aktualizacja: 2026-12-03, wersja 1.12.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -132,3 +132,10 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   obramowanie końca rozwiniętej grupy; bez liczników pod nazwą grupy.
 - Kliknięcie przyciemnionego tła zamyka szczegóły maszyny; kliknięcia wewnątrz
   i przeciąganie od środka do tła nie zamykają panelu.
+
+- 1.12.0: narzędzia CSV/mapa w konfiguracji; formularz cyklu monitora w zwijanym
+  sterowaniu monitora. Wiersze mają wrapper o stałej wysokości, tabela stabilny
+  obszar przewijania. Kafelki komend równej wysokości z przewijaniem.
+- 1.12.0: właściciel zlecił połączenie gałęzi eksperymentalnej z main i Release.
+  Sprawdzone 81 testów oraz UI obu motywów, równe wiersze, mapa z konfiguracji
+  i zapis ustawień cyklu z rozwijanego sterowania monitora.

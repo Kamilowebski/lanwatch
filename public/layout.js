@@ -1,4 +1,9 @@
 (() => {
+  document.getElementById('monitor-inline-settings').append(document.getElementById('monitor-settings-form'));
+  const monitorShortcut=document.createElement('button');monitorShortcut.type='button';monitorShortcut.className='monitor-action';monitorShortcut.textContent='Otwórz sterowanie monitorem';
+  monitorShortcut.addEventListener('click',()=>{document.querySelector('[data-view="monitor-view"]').click();document.querySelector('.monitor-options').open=true;document.querySelector('.monitor-advanced').open=true;document.getElementById('monitor-interval').focus();});
+  document.getElementById('settings-monitor').append(monitorShortcut);
+
   const machineDetails=document.getElementById('device-details-dialog');
   let backdropPress=false;
   const outsideDetails=event=>{const r=machineDetails.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};

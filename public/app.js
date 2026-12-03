@@ -934,6 +934,10 @@ function attachSingleRowPing(row, device) {
   });
 }
 
+function fixInventoryRowHeight(row) {
+  for(const cell of row.cells){const content=document.createElement('div');content.className='inventory-cell-content';content.append(...cell.childNodes);cell.append(content);}
+}
+
 function renderDeviceRow(device, isGroupMember = false) {
   const row = document.createElement("tr");
   row.dataset.deviceIds = String(device.id);
@@ -1058,6 +1062,7 @@ function renderDeviceRow(device, isGroupMember = false) {
   actionsCell.append(edit, more, menu);
   row.append(actionsCell);
   attachSingleRowPing(row,device);
+  fixInventoryRowHeight(row);
   return row;
 }
 
@@ -1195,6 +1200,7 @@ function renderGroupSummaryRow(group) {
   }
   actionsCell.append(toggle);
   row.append(actionsCell);
+  fixInventoryRowHeight(row);
   return row;
 }
 
@@ -1242,7 +1248,7 @@ function renderExpandedGroup(group) {
         const source = [...members.values()].find(item => item.hostName === name);
         if (source) relation.append(makeDependencyLink(source));
       }
-      row.querySelector(".host-cell").append(relation);
+      row.querySelector(".host-cell .inventory-cell-content").append(relation);
     }
     elements.deviceList.append(row);
   }
