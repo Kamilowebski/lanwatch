@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-03, wersja 1.11.0.
+Ostatnia aktualizacja: 2026-12-03, wersja 1.11.1.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -120,3 +120,6 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   1440/1024/390 px, otwieranie i zamykanie wszystkich 10 dialogów w obu motywach,
   dodatkowo zapisane widoki, filtry i ich reset. Testy dialogów obejmują warstwę
   wizualną i otwieranie/zamykanie, nie każdą kombinację danych formularzy.
+
+- Poprawka 1.11.1: tło grupy i hover nie mogą nadpisywać koloru data-status;
+  kolor obejmuje wszystkie komórki również podczas najechania kursorem.

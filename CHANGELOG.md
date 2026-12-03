@@ -1,5 +1,9 @@
 # Historia zmian Lanwatch
 
+## 1.11.1 — 2026-12-03
+
+- Naprawiono kolor całego wiersza grupy podczas sprawdzania i po wyniku: styl prototypu oraz najechanie kursorem nie zasłaniają już kolorów statusu.
+
 ## 1.11.0 — 2026-12-03
 
 - Interfejs na podstawie dostarczonego prototypu: boczna nawigacja z ikonami, grafitowy ciemny motyw i szałwiowy akcent, prostsze obramowania i typografia.

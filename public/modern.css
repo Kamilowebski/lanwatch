@@ -178,3 +178,13 @@ body { font-family:"Segoe UI",system-ui,sans-serif; }
 
 .nav-icon { width:17px;height:17px;vertical-align:-3px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round; }
 @media(max-width:700px) { .nav-icon { margin:0; } }
+/* Preserve status feedback across the full group row, including while hovered. */
+.inventory-table tbody tr[data-status=checking] { --row-tone:#3484ee; }
+.inventory-table tbody tr[data-status=online] { --row-tone:#37a875; }
+.inventory-table tbody tr[data-status=offline] { --row-tone:#d65b57; }
+.inventory-table tbody tr[data-status=unknown] { --row-tone:#9985cd; }
+.inventory-table tbody tr[data-status=mixed] { --row-tone:#ce941c; }
+.inventory-table tbody tr[data-status]:not([data-status=unchecked])>td,
+.inventory-table tbody tr[data-status]:not([data-status=unchecked]):hover>td {
+  background:color-mix(in srgb,var(--row-tone) 13%,var(--surface)) !important;
+}
