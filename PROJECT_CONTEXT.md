@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-03, wersja 1.12.0.
+Ostatnia aktualizacja: 2026-12-03, wersja 1.12.1.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -139,3 +139,8 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 - 1.12.0: właściciel zlecił połączenie gałęzi eksperymentalnej z main i Release.
   Sprawdzone 81 testów oraz UI obu motywów, równe wiersze, mapa z konfiguracji
   i zapis ustawień cyklu z rozwijanego sterowania monitora.
+
+- Korekta właściciela 1.12.1: BEZ wewnętrznego przewijania głównej listy maszyn
+  i BEZ scrollowania komórek. Lista przewija się z całą stroną; długie wartości
+  wizualnie skrócone, pełne dane w szczegółach/podpowiedziach. Nie przywracać
+  ograniczonej wysokości obszaru tabeli ani overflow:auto w komórkach.

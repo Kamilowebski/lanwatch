@@ -220,14 +220,14 @@ body { font-family:"Segoe UI",system-ui,sans-serif; }
 .machine-extra-actions>div { display:block;max-height:240px;overflow:auto;border:1px solid var(--border);margin-top:6px;padding:4px;background:var(--surface); }
 .machine-extra-actions>div>button { display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:9px 12px; }
 .machine-extra-actions>div>button:hover { background:var(--accent-soft); }
-#inventory-view .inventory-panel>.table-responsive { height:clamp(280px,62vh,760px);overflow:auto;overflow-anchor:none; }
+#inventory-view .inventory-panel>.table-responsive { height:auto;max-height:none;overflow-x:auto;overflow-y:hidden; }
 #inventory-view .inventory-table { table-layout:fixed;width:100%;min-width:880px; }
 #inventory-view .inventory-table th:nth-child(1) { width:44px; }
 #inventory-view .inventory-table th:nth-child(2) { width:27%; }
 #inventory-view .inventory-table th:nth-child(3),#inventory-view .inventory-table th:nth-child(4) { width:12%; }
 #inventory-view .inventory-table th:last-child { width:150px; }
 #inventory-view .inventory-table tbody td { height:70px;padding:5px 10px; }
-.inventory-cell-content { height:60px;max-height:60px;overflow:auto;overflow-wrap:anywhere;white-space:normal;scrollbar-width:thin;align-content:center; }
+.inventory-cell-content { height:60px;max-height:60px;overflow:hidden;overflow-wrap:anywhere;white-space:normal;align-content:center; }
 #inventory-view .inventory-table .group-section-row td { height:28px; }
 #inventory-view .inventory-table .group-end-row td { padding-bottom:5px; }
 .snippet-grid { align-items:stretch; }
@@ -239,3 +239,7 @@ body { font-family:"Segoe UI",system-ui,sans-serif; }
 .monitor-advanced { margin:12px 0; }.monitor-advanced>summary { cursor:pointer;font-size:12px; }
 
 .inventory-cell-content { height:56px;max-height:56px; }
+
+/* Inventory scrolls only with the page; clipped values remain available in details. */
+.inventory-cell-content .host-detail-trigger { max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle; }
+.inventory-cell-content .dependency-cell,.inventory-cell-content .group-dependency-relation { overflow:hidden; }

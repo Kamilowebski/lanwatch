@@ -935,7 +935,7 @@ function attachSingleRowPing(row, device) {
 }
 
 function fixInventoryRowHeight(row) {
-  for(const cell of row.cells){const content=document.createElement('div');content.className='inventory-cell-content';content.append(...cell.childNodes);cell.append(content);}
+  for(const cell of row.cells){const content=document.createElement('div');content.className='inventory-cell-content';content.append(...cell.childNodes);if(!cell.classList.contains('actions-cell'))content.title=content.textContent.trim();cell.append(content);}
 }
 
 function renderDeviceRow(device, isGroupMember = false) {

@@ -1,5 +1,10 @@
 # Historia zmian Lanwatch
 
+## 1.12.1 — 2026-12-03
+
+- Usunięto wewnętrzne przewijanie głównej listy maszyn; lista przewija się ze stroną.
+- Usunięto paski przewijania z komórek. Równe wiersze mają wizualnie skrócone długie wartości; dane pozostają dostępne w szczegółach i podpowiedzi.
+
 ## 1.12.0 — 2026-12-03
 
 - Prosta rozwijana lista dodatkowych akcji maszyny.
