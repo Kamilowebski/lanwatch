@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.12.1** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.13.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -263,6 +263,10 @@ Import tylko dodaje — nie nadpisuje istniejących maszyn. Limit: 500 maszyn, 9
 CSV nie zawiera historii pingowania, notatek monitora, jego ustawień, tagów maszyn, dzienników prac, szablonów ani kosza. Do pełnego
 odtworzenia aplikacji służy kopia SQLite. Kategorie i lokalizacje brakujące w bazie
 zostaną utworzone po potwierdzeniu importu.
+
+### Aktualizacja IPv4 z Excel (.xlsx)
+
+W Konfiguracja → Narzędzia wybierz „Aktualizuj IP z Excela”. Wybierz arkusz i kolumny hosta oraz IPv4. Podgląd nie zapisuje danych. Dopasowanie ignoruje wielkość liter i skrajne spacje. Nieznane nazwy są pomijane, z maksymalnie trzema sugestiami podobnych hostów. Puste, błędne, powtórzone i konfliktowe wpisy są pomijane. Zapis aktualizuje tylko istniejące IP w transakcji po wykonaniu kopii bazy; nie tworzy maszyn. Limit 500 wierszy i 5 MB. Odczyt lokalny w Edge, bez dodatkowych zależności. Zamiana adresów między urządzeniami jest traktowana jako konflikt.
 
 ## Operacje na wielu maszynach
 

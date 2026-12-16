@@ -13,7 +13,7 @@ const {
   getTigerVncSettings, updateTigerVncSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,workspaceStore,backupDatabase, getMonitorSettings,setMonitorSettings,
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
-  importDeviceRows, bulkUpdateDevices,
+  importDeviceRows, bulkUpdateDevices, importDeviceIps,
   snippetStore,
   updateMonitorNote, getDeviceReport,
   createCategory,
@@ -56,6 +56,7 @@ const staticFiles = {
   "/layout.js": {file:"layout.js",type:"text/javascript; charset=utf-8"},
   "/monitoring-controls.js": {file:"monitoring-controls.js",type:"text/javascript; charset=utf-8"},
   "/insights.js": {file:"insights.js",type:"text/javascript; charset=utf-8"},
+  "/ip-import.js": {file:"ip-import.js",type:"text/javascript; charset=utf-8"},
   "/inventory-tools.js": {file:"inventory-tools.js",type:"text/javascript; charset=utf-8"},
   "/ipv4.js": {file:"ipv4.js",type:"text/javascript; charset=utf-8"},
   "/snippets.js": {file:"snippets.js",type:"text/javascript; charset=utf-8"},
@@ -587,6 +588,14 @@ async function handleApi(request, response, pathname) {
       } catch(error){error.message=`Wiersz ${row.csvRow}: ${error.message}`;throw error;}
     });
     sendJson(response,200,importDeviceRows(rows,pathname.endsWith("/preview")));return;
+  }
+  if (["/api/devices/import-ip/preview","/api/devices/import-ip"].includes(pathname)&&request.method==="POST"){
+    const body=await readJson(request);
+    if(pathname.endsWith("/preview")){sendJson(response,200,importDeviceIps(body?.rows,true));return;}
+    const preview=importDeviceIps(body?.rows,true);
+    if(JSON.stringify(preview.changes)!==JSON.stringify(body?.expected))throw new HttpError(409,"Dane zmieniły się od podglądu.");
+    if(preview.changes.length)await backupDatabase(true);
+    sendJson(response,200,importDeviceIps(body.rows,false,body.expected));return;
   }
   if (pathname === "/api/devices/bulk" && request.method === "PUT") {
     const body = await readJson(request);

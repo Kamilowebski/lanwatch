@@ -1,5 +1,9 @@
 # Historia zmian Lanwatch
 
+## 1.13.0
+
+- Import XLSX aktualizujący wyłącznie IPv4 istniejących hostów, z podglądem, sugestiami podobnych nazw i kopią bazy.
+
 ## 1.12.1 — 2026-12-03
 
 - Usunięto wewnętrzne przewijanie głównej listy maszyn; lista przewija się ze stroną.

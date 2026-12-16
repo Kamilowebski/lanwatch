@@ -773,6 +773,17 @@ function importDeviceRows(rows, preview = false) {
   } catch(error) { if (error===previewRollback) return summary;throw error; }
 }
 
+function importDeviceIps(rows, preview, expected) {
+  return withTransaction(()=>{
+    const result=require('./ip-import').planIpImport(rows,getDevices());
+    const changes=result.filter(r=>r.status==='add'||r.status==='update');
+    if(!preview){
+      if(JSON.stringify(changes)!==JSON.stringify(expected))throw Object.assign(new Error('Dane zmieniły się od podglądu. Wykonaj nowy podgląd.'),{status:409});
+      for(const row of changes){const device=getDevice(row.id);updateDevice(row.id,{...device,ip:row.ip});}
+    }
+    return {rows:result,changes};
+  });
+}
 function bulkUpdateDevices(ids, changes) {
   return withTransaction(() => {
     const existing = ids.map(id => {
@@ -822,7 +833,7 @@ module.exports = {
   workspaceStore,
   getMonitorSettings,setMonitorSettings,
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
-  importDeviceRows, bulkUpdateDevices,
+  importDeviceRows, bulkUpdateDevices, importDeviceIps,
   snippetStore,
   updateMonitorNote, getDeviceReport,
   backupDatabase,

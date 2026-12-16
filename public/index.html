@@ -195,7 +195,7 @@
           </section>
           <nav class="settings-section-nav" aria-label="Sekcje konfiguracji"><a href="#settings-tools">Narzędzia</a><a href="#settings-categories">Kategorie</a><a href="#settings-locations">Lokalizacje</a><a href="#settings-ssh">SSH</a><a href="#settings-tigervnc">TigerVNC</a><a href="#settings-appearance">Wygląd</a><a href="#settings-backups">Kopie zapasowe</a><a href="#settings-history">Historia</a><a href="#settings-monitor">Monitorowanie</a><a href="#settings-templates">Szablony</a><a href="#settings-trash">Kosz</a></nav>
           <div class="settings-grid">
-<section class="settings-card" id="settings-tools"><div class="settings-card-heading"><h2>Narzędzia ewidencji</h2><p>Import, eksport i mapa zależności</p></div><div class="settings-form"><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></div></section>
+<section class="settings-card" id="settings-tools"><div class="settings-card-heading"><h2>Narzędzia ewidencji</h2><p>Import, eksport i mapa zależności</p></div><div class="settings-form"><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><button type="button" class="monitor-action" id="device-ip-import">Aktualizuj IP z Excela</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></div></section>
             <section class="settings-card" id="settings-categories">
               <div class="settings-card-heading">
                 <div>
@@ -465,6 +465,7 @@
     <script src="/ipv4.js" defer></script>
     <script src="/clipboard.js" defer></script>
     <script src="/inventory-tools.js" defer></script>
+    <script src="/ip-import.js" defer></script>
     <script src="/app.js" defer></script>
     <script src="/tigervnc.js" defer></script>
     <script src="/report.js" defer></script>
