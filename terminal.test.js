@@ -45,7 +45,7 @@ test("refuses PowerShell tunnels to non-local addresses", async () => {
 test("rejects unsafe SSH usernames and hostnames before launching PowerShell", async () => {
   await assert.rejects(
     startVncTunnel({ ...terminal, ip: "192.168.1.20" }, "admin;id"),
-    { status: 400, message: /Ustaw globalną nazwę użytkownika SSH w Ustawieniach/ },
+    { status: 400, message: /Ustaw nazwę użytkownika SSH dla tej kategorii lub globalnie w Ustawieniach/ },
   );
   await assert.rejects(
     startVncTunnel(
