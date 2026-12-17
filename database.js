@@ -283,6 +283,7 @@ function getSummary() {
 
 const machineTools = require("./machine-tools").createMachineTools(database);
 const workspaceStore = require("./workspace-data").createWorkspaceStore(database);
+const checklistStore = require("./checklist-store").createChecklistStore(database);
 const monitorSettingsStore = require("./monitoring").createMonitorStore(database);
 function getMonitorSettings() { return monitorSettingsStore.get(); }
 function setMonitorSettings(value) { return monitorSettingsStore.set(value); }
@@ -843,6 +844,7 @@ module.exports = {
   getTigerVncSettings, updateTigerVncSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,
   workspaceStore,
+  checklistStore,
   getMonitorSettings,setMonitorSettings,
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
   importDeviceRows, bulkUpdateDevices, importDeviceIps, createImportedDevices,
