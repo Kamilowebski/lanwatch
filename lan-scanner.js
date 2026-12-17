@@ -51,8 +51,9 @@ function isInCidr(ip, cidr) {
 }
 function normalizeConfig(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw Object.assign(new Error("Nieprawidłowa konfiguracja skanera."), { status: 400 });
-  const allowedCidrs = [...new Set((Array.isArray(input.allowedCidrs) ? input.allowedCidrs : []).map(value => parseCidr(value).cidr))];
-  const exclusions = [...new Set((Array.isArray(input.exclusions) ? input.exclusions : []).map(value => {
+  if ((input.allowedCidrs !== undefined && !Array.isArray(input.allowedCidrs)) || (input.exclusions !== undefined && !Array.isArray(input.exclusions))) throw Object.assign(new Error("Zakresy i wykluczenia muszą być listami."), { status: 400 });
+  const allowedCidrs = [...new Set((input.allowedCidrs || []).map(value => parseCidr(value).cidr))];
+  const exclusions = [...new Set((input.exclusions || []).map(value => {
     const item = String(value).trim();
     if (item.includes("/")) return parseCidr(item).cidr;
     if (!isPrivateIPv4(item)) throw Object.assign(new Error("Wykluczenie " + item + " nie jest prywatnym adresem IPv4."), { status: 400 });
