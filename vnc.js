@@ -47,7 +47,7 @@ async function startTigerVnc(device, configuredPath, localPort = 5900) {
     if (!Number.isInteger(localPort) || localPort < 5900 || localPort > 65535) throw problem(400, 'Nieprawidłowy port lokalny VNC.');
     if (!(await hasLocalTunnel(localPort))) throw problem(409, `Nie można połączyć się z lokalnym portem IPv4 127.0.0.1:${localPort}. Sprawdź, czy tunel SSH działa w oknie PowerShell.`);
     // TigerVNC uses a double colon for an explicit TCP port, rather than a display number.
-    target = `localhost::${localPort}`;
+    target = `127.0.0.1::${localPort}`;
   } else {
     let address;
     try { address = await resolvePrivateAddress(device.ip || device.hostName); }
