@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-17, wersja 1.16.0.
+Ostatnia aktualizacja: 2026-12-17, wersja 1.16.1.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -159,7 +159,10 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   przez to pole. Komunikaty ostrzeżeń i błędów w konsoli również je pokazują.
 - 1.16.0: zakładka Checklisty korzysta z `checklist-store.js` i tabeli SQLite `checklists`;
   API `/api/checklists` obsługuje CRUD. Frontend `public/checklists.js` zapisuje
-  również stan zaznaczonych kroków. Wydruk checklisty otwiera dokument do druku,
+  również stan zaznaczonych kroków. Od 1.16.1 kroki mogą przechowywać zdjęcia JPG/PNG/WebP
+  jako zmniejszone data URL w JSON kroków; limit to 8 zdjęć i 5 MB na checklistę.
+  Podgląd zdjęć jest dostępny w edycji i widoku instrukcji, a wydruk zawiera zdjęcia.
+  Endpoint checklist przyjmuje maksymalnie 8 MB JSON. Wydruk checklisty otwiera dokument do druku,
   który można zapisać jako PDF z poziomu przeglądarki.
 - Wydania publikować workflow Release; nie tworzyć ponownie ani nie przesuwać
   taga, który już istnieje.
