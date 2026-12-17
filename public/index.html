@@ -421,6 +421,7 @@
         <button class="icon-button" type="button" data-close="device-details-dialog" aria-label="Zamknij">×</button>
       </div>
       <dl class="device-details-grid" id="device-details-list"></dl>
+      <p class="history-caption" id="device-hidden-hint" hidden>Ta maszyna jest ukryta w tabeli. Możesz ją znaleźć przez wyszukiwarkę.</p>
       <section class="history-panel" aria-labelledby="history-title">
         <header class="history-heading">
           <div><p class="eyebrow">DOSTĘPNOŚĆ URZĄDZENIA</p><h3 id="history-title">Historia sprawdzeń</h3></div>
@@ -444,6 +445,7 @@
         <details class="machine-extra-actions"><summary>Więcej opcji</summary><div>        <button type="button" class="monitor-action" id="graph-from-details">Mapa zależności</button><button type="button" class="monitor-action" id="events-from-details">Zdarzenia</button><button type="button" class="monitor-action" id="journal-from-details">Dziennik prac i tagi</button><button type="button" class="monitor-action" id="template-from-details">Zapisz jako szablon</button><button type="button" class="monitor-action" id="changes-from-details">Zmiany maszyny</button>
         <button class="btn btn-outline-secondary" id="manage-dependencies-from-details" type="button">Zależności</button>
 </div></details>
+        <button class="btn btn-outline-secondary" id="toggle-device-visibility-from-details" type="button">Ukryj maszynę</button>
         <button class="btn btn-primary" id="edit-device-from-details" type="button">Edytuj maszynę</button>
       </div>
     </dialog>
