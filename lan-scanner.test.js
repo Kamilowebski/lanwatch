@@ -11,6 +11,8 @@ const scanner = require("./lan-scanner");
 test("normalizes private CIDR networks", () => {
   assert.equal(scanner.parseCidr("192.168.10.15/24").cidr, "192.168.10.0/24");
   assert.equal(scanner.parseCidr("10.20.30.0/24").size, 256);
+  assert.equal(scanner.parseCidr("172.16.0.0/12").size, 1048576);
+  assert.equal(scanner.parseCidr("10.0.0.0/8").prefix, 8);
 });
 test("rejects public and excessively broad networks", () => {
   assert.throws(() => scanner.parseCidr("8.8.8.0/24"), /prywatne/i);
