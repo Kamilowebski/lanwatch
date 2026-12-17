@@ -41,7 +41,8 @@
     button.disabled = true;
     try {
       if (String(device.category).toLocaleLowerCase('pl') === 'terminal') {
-        const preferredPort = readPorts()[String(device.id)];
+        const rememberedPort = readPorts()[String(device.id)];
+        const preferredPort = Number.isInteger(rememberedPort) && rememberedPort >= 5900 && rememberedPort <= 65535 ? rememberedPort : undefined;
         const tunnel = await api(`/api/devices/${device.id}/terminal/tunnel`, { method: 'POST', body: JSON.stringify({ preferredPort }) });
         const localPort = tunnel.localPort;
         rememberPort(device.id, localPort);
