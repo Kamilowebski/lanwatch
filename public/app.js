@@ -787,6 +787,7 @@ function appendStatusCell(row, relatedDevices, representative, subjectLabel) {
   cell.append(status);
 
   const latestCheck = relatedDevices
+    .filter(device => !device.pingDisabled)
     .map((device) => device.statusCheckedAt)
     .filter(Boolean)
     .sort()
@@ -1494,7 +1495,7 @@ function updateVisibleDeviceStatuses() {
     status.classList.remove("status-online", "status-offline", "status-unknown", "status-disabled");
     status.classList.add(`status-${summary.status}`);
     status.textContent = summary.label;
-    status.title = relatedDevices.length > 1
+    status.title = summary.status === "disabled" ? "Ping wyłączony dla wszystkich maszyn w tej pozycji." : relatedDevices.length > 1
       ? `Kliknij, aby sprawdzić ping dla ${subjectLabel} i jego zależności.`
       : representative.statusMessage || "Kliknij, aby sprawdzić ping i zależności.";
     status.setAttribute(
@@ -1504,6 +1505,7 @@ function updateVisibleDeviceStatuses() {
     status.disabled = summary.status === "disabled";
 
     const latestCheck = relatedDevices
+      .filter(device => !device.pingDisabled)
       .map((device) => device.statusCheckedAt)
       .filter(Boolean)
       .sort()
@@ -1709,7 +1711,7 @@ function renderMonitor() {
     }
     const row = document.createElement("tr");
     row.dataset.deviceId = String(device.id);
-    row.dataset.status = pendingSingleRowPings.has(device.id)?"checking":device.statusCheckedAt ? device.status : "unchecked";
+    row.dataset.status = device.pingDisabled ? "disabled" : pendingSingleRowPings.has(device.id)?"checking":device.statusCheckedAt ? device.status : "unchecked";
     row.dataset.metadata = metadata;
     const host = document.createElement("td");
     host.className = "host-cell";
