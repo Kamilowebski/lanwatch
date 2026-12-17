@@ -16,7 +16,7 @@ function validateChecklist(input){
   let image;
   if(step.image!==undefined&&step.image!==null&&step.image!==""){
    if(typeof step.image!=="string")fail(400,"Nieprawidłowe zdjęcie kroku.");
-   const match=step.image.match(/^data:image\\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+   const match=step.image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
    if(!match)fail(400,"Zdjęcie musi być w formacie JPG, PNG lub WebP.");
    const bytes=Buffer.from(match[2],"base64");
    if(bytes.length>MAX_IMAGE_BYTES||bytes.length===0||bytes.toString("base64")!==match[2])fail(400,"Zdjęcie jest za duże lub uszkodzone (maks. 750 KB).");
