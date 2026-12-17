@@ -1,5 +1,10 @@
 # Historia zmian Lanwatch
 
+## 1.20.0 — 2026-12-17
+
+- Dodano trwałe wyłączanie pingowania dla wybranej maszyny z poziomu szczegółów. Pomijana maszyna nie jest pingowana ręcznie ani automatycznie i nie wpływa na status grupy ani licznik dostępności.
+- Dodano osobny szary status „Ping wyłączony”; ustawienie jest zachowywane w bazie i widoczne również w Monitorze.
+
 ## 1.19.0 — 2026-12-17
 
 - Wydłużono ważność zielonego statusu online z 5 minut do 8 godzin; po tym czasie status przechodzi w nieustalony.
