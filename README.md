@@ -193,7 +193,7 @@ CSV ich nie zawiera. Aktualizacja zachowuje istniejące dane.
 
 LAN Scanner jest osobną zakładką. Działa na komputerze uruchamiającym Lanwatch i nie wystawia żadnego dodatkowego serwera. Nie jest częścią automatycznego Monitora.
 
-**Przed pierwszym skanem** dodaj w module zatwierdzone podsieci IPv4 (CIDR). Skanowanie jest domyślnie zablokowane, dopóki lista jest pusta. Akceptowane są wyłącznie prywatne zakresy RFC1918 (10/8, 172.16/12, 192.168/16) o prefiksie od /16 do /32; zakres jednego skanu musi w całości należeć do jednej zatwierdzonej podsieci. Zakresy publiczne, link-local, multicast i IPv6 są odrzucane. Maksymalny zakres jednego skanu sieci to 4096 adresów.
+**Przed pierwszym skanem** dodaj w module zatwierdzone podsieci IPv4 (CIDR). Skanowanie jest domyślnie zablokowane, dopóki lista jest pusta. Akceptowane są wyłącznie prywatne zakresy RFC1918 (10/8, 172.16/12, 192.168/16) o prefiksie od /8 do /32; zakres jednego skanu musi w całości należeć do jednej zatwierdzonej podsieci. Zakresy publiczne, link-local, multicast i IPv6 są odrzucane. Maksymalny zakres jednego skanu sieci to 4096 adresów.
 
 **Wykluczenia** przyjmują pojedyncze prywatne adresy IPv4 lub CIDR. Są stosowane do wykrywania, skanowania portów i dodawania urządzeń do inwentarza. Wpisz tu m.in. adresy kanarków. Wykluczone IP nie są pingowane, odpytywane DNS ani sprawdzane portami.
 
