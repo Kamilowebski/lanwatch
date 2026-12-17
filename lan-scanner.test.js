@@ -30,7 +30,7 @@ test("requires allowlisted private addresses and respects exclusions", () => {
   assert.throws(() => scanner.assertAllowed("192.168.11.20", config), /zatwierdzonego zakresu|wykluczony/i);
   assert.throws(() => scanner.assertAllowed("1.1.1.1", config), /zatwierdzonego zakresu|wykluczony/i);
 });
-test("persists scanner configuration and scan history separately from the inventory database", () => {
+test("persists scanner configuration separately from the inventory database", () => {
   const config = scanner.updateConfig({ allowedCidrs: ["10.40.0.0/24"], exclusions: ["10.40.0.9"] });
   assert.deepEqual(config.allowedCidrs, ["10.40.0.0/24"]);
   assert.deepEqual(scanner.getConfig().exclusions, ["10.40.0.9"]);
