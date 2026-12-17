@@ -41,7 +41,7 @@ const {
 } = require("./database");
 const { pingLocalTarget } = require("./ping");
 const { parseDeviceCsv, exportDeviceCsv } = require("./device-csv");
-const { startVncTunnel } = require("./terminal");
+const { startVncTunnel, startSshSession } = require("./terminal");
 const { validateViewerPath, startTigerVnc } = require("./vnc");
 
 const port = Number(process.env.PORT) || 3000;
@@ -562,7 +562,15 @@ async function handleApi(request, response, pathname) {
     const body = await readJson(request);
     const byCategory = body?.byCategory;
     const validIds = new Set(getCategories().map(category => String(category.id)));
-    const allowedActions = new Set(["www", "tigervnc", "tunnel-vnc"]);
+    const allowedActions = new Set(["www", "tigervnc", "tunnel-vnc", "ssh"]);
+    const sshUsersByCategory = body?.sshUsersByCategory ?? {};
+    if (!sshUsersByCategory || typeof sshUsersByCategory !== "object" || Array.isArray(sshUsersByCategory) ||
+        Object.keys(sshUsersByCategory).length > 500 ||
+        Object.entries(sshUsersByCategory).some(([id, username]) =>
+          !/^\\d+$/.test(id) || !validIds.has(id) || typeof username !== "string" || username.length > 64 ||
+          (username.trim() && !/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}$/.test(username.trim())))) {
+      throw new HttpError(400, "Nieprawidłowe nazwy użytkowników SSH dla kategorii.");
+    }
     if (!byCategory || typeof byCategory !== "object" || Array.isArray(byCategory) ||
         Object.keys(byCategory).length > 500 ||
         Object.entries(byCategory).some(([id, actions]) =>
@@ -571,7 +579,7 @@ async function handleApi(request, response, pathname) {
           new Set(actions).size !== actions.length)) {
       throw new HttpError(400, "Nieprawidłowa konfiguracja przycisków. Odśwież ustawienia i spróbuj ponownie.");
     }
-    sendJson(response, 200, updateDeviceActionSettings({ byCategory })); return;
+    sendJson(response, 200, updateDeviceActionSettings({ byCategory, sshUsersByCategory: Object.fromEntries(Object.entries(sshUsersByCategory).map(([id, username]) => [id, username.trim()])) })); return;
   }
   if (pathname === "/api/tigervnc/settings" && request.method === "GET") {
     sendJson(response, 200, getTigerVncSettings()); return;
@@ -719,6 +727,18 @@ async function handleApi(request, response, pathname) {
   if (pathname === "/api/devices" && request.method === "POST") {
     const device = createDevice(validateDevice(await readJson(request)));
     sendJson(response, 201, device);
+    return;
+  }
+
+  const sshMatch = pathname.match(/^\/api\/devices\/(\d+)\/ssh$/);
+  if (sshMatch && request.method === "POST") {
+    assertLocalTerminalRequest(request, "Połączenie SSH");
+    const device = getDevice(Number(sshMatch[1]));
+    if (!device) throw new HttpError(404, "Nie znaleziono maszyny.");
+    const actionSettings = getDeviceActionSettings();
+    const categoryUser = actionSettings.sshUsersByCategory?.[String(device.categoryId)] || "";
+    const sshUser = categoryUser || getAppSettings().sshUser;
+    sendJson(response, 200, await startSshSession(device, sshUser));
     return;
   }
 
