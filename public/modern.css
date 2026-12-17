@@ -259,3 +259,7 @@ body { font-family:"Segoe UI",system-ui,sans-serif; }
 /* Per-category machine action configuration */
 .device-action-settings-list{display:grid;gap:8px;margin:12px 0}.device-action-setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:9px;background:var(--surface-muted)}.device-action-setting-row>span{display:grid;gap:4px;min-width:0}.device-action-setting-row strong{font-size:12px}.device-action-setting-row small{font-size:10px;color:var(--muted);line-height:1.45}.device-action-add-row{max-width:560px}.device-action-add-row .form-select{min-width:0;flex:1}
 @media(max-width:560px){.device-action-add-row{align-items:stretch;flex-direction:column}.device-action-add-row .btn{width:100%}}
+
+/* Per-category SSH account */
+.device-action-ssh-user{display:grid;gap:8px;padding:14px;border:1px solid var(--border);border-radius:9px;background:var(--surface-muted);margin:12px 0}.device-action-ssh-user>div:first-child{display:grid;gap:4px}.device-action-ssh-user small{font-size:10px;color:var(--muted);line-height:1.5}.device-action-ssh-user .settings-input-row{max-width:560px}.device-action-ssh-user input{min-width:0;flex:1}
+@media(max-width:560px){.device-action-ssh-user .settings-input-row{align-items:stretch;flex-direction:column}.device-action-ssh-user .btn{width:100%}}
