@@ -251,3 +251,7 @@ body { font-family:"Segoe UI",system-ui,sans-serif; }
 #inventory-view .device-tag-chips { display:inline-flex;flex:0 1 auto;align-items:center;gap:3px;min-width:0;max-width:45%;margin:0;overflow:hidden;white-space:nowrap; }
 #inventory-view .device-tag-chips span { flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;line-height:1.35;padding:1px 5px; }
 #inventory-view .device-tag-chips .device-tag-more { border-style:dashed;color:var(--muted);background:var(--surface-muted); }
+
+
+/* Compact line number sits between the hostname and its tags. */
+#inventory-view .line-number-inline { flex:0 0 auto;color:var(--muted);font-size:9px;font-weight:500;white-space:nowrap; }
