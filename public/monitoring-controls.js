@@ -11,10 +11,11 @@
     return (!query || [device.hostName,device.ip,device.temporaryIp,device.groupName,device.monitorNote,...(device.tags||[])].some(value=>(value||'').toLocaleLowerCase('pl').includes(query)));
   };
   window.confirmPingSeries=subject=>{
-    const ids=Array.isArray(subject)?subject:[...new Set([subject.id,...devices.filter(device=>(subject.groupName||'').trim() && device.groupName.trim().toLocaleLowerCase('pl')===(subject.groupName||'').trim().toLocaleLowerCase('pl')).map(device=>device.id)])];
+    const ids=Array.isArray(subject)?[...subject]:[...new Set([subject.id,...devices.filter(device=>(subject.groupName||'').trim() && device.groupName.trim().toLocaleLowerCase('pl')===(subject.groupName||'').trim().toLocaleLowerCase('pl')).map(device=>device.id)])];
     if(!Array.isArray(subject)) for(const device of devices.filter(device=>ids.includes(device.id))) for(const id of device.dependencyIds)if(!ids.includes(id))ids.push(id);
+    const pingable=ids.filter(id=>!devices.find(device=>device.id===id)?.pingDisabled);
     const attempts=window.monitorRuntime?.settings.attempts||5;
-    return ids.length<20 || window.confirm(`Sprawdzić ${ids.length} maszyn? Maksymalnie ${ids.length*attempts} prób ICMP (${attempts} na maszynę). Ruch będzie widoczny w sieci.`);
+    return pingable.length<20 || window.confirm(`Sprawdzić ${pingable.length} maszyn? Maksymalnie ${pingable.length*attempts} prób ICMP (${attempts} na maszynę). Ruch będzie widoczny w sieci.`);
   };
   window.refreshMonitorExtras=()=>{
     const byId=new Map(devices.map(device=>[device.id,device]));
