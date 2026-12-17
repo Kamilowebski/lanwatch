@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.19.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.20.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -15,7 +15,7 @@ i **Windows PowerShell**. Biblioteka komend służy wyłącznie do kopiowania te
 
 ## Interfejs
 
-Ekran Maszyny pokazuje listę, szybkie filtry i wyszukiwarkę. Ukryte maszyny nie są wyświetlane w tabeli, ale nadal można je znaleźć przez wyszukiwarkę i przywrócić z karty szczegółów. Zielony status online pozostaje aktualny przez 8 godzin od ostatniego sprawdzenia. Dodatkowe
+Ekran Maszyny pokazuje listę, szybkie filtry i wyszukiwarkę. Ukryte maszyny nie są wyświetlane w tabeli, ale nadal można je znaleźć przez wyszukiwarkę i przywrócić z karty szczegółów. Zielony status online pozostaje aktualny przez 8 godzin od ostatniego sprawdzenia. Dla maszyn, które nie wymagają sprawdzania sieci, można wyłączyć ping w szczegółach; są pomijane w monitoringu i agregacji dostępności grupy. Dodatkowe
 opcje rozwiniesz przez **Filtry i grupowanie** i **Narzędzia**.
 **Legenda statusów** jest domyślnie rozwinięta w Maszynach i Monitorze; można ją zwinąć.
 Licznik przy filtrach informuje o aktywnych ograniczeniach również po ich zwinięciu.
