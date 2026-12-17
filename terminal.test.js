@@ -5,6 +5,8 @@ const {
   powerShellScript,
   startVncTunnel,
   vncTunnelArguments,
+  sshCommandArguments,
+  sshPowerShellScript,
 } = require("./terminal");
 
 const terminal = {
@@ -91,4 +93,26 @@ test("supports distinct local ports for simultaneous terminal tunnels", () => {
   assert.deepEqual(args, ["-L", "127.0.0.1:5907:localhost:5900", "testuser@192.168.1.20"]);
   assert.ok(powerShellScript(args).includes("ssh -4 -L 127.0.0.1:5907:localhost:5900 testuser@192.168.1.20"));
   assert.throws(() => vncTunnelArguments(terminal, "testuser", 22), { status: 400 });
+});
+
+test("builds a standalone IPv4 SSH command without a VNC tunnel", () => {
+  const args = sshCommandArguments(
+    { ...terminal, ip: "192.168.1.25", hostName: "T104-0173" },
+    "printeradmin",
+  );
+  assert.deepEqual(args, ["-4", "printeradmin@192.168.1.25"]);
+  const script = sshPowerShellScript(args);
+  assert.equal(script.split(/\r?\n/)[1], "ssh -4 printeradmin@192.168.1.25");
+  assert.ok(script.includes("Read-Host 'Naciśnij Enter, aby zamknąć okno'"));
+});
+
+test("rejects unsafe standalone SSH usernames and targets", () => {
+  assert.throws(
+    () => sshCommandArguments({ ...terminal, ip: "192.168.1.25" }, "-admin"),
+    { status: 400 },
+  );
+  assert.throws(
+    () => sshPowerShellScript(["-4", "user;whoami@host"]),
+    { status: 400, message: /Nieprawidłowe argumenty połączenia SSH/ },
+  );
 });
