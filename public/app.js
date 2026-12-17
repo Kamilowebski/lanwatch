@@ -154,7 +154,11 @@ async function api(url, options = {}) {
     if (!response.ok) { const error = new Error(result?.error || "Nie udało się wykonać operacji."); error.status = response.status; throw error; }
     return result;
   } catch (error) {
-    report(controller.signal.aborted ? "api.timeout" : "api.error",{status,message:error.message,stack:error.stack});
+    const expectedTunnelPoll = status === 409 && url.endsWith("/tigervnc");
+    if (!expectedTunnelPoll) {
+      const level = Number.isInteger(status) && status >= 400 && status < 500 ? "warn" : "error";
+      report(controller.signal.aborted ? "api.timeout" : "api.error",{status,message:error.message,stack:error.stack},level);
+    }
     if (controller.signal.aborted) {
       throw new Error("Serwer nie odpowiedział w wyznaczonym czasie. Sprawdź, czy aplikacja działa w PowerShell. Przed ponownym zapisem odśwież listę — zapis mógł już dojść do skutku.");
     }
