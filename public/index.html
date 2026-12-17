@@ -260,6 +260,10 @@
               <div class="settings-card-heading"><div><h2>Przyciski maszyn</h2><p>Wybierz akcje widoczne w menu dla każdej kategorii.</p></div></div>
               <div class="settings-form">
                 <label for="device-actions-category">Kategoria</label><select class="form-select" id="device-actions-category"></select>
+                <div class="device-action-ssh-user">
+                  <div><label for="device-actions-ssh-user">Użytkownik SSH dla tej kategorii</label><small>Pozostaw puste, aby używać globalnej nazwy SSH z ustawień SSH. Dotyczy przycisków SSH i TunelVNC.</small></div>
+                  <div class="settings-input-row"><input class="form-control" id="device-actions-ssh-user" type="text" maxlength="64" autocomplete="off" placeholder="np. administrator"><button type="button" class="btn btn-primary" id="device-actions-ssh-save">Zapisz nazwę</button></div>
+                </div>
                 <div id="device-actions-current" class="device-action-settings-list" aria-live="polite"></div>
                 <div class="settings-input-row device-action-add-row"><select class="form-select" id="device-actions-available" aria-label="Dostępny przycisk"></select><button type="button" class="btn btn-primary" id="device-actions-add">Dodaj przycisk</button></div>
                 <p id="device-actions-status" class="settings-save-state" role="status">Zmiany zapisują się automatycznie.</p>
