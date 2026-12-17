@@ -14,7 +14,7 @@ database.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
 const hadCategories = Boolean(database.prepare(
   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'categories'",
 ).get());
-const ONLINE_STATUS_TTL_MINUTES = 5;
+const ONLINE_STATUS_TTL_MINUTES = 8 * 60;
 const ONLINE_STATUS_TTL_MS = ONLINE_STATUS_TTL_MINUTES * 60 * 1000;
 const onlineStatusExpression = `
   CASE
@@ -56,7 +56,8 @@ database.exec(`
     category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
     description TEXT NOT NULL DEFAULT '',
     line_number TEXT NOT NULL DEFAULT '',
-    numerator TEXT NOT NULL DEFAULT ''
+    numerator TEXT NOT NULL DEFAULT '',
+    hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))
   );
   CREATE TABLE IF NOT EXISTS device_dependencies (
     device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
@@ -106,6 +107,9 @@ if (!monitorColumns.some(column => column.name === "automatic")) {
 const deviceColumns = database.prepare("PRAGMA table_info(devices)").all();
 if (!deviceColumns.some((column) => column.name === "group_name")) {
   database.exec("ALTER TABLE devices ADD COLUMN group_name TEXT NOT NULL DEFAULT ''");
+}
+if (!deviceColumns.some((column) => column.name === "hidden")) {
+  database.exec("ALTER TABLE devices ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))");
 }
 if (!deviceColumns.some(column => column.name === "favorite")) database.exec("ALTER TABLE devices ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0");
 if (!deviceColumns.some(column => column.name === "audit_uid")) database.exec("ALTER TABLE devices ADD COLUMN audit_uid TEXT NOT NULL DEFAULT ''");
@@ -163,7 +167,7 @@ function getDevice(id) {
   const device = database.prepare(`
     SELECT d.id, d.host_name AS hostName, d.ip, d.group_name AS groupName, l.name AS location,
       d.category_id AS categoryId, c.name AS category,
-      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.audit_uid AS auditUid,
+      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
       ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
@@ -179,6 +183,7 @@ function getDevice(id) {
   `).get(id);
   if (!device) return undefined;
   device.favorite = Boolean(device.favorite);
+  device.hidden = Boolean(device.hidden);
   device.monitorEnabled = Boolean(device.monitorEnabled);
   device.monitorAutomatic = Boolean(device.monitorAutomatic);
   device.notifyOnline = Boolean(device.notifyOnline);
@@ -233,7 +238,7 @@ function getDevices() {
   const devices = database.prepare(`
     SELECT d.id, d.host_name AS hostName, d.ip, d.group_name AS groupName, l.name AS location,
       d.category_id AS categoryId, c.name AS category,
-      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.audit_uid AS auditUid,
+      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
       ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
@@ -259,6 +264,7 @@ function getDevices() {
     return {
       ...failureState(device),
       favorite: Boolean(device.favorite),
+      hidden: Boolean(device.hidden),
       monitorEnabled: Boolean(device.monitorEnabled),
       monitorAutomatic: Boolean(device.monitorAutomatic),
       notifyOnline: Boolean(device.notifyOnline),
@@ -688,6 +694,19 @@ function updateDevice(id, device) {
   return getDevice(id);
 }
 
+function updateDeviceVisibility(id, hidden) {
+  const existing = getDevice(id);
+  if (!existing) throw Object.assign(new Error("Nie znaleziono maszyny."), { status: 404 });
+  if (typeof hidden !== "boolean") throw Object.assign(new Error("Nieprawidłowa wartość widoczności maszyny."), { status: 400 });
+  if (existing.hidden === hidden) return existing;
+  withTransaction(() => {
+    const before = inventorySnapshot(existing);
+    database.prepare("UPDATE devices SET hidden = ? WHERE id = ?").run(hidden ? 1 : 0, id);
+    recordDeviceChange(before, getDevice(id), "visibility");
+  });
+  return getDevice(id);
+}
+
 function updateDeviceDependencies(id, dependencyIds) {
   if (!getDevice(id)) {
     throw Object.assign(new Error("Nie znaleziono maszyny."), { status: 404 });
@@ -879,6 +898,7 @@ module.exports = {
   updateCategory,
   updateDevice,
   updateDeviceDependencies,
+  updateDeviceVisibility,
   updateDeviceMonitor,
   updateLocation,
   updateSshUser,
