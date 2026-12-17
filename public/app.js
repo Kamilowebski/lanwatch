@@ -715,18 +715,18 @@ function searchRelatedGroups(query) {
 }
 
 function quickFilterMatches(device,key) {
-  return key === "all" || (key === "offline" ? device.status === "offline" : key === "favorites" ? device.favorite : device.monitorEnabled);
+  return key === "all" || (key === "offline" ? !device.pingDisabled && device.status === "offline" : key === "favorites" ? device.favorite : device.monitorEnabled);
 }
 
 function matchesDeviceFilters(group) {
   return (!document.getElementById("inventory-tag-filter").value || group.devices.some(device=>(device.tags||[]).includes(document.getElementById("inventory-tag-filter").value)))
-    && (!document.getElementById("inventory-problem-groups").checked || ((group.groupName || group.related) && inventoryGroupTargets(group).some(device=>device.status==="offline")))
+    && (!document.getElementById("inventory-problem-groups").checked || ((group.groupName || group.related) && inventoryGroupTargets(group).some(device=>!device.pingDisabled && device.status==="offline")))
     && (quickFilter !== "favorites" || group.devices.some(device=>device.favorite))
-    && (quickFilter !== "offline" || group.devices.some(device => device.status === "offline"))
+    && (quickFilter !== "offline" || group.devices.some(device => !device.pingDisabled && device.status === "offline"))
     && (quickFilter !== "monitored" || group.devices.some(device => device.monitorEnabled))
     && (!categoryFilter || group.devices.some((device) => String(device.categoryId) === categoryFilter))
     && (!locationFilter || group.devices.some((device) => device.location === locationFilter))
-    && (!statusFilter || group.devices.some((device) => device.status === statusFilter));
+    && (!statusFilter || group.devices.some((device) => !device.pingDisabled && device.status === statusFilter));
 }
 
 function summaryValues(groupDevicesList, property, fallback = "—") {
@@ -736,10 +736,13 @@ function summaryValues(groupDevicesList, property, fallback = "—") {
 }
 
 function statusSummary(groupDevicesList) {
-  const total = groupDevicesList.length;
-  const online = groupDevicesList.filter((device) => device.status === "online").length;
-  const offline = groupDevicesList.filter((device) => device.status === "offline").length;
-  const unchecked = groupDevicesList.filter((device) => !device.statusCheckedAt).length;
+  const skipped = groupDevicesList.filter(device => device.pingDisabled).length;
+  const activeDevices = groupDevicesList.filter(device => !device.pingDisabled);
+  const total = activeDevices.length;
+  if (!total) return { label: "Ping wyłączony", status: "disabled", online: 0, offline: 0, total: 0, skipped };
+  const online = activeDevices.filter((device) => device.status === "online").length;
+  const offline = activeDevices.filter((device) => device.status === "offline").length;
+  const unchecked = activeDevices.filter((device) => !device.statusCheckedAt).length;
   let label;
   if (online === total) label = total === 1 ? "Online" : `Online · ${total}`;
   else if (offline === total) label = total === 1 ? "Brak odpowiedzi" : `Brak odpowiedzi · ${total}`;
@@ -750,14 +753,17 @@ function statusSummary(groupDevicesList) {
   else label = `${offline}/${total} bez odpowiedzi`;
 
   const status = online === total ? "online" : offline === total ? "offline" : "unknown";
-  return { label, status, online, offline, total };
+  if (skipped) label += ` · ping wyłączony: ${skipped}`;
+  return { label, status, online, offline, total, skipped };
 }
 
 function rowStatusColor(relatedDevices) {
-  if (!relatedDevices.some(device => device.statusCheckedAt)) return "unchecked";
-  const statuses = new Set(relatedDevices.map(device => device.status));
-  if (relatedDevices.length > 1 && statuses.size > 1) return "mixed";
-  return statusSummary(relatedDevices).status;
+  const activeDevices = relatedDevices.filter(device => !device.pingDisabled);
+  if (!activeDevices.length) return "disabled";
+  if (!activeDevices.some(device => device.statusCheckedAt)) return "unchecked";
+  const statuses = new Set(activeDevices.map(device => device.status));
+  if (activeDevices.length > 1 && statuses.size > 1) return "mixed";
+  return statusSummary(activeDevices).status;
 }
 
 function appendStatusCell(row, relatedDevices, representative, subjectLabel) {
@@ -774,7 +780,10 @@ function appendStatusCell(row, relatedDevices, representative, subjectLabel) {
     "aria-label",
     `Status ${subjectLabel}: ${summary.label}. Kliknij, aby sprawdzić.`,
   );
-  status.addEventListener("click", () => pingDevice(representative, status));
+  status.disabled = relatedDevices.every(device => device.pingDisabled);
+  if (status.disabled) status.title = "Ping wyłączony dla wszystkich maszyn w tej pozycji.";
+  const pingTarget = relatedDevices.find(device => !device.pingDisabled) || representative;
+  status.addEventListener("click", () => pingDevice(pingTarget, status));
   cell.append(status);
 
   const latestCheck = relatedDevices
@@ -923,6 +932,19 @@ function openDeviceDetails(device) {
   const visibilityButton = document.getElementById("toggle-device-visibility-from-details");
   visibilityButton.textContent = device.hidden ? "Przywróć do tabeli" : "Ukryj maszynę";
   visibilityButton.setAttribute("aria-label", device.hidden ? `Przywróć maszynę ${device.hostName} do tabeli` : `Ukryj maszynę ${device.hostName}`);
+  const pingButton = document.getElementById("toggle-device-ping-from-details");
+  pingButton.textContent = device.pingDisabled ? "Włącz ping" : "Wyłącz ping";
+  pingButton.onclick = async () => {
+    pingButton.disabled = true;
+    try {
+      const updated = await api(`/api/devices/${device.id}/ping-disabled`, { method: "PUT", body: JSON.stringify({ pingDisabled: !device.pingDisabled }) });
+      devices = devices.map(item => item.id === updated.id ? { ...item, pingDisabled: updated.pingDisabled } : item);
+      elements.deviceDetailsDialog.close();
+      renderDevices(); renderMonitor();
+      notify(updated.pingDisabled ? `Ping wyłączony dla „${updated.hostName}”. Maszyna nie wpływa już na kolor grupy.` : `Ping ponownie włączony dla „${updated.hostName}”.`);
+    } catch (error) { notify(error.message, "danger"); }
+    finally { pingButton.disabled = false; }
+  };
   visibilityButton.onclick = async () => {
     visibilityButton.disabled = true;
     try {
@@ -943,6 +965,7 @@ function openDeviceDetails(device) {
     ["Grupa", device.groupName],
     ["Lokalizacja", device.location],
     ["Typ", device.category],
+    ["Ping", device.pingDisabled ? "Wyłączony — pomijana przy sprawdzaniu" : "Włączony"],
     ["Nr linii", device.lineNumber],
     ["Numerator", device.numerator],
     ["Zależności", device.dependencyIds
@@ -1202,12 +1225,14 @@ function groupHealthData(members) {
 function updateGroupHealth(container, members) {
   container.replaceChildren();
   for (const item of groupHealthData(members)) {
-    const offline = item.devices.filter(device => device.status === "offline").length;
-    const unknown = item.devices.filter(device => device.status === "unknown").length;
+    const active = item.devices.filter(device => !device.pingDisabled);
+    const skipped = item.devices.length - active.length;
+    const offline = active.filter(device => device.status === "offline").length;
+    const unknown = active.filter(device => device.status === "unknown").length;
     const badge = document.createElement("span");
     badge.className = `group-health-chip ${offline ? "has-failure" : unknown ? "has-unknown" : "is-healthy"}`;
-    badge.textContent = `${item.label} ${offline}/${item.devices.length}${unknown ? ` · ? ${unknown}` : ""}`;
-    badge.title = `${item.label}: ${offline} bez odpowiedzi z ${item.devices.length}; nieustalony status: ${unknown}`;
+    badge.textContent = `${item.label} ${offline}/${active.length}${unknown ? ` · ? ${unknown}` : ""}${skipped ? ` · wył. ping: ${skipped}` : ""}`;
+    badge.title = `${item.label}: ${offline} bez odpowiedzi z ${active.length}; nieustalony status: ${unknown}; ping wyłączony: ${skipped}`;
     badge.setAttribute("aria-label", badge.title);
     container.append(badge);
   }
@@ -1227,14 +1252,15 @@ function inventoryGroupTargets(group) {
 
 async function checkExpandedGroup(group) {
   if (pendingGroupChecks.has(group.key)) return;
-  const targets = new Set(inventoryGroupTargets(group).map(device=>device.id));
+  const targets = new Set(inventoryGroupTargets(group).filter(device=>!device.pingDisabled).map(device=>device.id));
+  if (!targets.size) { notify("W tej grupie wszystkie maszyny mają wyłączone pingowanie.", "info"); return; }
   if(window.confirmPingSeries && !window.confirmPingSeries([...targets])) return;
   pendingGroupChecks.add(group.key);
   renderDevices();
   try {
     const result=await api("/api/ping", {method:"POST",body:JSON.stringify({deviceIds:[...targets],groupMemberIds:group.devices.map(device=>device.id)}),timeoutMs:pingRequestTimeout()});
     const summary=result.summary;
-    const message=`${summary.online} online · ${summary.offline} bez odpowiedzi · ${summary.unknown} nieustalonych`;
+    const message=`${summary.online} online · ${summary.offline} bez odpowiedzi · ${summary.unknown} nieustalonych${result.skipped ? ` · ${result.skipped} pominiętych (ping wyłączony)` : ""}`;
     groupCheckSummaries.set(groupSummaryKey(group),{message,finishedAt:result.finishedAt});
     notify(`${group.relatedName || group.groupName}: ${message}.`,summary.offline || summary.unknown ? 'warning' : 'success');
     await refresh({preserveInventory:true});
@@ -1398,13 +1424,10 @@ function renderDevices() {
   currentPage = Math.min(currentPage, pageCount);
   const start = (currentPage - 1) * pageSize;
   const pageGroups = filteredGroups.slice(start, start + pageSize);
-  visiblePageDeviceIds = [...new Set(pageGroups.flatMap((group) =>
-    group.devices.map((device) => device.id),
-  ))];
-  elements.pingVisibleDevices.disabled = visiblePageDeviceIds.length === 0;
-  elements.pingVisibleDevices.textContent = visiblePageDeviceIds.length
-    ? `Pinguj widoczne (${visiblePageDeviceIds.length})`
-    : "Pinguj widoczne";
+  visiblePageDeviceIds = [...new Set(pageGroups.flatMap((group) => group.devices.map(device => device.id)))];
+  const pingableVisibleCount = devices.filter(device => visiblePageDeviceIds.includes(device.id) && !device.pingDisabled).length;
+  elements.pingVisibleDevices.disabled = pingableVisibleCount === 0;
+  elements.pingVisibleDevices.textContent = pingableVisibleCount ? `Pinguj widoczne (${pingableVisibleCount})` : "Brak maszyn do pingowania";
 
   elements.deviceList.replaceChildren();
   for (const group of pageGroups) {
@@ -1468,7 +1491,7 @@ function updateVisibleDeviceStatuses() {
     row.dataset.status = relatedDevices.length===1&&pendingSingleRowPings.has(relatedDevices[0].id)?"checking":rowStatusColor(relatedDevices);
     if (row.dataset.groupKey && pendingGroupChecks.has(row.dataset.groupKey)) row.dataset.status = "checking";
     const status = row.querySelector(".status-trigger");
-    status.classList.remove("status-online", "status-offline", "status-unknown");
+    status.classList.remove("status-online", "status-offline", "status-unknown", "status-disabled");
     status.classList.add(`status-${summary.status}`);
     status.textContent = summary.label;
     status.title = relatedDevices.length > 1
@@ -1476,8 +1499,9 @@ function updateVisibleDeviceStatuses() {
       : representative.statusMessage || "Kliknij, aby sprawdzić ping i zależności.";
     status.setAttribute(
       "aria-label",
-      `Status ${subjectLabel}: ${summary.label}. Kliknij, aby sprawdzić.`,
+      `Status ${subjectLabel}: ${summary.label}${summary.status === "disabled" ? ". Ping wyłączony." : ". Kliknij, aby sprawdzić."}`,
     );
+    status.disabled = summary.status === "disabled";
 
     const latestCheck = relatedDevices
       .map((device) => device.statusCheckedAt)
@@ -1604,15 +1628,15 @@ function createMonitorNoteCell(device) {
 function updateMonitorStatus(row, device) {
   refreshDeviceAddress(row.querySelector(".device-address-line"),device);
   if(pendingSingleRowPings.has(device.id))row.setAttribute("aria-busy","true");else row.removeAttribute("aria-busy");
-  row.dataset.status = pendingSingleRowPings.has(device.id)?"checking":device.statusCheckedAt ? device.status : "unchecked";
+  row.dataset.status = device.pingDisabled ? "disabled" : pendingSingleRowPings.has(device.id)?"checking":device.statusCheckedAt ? device.status : "unchecked";
   const status = row.querySelector(".monitor-status");
-  const label = {online: "Online", offline: "Brak odpowiedzi", unknown: "Nieustalony"}[device.status] || "Nieustalony";
-  const className = `status-badge monitor-status status-${device.status}`;
+  const label = device.pingDisabled ? "Ping wyłączony" : ({online: "Online", offline: "Brak odpowiedzi", unknown: "Nieustalony"}[device.status] || "Nieustalony");
+  const className = `status-badge monitor-status status-${device.pingDisabled ? "disabled" : device.status}`;
   if (status.className !== className) status.className = className;
   if (status.textContent !== label) status.textContent = label;
   const time = row.querySelector(".status-time");
   updateMonitorTime(time, device.statusCheckedAt);
-  row.classList.toggle("monitor-row-offline", device.status === "offline");
+  row.classList.toggle("monitor-row-offline", !device.pingDisabled && device.status === "offline");
   const latency = row.querySelector(".monitor-latency-value");
   const latencyText = device.status === "online" && Number.isFinite(device.pingLatencyMs)
     ? `${device.pingLatencyMs < 1 ? "<1" : Number(device.pingLatencyMs.toFixed(1))} ms` : "—";
@@ -1642,9 +1666,9 @@ function monitorDependencyReasons() {
 function renderMonitor() {
   const dependencyReasons = monitorDependencyReasons();
   const monitoredDevices = devices.filter((device) => device.monitorEnabled && (!window.matchesMonitorFilter || window.matchesMonitorFilter(device)));
-  if (offlineFirst) monitoredDevices.sort((a, b) => Number(b.status === "offline") - Number(a.status === "offline"));
-  const onlineCount = monitoredDevices.filter((device) => device.status === "online").length;
-  const offlineCount = monitoredDevices.filter((device) => device.status === "offline").length;
+  if (offlineFirst) monitoredDevices.sort((a, b) => Number(!b.pingDisabled && b.status === "offline") - Number(!a.pingDisabled && a.status === "offline"));
+  const onlineCount = monitoredDevices.filter((device) => !device.pingDisabled && device.status === "online").length;
+  const offlineCount = monitoredDevices.filter((device) => !device.pingDisabled && device.status === "offline").length;
   elements.monitorCount.textContent =
     `Wyświetlono ${monitoredDevices.length} z ${devices.filter(device=>device.monitorEnabled).length} · ${onlineCount} online · ${offlineCount} bez odpowiedzi`;
   for (const set of [monitorNoteDrafts, monitorNoteEditing]) {
@@ -1717,8 +1741,8 @@ function renderMonitor() {
 
     const statusCell = document.createElement("td");
     const status = document.createElement("span");
-    status.className = `status-badge monitor-status status-${device.status}`;
-    status.textContent = statusLabels[device.status] || statusLabels.unknown;
+    status.className = `status-badge monitor-status status-${device.pingDisabled ? "disabled" : device.status}`;
+    status.textContent = device.pingDisabled ? "Ping wyłączony" : statusLabels[device.status] || statusLabels.unknown;
     statusCell.append(status);
     const checkedAt = document.createElement("small");
     checkedAt.className = "status-time";
@@ -1769,7 +1793,7 @@ function renderMonitor() {
       if(window.getSelection()?.toString())return;
       window.openMonitorReport(devices.find(item=>item.id===device.id)||device);
     });
-    row.classList.toggle("monitor-row-offline", device.status === "offline");
+    row.classList.toggle("monitor-row-offline", !device.pingDisabled && device.status === "offline");
     desiredRows.push(row);
   }
   const keep = new Set(desiredRows);
@@ -2123,6 +2147,7 @@ function pingRequestTimeout() {
 }
 
 async function pingDevice(device, button) {
+  if (device.pingDisabled) { notify("Ping jest wyłączony dla tej maszyny.", "info"); return; }
   if(window.confirmPingSeries && !window.confirmPingSeries(device)) return;
   button.disabled = true;
   try {
@@ -2136,8 +2161,8 @@ async function pingDevice(device, button) {
 }
 
 async function pingVisibleDevices(button) {
-  const deviceIds = [...visiblePageDeviceIds];
-  if (!deviceIds.length) return;
+  const deviceIds = devices.filter(device => visiblePageDeviceIds.includes(device.id) && !device.pingDisabled).map(device => device.id);
+  if (!deviceIds.length) { notify("Brak maszyn z włączonym pingowaniem w tym widoku.", "info"); return; }
   if(window.confirmPingSeries && !window.confirmPingSeries(deviceIds)) return;
   button.disabled = true;
   try {
