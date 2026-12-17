@@ -151,7 +151,7 @@ async function api(url, options = {}) {
     });
     status = response.status;
     const result = response.status === 204 ? null : await response.json();
-    if (!response.ok) throw new Error(result?.error || "Nie udało się wykonać operacji.");
+    if (!response.ok) { const error = new Error(result?.error || "Nie udało się wykonać operacji."); error.status = response.status; throw error; }
     return result;
   } catch (error) {
     report(controller.signal.aborted ? "api.timeout" : "api.error",{status,message:error.message,stack:error.stack});
@@ -997,17 +997,6 @@ function renderDeviceRow(device, isGroupMember = false) {
     notifyOffline: Boolean(device.notifyOffline),
   }));
   actionsCell.append(monitor);
-  if (isTerminalDevice(device)) {
-    const terminal = document.createElement("button");
-    terminal.className = "row-action";
-    terminal.type = "button";
-    terminal.textContent = "Tunel VNC";
-    terminal.title = sshUser
-      ? `Uruchom tunel SSH jako ${sshUser} w nowym oknie PowerShell`
-      : "Najpierw ustaw globalnego użytkownika SSH w Ustawieniach.";
-    terminal.addEventListener("click", () => openTunnelInPowerShell(device, terminal));
-    actionsCell.append(terminal);
-  }
   const edit = document.createElement("button");
   edit.className = "row-action";
   edit.type = "button";
@@ -1025,7 +1014,7 @@ function renderDeviceRow(device, isGroupMember = false) {
   remove.addEventListener("click", () => removeDevice(device));
   const tigerVnc = document.createElement("button");
   tigerVnc.type = "button"; tigerVnc.className = "row-action"; tigerVnc.textContent = "TigerVNC";
-  tigerVnc.title = isTerminalDevice(device) ? "Otwórz TigerVNC przez gotowy tunel SSH (localhost:5900)" : "Otwórz TigerVNC dla tej maszyny";
+  tigerVnc.title = isTerminalDevice(device) ? "Zaloguj się przez SSH w PowerShell i automatycznie otwórz TigerVNC" : "Otwórz TigerVNC dla tej maszyny";
   tigerVnc.addEventListener("click", () => window.launchTigerVnc(device, tigerVnc));
   actionsCell.append(tigerVnc);
   actionsCell.append(manageDependencies, edit, remove);
@@ -1990,21 +1979,6 @@ async function saveSshSettings(event) {
   } catch (error) {
     status.textContent = error.message;status.dataset.state = "error";
   } finally { button.disabled = false; }
-}
-
-async function openTunnelInPowerShell(device, button) {
-  button.disabled = true;
-  try {
-    await api(
-      `/api/devices/${device.id}/terminal/tunnel`,
-      { method: "POST" },
-    );
-    notify(`Uruchomiono tunel dla ${device.hostName} w oknie PowerShell.`);
-  } catch (error) {
-    notify(error.message, "danger");
-  } finally {
-    if (button.isConnected) button.disabled = false;
-  }
 }
 
 function pingRequestTimeout() {

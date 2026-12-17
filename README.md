@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.13.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.14.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -213,16 +213,13 @@ status pozostaje również opisany tekstem.
 ### SSH i tunel VNC
 
 Dla maszyn kategorii Terminal ustaw wspólnego użytkownika SSH w Konfiguracji.
-„Tunel VNC” uruchamia widoczne okno PowerShell z systemowym OpenSSH, np.:
+Przycisk „TigerVNC” automatycznie uruchamia widoczne okno PowerShell z systemowym OpenSSH i tworzy tunel, np.:
 
 ```powershell
 ssh -4 -L 5900:localhost:5900 UZYTKOWNIK@HOST
 ```
 
-Klient VNC na tym samym komputerze łączy się z **`127.0.0.1:5900`**. Uwierzytelnianie
-korzysta z konfiguracji OpenSSH, kluczy, agenta lub monitu w PowerShell. Lanwatch
-nie przechowuje haseł SSH. Zamknięcie okna z SSH kończy tunel.
-Stały port 5900 musi być wolny; aplikacja nie przydziela osobnych portów kolejnym tunelom.
+Po potwierdzeniu gotowości tunelu Lanwatch uruchamia TigerVNC na odpowiednim lokalnym porcie. Port jest przydzielany automatycznie i zapamiętywany dla hosta, dzięki czemu można utrzymywać równoczesne połączenia z różnymi terminalami. Uwierzytelnianie korzysta z konfiguracji OpenSSH, kluczy, agenta lub monitu w PowerShell. Lanwatch nie przechowuje haseł SSH. Zamknięcie okna z SSH kończy tunel.
 
 ### Biblioteka komend
 
@@ -266,7 +263,7 @@ zostaną utworzone po potwierdzeniu importu.
 
 ### Aktualizacja IPv4 z Excel (.xlsx)
 
-W Konfiguracja → Narzędzia wybierz „Aktualizuj IP z Excela”. Wybierz arkusz i kolumny hosta oraz IPv4. Podgląd nie zapisuje danych. Dopasowanie ignoruje wielkość liter i skrajne spacje. Nieznane nazwy są pomijane, z maksymalnie trzema sugestiami podobnych hostów. Puste, błędne, powtórzone i konfliktowe wpisy są pomijane. Zapis aktualizuje tylko istniejące IP w transakcji po wykonaniu kopii bazy; nie tworzy maszyn. Limit 500 wierszy i 5 MB. Odczyt lokalny w Edge, bez dodatkowych zależności. Zamiana adresów między urządzeniami jest traktowana jako konflikt.
+W Konfiguracja → Narzędzia wybierz „Aktualizuj IP z Excela”. Wybierz arkusz i kolumny hosta oraz IPv4. Podgląd nie zapisuje danych. Dopasowanie ignoruje wielkość liter i skrajne spacje. Istniejące hosty można zaktualizować przyciskiem „Zapisz zmiany”. Nowe nazwy z poprawnym i wolnym IPv4 są oznaczane jako „Nowy wpis”; przycisk „Utwórz nowe wpisy” pozwala utworzyć je zbiorczo po wybraniu kategorii i lokalizacji. Podobne nazwy są wyłącznie sugestiami — nie powodują automatycznego dopasowania. Puste, błędne, powtórzone i konfliktowe wpisy są pomijane. Operacje wykonują kopię bazy i zapis transakcyjny. Limit 500 wierszy i 5 MB. Odczyt lokalny w Edge, bez dodatkowych zależności. Zamiana adresów między urządzeniami jest traktowana jako konflikt.
 
 ## Operacje na wielu maszynach
 

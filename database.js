@@ -777,11 +777,23 @@ function importDeviceIps(rows, preview, expected) {
   return withTransaction(()=>{
     const result=require('./ip-import').planIpImport(rows,getDevices());
     const changes=result.filter(r=>r.status==='add'||r.status==='update');
+    const newDevices=result.filter(r=>r.status==='new').map(({row,hostName,ip})=>({row,hostName,ip}));
     if(!preview){
       if(JSON.stringify(changes)!==JSON.stringify(expected))throw Object.assign(new Error('Dane zmieniły się od podglądu. Wykonaj nowy podgląd.'),{status:409});
       for(const row of changes){const device=getDevice(row.id);updateDevice(row.id,{...device,ip:row.ip});}
     }
-    return {rows:result,changes};
+    return {rows:result,changes,newDevices};
+  });
+}
+function createImportedDevices(rows, expected, categoryId, location) {
+  return withTransaction(()=>{
+    const result=require('./ip-import').planIpImport(rows,getDevices());
+    const candidates=result.filter(r=>r.status==='new').map(({row,hostName,ip})=>({row,hostName,ip}));
+    if(JSON.stringify(candidates)!==JSON.stringify(expected))throw Object.assign(new Error('Dane zmieniły się od podglądu. Wykonaj nowy podgląd.'),{status:409});
+    if(!Number.isSafeInteger(Number(categoryId))||Number(categoryId)<1)throw Object.assign(new Error('Wybierz prawidłową kategorię.'),{status:400});
+    if(typeof location!=='string'||!location.trim())throw Object.assign(new Error('Wybierz lokalizację.'),{status:400});
+    const created=candidates.map(row=>createDevice({hostName:row.hostName,ip:row.ip,groupName:'',location:location.trim(),categoryId:Number(categoryId),description:'',lineNumber:'',numerator:'',dependencyIds:[]}));
+    return {created};
   });
 }
 function bulkUpdateDevices(ids, changes) {
@@ -833,7 +845,7 @@ module.exports = {
   workspaceStore,
   getMonitorSettings,setMonitorSettings,
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
-  importDeviceRows, bulkUpdateDevices, importDeviceIps,
+  importDeviceRows, bulkUpdateDevices, importDeviceIps, createImportedDevices,
   snippetStore,
   updateMonitorNote, getDeviceReport,
   backupDatabase,

@@ -51,14 +51,14 @@ test('non-terminal viewer uses a freshly validated private address and a shell-f
   assert.deepEqual(f.calls.dns, ['N-HOST', '192.168.1.30']);
 });
 
-test('terminal viewer always uses localhost TCP port 5900 and never resolves or connects directly to the terminal', async () => {
+test('terminal viewer uses the requested localhost TCP port and never resolves the terminal directly', async () => {
   const f = fixture();
-  const result = await f.startTigerVnc({ category: 'Terminal', hostName: 'T-HOST', ip: '192.168.1.25' }, viewer);
+  const result = await f.startTigerVnc({ category: 'Terminal', hostName: 'T-HOST', ip: '192.168.1.25' }, viewer, 5907);
   assert.equal(result.viaTunnel, true);
   assert.deepEqual(f.calls.dns, []);
-  assert.equal(f.calls.sockets[0].host, '127.0.0.1'); assert.equal(f.calls.sockets[0].port, 5900);
+  assert.equal(f.calls.sockets[0].host, '127.0.0.1'); assert.equal(f.calls.sockets[0].port, 5907);
   assert.equal(f.calls.destroyed, 1);
-  assert.deepEqual(f.calls.spawn[0].args, ['localhost::5900']);
+  assert.deepEqual(f.calls.spawn[0].args, ['localhost::5907']);
 });
 
 test('missing SSH tunnel prevents launching TigerVNC for a terminal', async () => {

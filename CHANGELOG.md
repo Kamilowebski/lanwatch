@@ -1,8 +1,15 @@
 # Historia zmian Lanwatch
 
+## 1.14.0 — 2026-12-17
+
+- Import XLSX: nowe nazwy hostów z poprawnym, wolnym IPv4 można teraz utworzyć przyciskiem po wybraniu kategorii i lokalizacji. Podobne nazwy nadal są wyłącznie sugestiami; aktualizacja istniejących IP pozostaje osobną akcją.
+- TigerVNC dla terminali automatycznie uruchamia tunel SSH i otwiera Viewer po potwierdzeniu gotowości tunelu.
+- Przydzielanie i zapamiętywanie lokalnych portów VNC umożliwia równoczesne połączenia z różnymi terminalami.
+- Zachowano kopię bazy przed operacjami importu oraz kontrolę konfliktów nazw i IPv4.
+
 ## 1.13.0
 
-- Import XLSX aktualizujący wyłącznie IPv4 istniejących hostów, z podglądem, sugestiami podobnych nazw i kopią bazy.
+- Import XLSX aktualizujący IPv4 istniejących hostów, z podglądem, sugestiami podobnych nazw i kopią bazy.
 
 ## 1.12.1 — 2026-12-03
 

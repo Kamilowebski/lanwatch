@@ -19,9 +19,9 @@ function validateViewerPath(value) {
   return path.win32.normalize(executable);
 }
 
-function hasLocalTunnel() {
+function hasLocalTunnel(localPort = 5900) {
   return new Promise(resolve => {
-    const socket = net.createConnection({ host: '127.0.0.1', port: 5900 });
+    const socket = net.createConnection({ host: '127.0.0.1', port: localPort });
     let finished = false;
     function finish(ready) { if (finished) return; finished = true; socket.destroy(); resolve(ready); }
     socket.setTimeout(1500);
@@ -31,7 +31,7 @@ function hasLocalTunnel() {
   });
 }
 
-async function startTigerVnc(device, configuredPath) {
+async function startTigerVnc(device, configuredPath, localPort = 5900) {
   const executable = validateViewerPath(configuredPath);
   if (!executable) throw problem(400, 'Najpierw ustaw ścieżkę do TigerVNC w Konfiguracja → TigerVNC.');
   if (!device) throw problem(404, 'Nie znaleziono maszyny.');
@@ -44,9 +44,10 @@ async function startTigerVnc(device, configuredPath) {
   const terminal = String(device.category).toLocaleLowerCase('pl') === 'terminal';
   let target;
   if (terminal) {
-    if (!(await hasLocalTunnel())) throw problem(409, 'Najpierw otwórz „Tunel VNC” dla tego terminala i zaloguj się przez SSH w PowerShell. TigerVNC używa localhost na porcie 5900.');
+    if (!Number.isInteger(localPort) || localPort < 5900 || localPort > 65535) throw problem(400, 'Nieprawidłowy port lokalny VNC.');
+    if (!(await hasLocalTunnel(localPort))) throw problem(409, `Nie wykryto tunelu SSH na porcie ${localPort}. Zaloguj się w oknie PowerShell.`);
     // TigerVNC uses a double colon for an explicit TCP port, rather than a display number.
-    target = 'localhost::5900';
+    target = `localhost::${localPort}`;
   } else {
     let address;
     try { address = await resolvePrivateAddress(device.ip || device.hostName); }
