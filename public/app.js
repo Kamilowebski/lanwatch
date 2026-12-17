@@ -579,7 +579,9 @@ function matchesDeviceQuery(group, query) {
       device.groupName,
       device.ip,device.temporaryIp,
       device.location,
-      device.category, ...(device.tags||[]),
+      device.category,
+      device.lineNumber,
+      ...(device.tags || []),
     ]),
   ];
   return containsQuery(searchableValues, query);
@@ -979,13 +981,15 @@ function renderDeviceRow(device, isGroupMember = false) {
   favorite.textContent=device.favorite?"★":"☆";favorite.setAttribute("aria-label",`Ulubiona maszyna: ${device.hostName}`);favorite.setAttribute("aria-pressed",String(device.favorite));
   favorite.disabled=window.isDeviceFavoritePending?.(device.id) || false;
   favorite.addEventListener("click",()=>window.toggleDeviceFavorite(device.id,!device.favorite,favorite));
-  titleLine.append(favorite,hostName,deviceTagChips(device));hostCell.append(titleLine,makeDeviceAddress(device));
+  titleLine.append(favorite,hostName);
   if (device.lineNumber) {
-    const lineNumber = document.createElement("small");
-    lineNumber.className = "line-number-cell";
+    const lineNumber = document.createElement("span");
+    lineNumber.className = "line-number-inline";
     lineNumber.textContent = `Linia ${device.lineNumber}`;
-    hostCell.append(lineNumber);
+    titleLine.append(lineNumber);
   }
+  titleLine.append(deviceTagChips(device));
+  hostCell.append(titleLine,makeDeviceAddress(device));
   if (device.groupName && !isGroupMember) {
     const groupName = document.createElement("small");
     groupName.className = "group-name-cell";
