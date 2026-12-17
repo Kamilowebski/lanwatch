@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-17, wersja 1.15.0.
+Ostatnia aktualizacja: 2026-12-17, wersja 1.16.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -9,7 +9,7 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 
 - Repozytorium: https://github.com/Kamilowebski/lanwatch, gałąź `main`.
 - Lokalna aplikacja po polsku: ewidencja maszyn, grupy i zależności, monitor,
-  raporty dostępności, dziennik zmian, komendy do kopiowania, konfiguracja.
+  raporty dostępności, dziennik zmian, komendy do kopiowania, checklisty i konfiguracja.
 - Node.js >=22.13.0, wbudowane SQLite, bez zależności npm do działania.
 - Start: `npm start`; testy: `npm test` (`node --test`).
 - Serwer: `server.js`; baza/migracje: `database.js`; ICMP/DNS: `ping.js`;
@@ -157,5 +157,9 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   backupy, historię, monitoring, bezpieczeństwo HTTP, SSH i TigerVNC.
 - Diagnostyka serwera i przeglądarki zachowuje requestId; logi JSON można korelować
   przez to pole. Komunikaty ostrzeżeń i błędów w konsoli również je pokazują.
+- 1.16.0: zakładka Checklisty korzysta z `checklist-store.js` i tabeli SQLite `checklists`;
+  API `/api/checklists` obsługuje CRUD. Frontend `public/checklists.js` zapisuje
+  również stan zaznaczonych kroków. Wydruk checklisty otwiera dokument do druku,
+  który można zapisać jako PDF z poziomu przeglądarki.
 - Wydania publikować workflow Release; nie tworzyć ponownie ani nie przesuwać
   taga, który już istnieje.
