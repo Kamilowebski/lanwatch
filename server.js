@@ -45,6 +45,7 @@ const { pingLocalTarget } = require("./ping");
 const { parseDeviceCsv, exportDeviceCsv } = require("./device-csv");
 const { startVncTunnel, startSshSession } = require("./terminal");
 const { validateViewerPath, startTigerVnc } = require("./vnc");
+const lanScanner = require("./lan-scanner");
 
 const port = Number(process.env.PORT) || 3000;
 const host = "127.0.0.1";
@@ -65,6 +66,8 @@ const staticFiles = {
   "/ipv4.js": {file:"ipv4.js",type:"text/javascript; charset=utf-8"},
   "/snippets.js": {file:"snippets.js",type:"text/javascript; charset=utf-8"},
   "/checklists.js": {file:"checklists.js",type:"text/javascript; charset=utf-8"},
+  "/lan-scanner.js": {file:"lan-scanner.js",type:"text/javascript; charset=utf-8"},
+  "/lan-scanner.css": {file:"lan-scanner.css",type:"text/css; charset=utf-8"},
   "/report.js": {file:"report.js",type:"text/javascript; charset=utf-8"},
   "/diagnostics.js": { file: "diagnostics.js", type: "text/javascript; charset=utf-8" },
   "/tigervnc.js": { file: "tigervnc.js", type: "text/javascript; charset=utf-8" },
@@ -430,6 +433,47 @@ async function handleApi(request, response, pathname) {
     }
   }
 
+  if (pathname === "/api/lan-scanner/config" && request.method === "GET") {
+    sendJson(response, 200, { config: lanScanner.getConfig(), history: lanScanner.getHistory() }); return;
+  }
+  if (pathname === "/api/lan-scanner/config" && request.method === "PUT") {
+    assertLocalTerminalRequest(request, "Konfiguracja LAN Scanner");
+    const body = await readJson(request);
+    sendJson(response, 200, lanScanner.updateConfig(body)); return;
+  }
+  if (pathname === "/api/lan-scanner/network" && request.method === "POST") {
+    assertLocalTerminalRequest(request, "LAN Scanner");
+    const body = await readJson(request);
+    sendJson(response, 202, await lanScanner.startNetworkScan(body)); return;
+  }
+  if (pathname === "/api/lan-scanner/ports" && request.method === "POST") {
+    assertLocalTerminalRequest(request, "LAN Scanner");
+    const body = await readJson(request);
+    sendJson(response, 202, await lanScanner.startPortScan(body)); return;
+  }
+  const scannerJobMatch = pathname.match(/^\/api\/lan-scanner\/jobs\/([a-f0-9-]+)(\/stop)?$/);
+  if (scannerJobMatch && request.method === "GET" && !scannerJobMatch[2]) {
+    sendJson(response, 200, lanScanner.getJobStatus(scannerJobMatch[1])); return;
+  }
+  if (scannerJobMatch && request.method === "POST" && scannerJobMatch[2]) {
+    assertLocalTerminalRequest(request, "LAN Scanner");
+    sendJson(response, 200, lanScanner.stopJob(scannerJobMatch[1])); return;
+  }
+  if (pathname === "/api/lan-scanner/import" && request.method === "POST") {
+    assertLocalTerminalRequest(request, "Dodawanie urządzenia ze skanera");
+    const body = await readJson(request);
+    if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.hostName !== "string" ||
+        typeof body.ip !== "string" || typeof body.location !== "string") {
+      throw new HttpError(400, "Uzupełnij nazwę, IPv4, kategorię i lokalizację.");
+    }
+    lanScanner.assertAllowed(body.ip.trim(), lanScanner.getConfig());
+    const device = validateDevice({
+      hostName: body.hostName, ip: body.ip, groupName: "", location: body.location,
+      description: "", lineNumber: "", numerator: "", categoryId: Number(body.categoryId), dependencyIds: [],
+    });
+    const created = createDevice(device);
+    sendJson(response, 201, { id: created.id, hostName: created.hostName, ip: created.ip }); return;
+  }
   if(pathname==='/api/templates'&&request.method==='GET'){sendJson(response,200,{items:machineTools.templates()});return;}
   if(pathname==='/api/templates'&&request.method==='POST'){sendJson(response,201,machineTools.saveTemplate(await readJson(request)));return;}
   const templateMatch=pathname.match(/^\/api\/templates\/([a-f0-9-]+)$/);
