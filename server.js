@@ -749,7 +749,8 @@ async function handleApi(request, response, pathname) {
       assertLocalTerminalRequest(request);
       const device = getTerminalDevice(deviceId);
       const body = await readJson(request);
-       sendJson(response, 200, await startVncTunnel(device, getAppSettings().sshUser, body?.preferredPort));
+       const categoryUser = getDeviceActionSettings().sshUsersByCategory?.[String(device.categoryId)] || "";
+       sendJson(response, 200, await startVncTunnel(device, categoryUser || getAppSettings().sshUser, body?.preferredPort));
       return;
     }
   }
