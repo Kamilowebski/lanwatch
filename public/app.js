@@ -74,7 +74,60 @@ const namedItemConfig = {
 let devices = [];
 let categories = [];
 let locations = [];
+
 let sshUser = "";
+let deviceActionSettings = { byCategory: {} };
+const availableDeviceActions = [
+  { id: "www", label: "WWW", description: "Otwiera panel urządzenia pod adresem IPv4." },
+  { id: "tigervnc", label: "TigerVNC", description: "Uruchamia klienta VNC bezpośrednio." },
+  { id: "tunnel-vnc", label: "TunelVNC", description: "Tworzy tunel SSH i uruchamia TigerVNC (terminale)." },
+];
+function defaultDeviceActions(category) {
+  const name = String(category || "").toLocaleLowerCase("pl");
+  if (name.includes("terminal")) return ["tunnel-vnc"];
+  if (name.includes("drukark") || name.includes("printer")) return ["www"];
+  return ["tigervnc"];
+}
+function configuredDeviceActions(device) {
+  const configured = deviceActionSettings.byCategory?.[String(device.categoryId)];
+  return Array.isArray(configured) ? configured : defaultDeviceActions(device.category);
+}
+function renderDeviceActionSettings() {
+  const categorySelect=document.getElementById("device-actions-category"), currentList=document.getElementById("device-actions-current");
+  const availableSelect=document.getElementById("device-actions-available"), addButton=document.getElementById("device-actions-add");
+  const status=document.getElementById("device-actions-status");
+  if(!categorySelect||!currentList||!availableSelect||!addButton)return;
+  const previous=categorySelect.value;
+  categorySelect.replaceChildren(...categories.map(category=>new Option(category.name,String(category.id))));
+  if(categories.some(category=>String(category.id)===previous))categorySelect.value=previous;
+  const category=categories.find(item=>String(item.id)===categorySelect.value)||categories[0];
+  currentList.replaceChildren();availableSelect.replaceChildren();
+  if(!category){currentList.textContent="Najpierw dodaj kategorię maszyn.";addButton.disabled=true;return;}
+  const assigned=configuredDeviceActions({categoryId:category.id,category:category.name});
+  const unassigned=availableDeviceActions.filter(action=>!assigned.includes(action.id));
+  for(const actionId of assigned){
+    const action=availableDeviceActions.find(item=>item.id===actionId);if(!action)continue;
+    const row=document.createElement("div");row.className="device-action-setting-row";
+    const details=document.createElement("span"),name=document.createElement("strong"),description=document.createElement("small");
+    name.textContent=action.label;description.textContent=action.description;details.append(name,description);
+    const remove=document.createElement("button");remove.type="button";remove.className="btn btn-sm btn-outline-danger";remove.textContent="Usuń";
+    remove.addEventListener("click",()=>changeCategoryActions(category,assigned.filter(id=>id!==action.id)));
+    row.append(details,remove);currentList.append(row);
+  }
+  if(!assigned.length)currentList.textContent="Brak przycisków dla tej kategorii.";
+  availableSelect.add(new Option(unassigned.length?"Wybierz przycisk…":"Wszystkie przyciski dodane",""));
+  for(const action of unassigned)availableSelect.add(new Option(action.label,action.id));
+  addButton.disabled=!unassigned.length;
+  addButton.onclick=()=>{if(availableSelect.value)changeCategoryActions(category,[...assigned,availableSelect.value]);};
+  if(status&&!status.textContent)status.textContent="Zmiany zapisują się automatycznie.";
+}
+async function changeCategoryActions(category,actions){
+  const status=document.getElementById("device-actions-status"),next={};
+  for(const item of categories){const id=String(item.id);next[id]=id===String(category.id)?actions:(Array.isArray(deviceActionSettings.byCategory?.[id])?deviceActionSettings.byCategory[id]:defaultDeviceActions(item.name));}
+  status.textContent="Zapisywanie…";
+  try{deviceActionSettings=await api("/api/device-actions/settings",{method:"PUT",body:JSON.stringify({byCategory:next})});status.textContent="Zapisano konfigurację przycisków.";renderDeviceActionSettings();renderDevices();}
+  catch(error){status.textContent=error.message;}
+}
 let sshSettingsDirty = false;
 let refreshVersion = 0;
 let metadataRefreshedAt = 0;
@@ -293,6 +346,7 @@ function renderSettings() {
   );
   renderNamedItems("category", categories);
   renderNamedItems("location", locations);
+  renderDeviceActionSettings();
   if (!categories.some((category) => String(category.id) === categoryFilter)) categoryFilter = "";
   if (!locations.some((location) => location.name === locationFilter)) locationFilter = "";
   renderFilterSelect(
@@ -1038,11 +1092,19 @@ function renderDeviceRow(device, isGroupMember = false) {
   remove.type = "button";
   remove.textContent = "Usuń";
   remove.addEventListener("click", () => removeDevice(device));
-  const tigerVnc = document.createElement("button");
-  tigerVnc.type = "button"; tigerVnc.className = "row-action"; tigerVnc.textContent = "TigerVNC";
-  tigerVnc.title = isTerminalDevice(device) ? "Zaloguj się przez SSH w PowerShell i automatycznie otwórz TigerVNC" : "Otwórz TigerVNC dla tej maszyny";
-  tigerVnc.addEventListener("click", () => window.launchTigerVnc(device, tigerVnc));
-  actionsCell.append(tigerVnc);
+  for (const actionId of configuredDeviceActions(device)) {
+    const action=availableDeviceActions.find(item=>item.id===actionId);if(!action)continue;
+    const button=document.createElement("button");button.type="button";button.className="row-action";button.textContent=action.label;
+    if(actionId==="www"){
+      button.title=device.ip?`Otwórz http://${device.ip} w przeglądarce`:"Brak przypisanego adresu IPv4";button.disabled=!device.ip;
+      button.addEventListener("click",()=>{if(device.ip)window.open(`http://${device.ip}`,"_blank","noopener,noreferrer");});
+    }else if(actionId==="tigervnc"){
+      button.title="Otwórz TigerVNC bezpośrednio dla tej maszyny";button.addEventListener("click",()=>window.launchTigerVnc(device,button));
+    }else if(actionId==="tunnel-vnc"){
+      button.title="Zaloguj się przez SSH w PowerShell i automatycznie otwórz TigerVNC przez tunel";button.addEventListener("click",()=>window.launchTunnelVnc(device,button));
+    }
+    actionsCell.append(button);
+  }
   actionsCell.append(manageDependencies, edit, remove);
   const menu = document.createElement("div");
   menu.className = "device-action-menu";
@@ -1748,12 +1810,13 @@ async function refresh({ preserveInventory = false } = {}) {
     if (version === refreshVersion) setConnectionState("waiting");
   }, 2000);
   try {
-    const [nextDevices, nextCategories, nextLocations, summary, settings] = await Promise.all([
+    const [nextDevices, nextCategories, nextLocations, summary, settings, actionSettings] = await Promise.all([
       api("/api/devices"),
       loadMetadata ? api("/api/categories") : categories,
       loadMetadata ? api("/api/locations") : locations,
       loadMetadata ? api("/api/summary") : {onlineTtlMs},
       loadMetadata ? api("/api/settings") : {sshUser},
+      loadMetadata ? api("/api/device-actions/settings") : deviceActionSettings,
     ]);
     if (version !== refreshVersion) return;
     const canPreserveInventory = preserveInventory && !statusFilter && quickFilter !== "offline" && !inventoryMetadataChanged(nextDevices);
@@ -1763,6 +1826,7 @@ async function refresh({ preserveInventory = false } = {}) {
       categories = nextCategories;
       locations = nextLocations;
       sshUser = settings.sshUser;
+      deviceActionSettings = actionSettings;
       onlineTtlMs = summary.onlineTtlMs;
       metadataRefreshedAt = Date.now();
       renderSettings();
