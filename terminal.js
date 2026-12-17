@@ -3,16 +3,20 @@ const path = require("node:path");
 const net = require("node:net");
 const { resolvePrivateAddress,isPrivateAddress } = require("./ping");
 
-function validateTerminal(device, sshUser) {
-  if (!device || device.category.toLocaleLowerCase("pl") !== "terminal") {
-    throw Object.assign(new Error("Funkcje SSH są dostępne tylko dla kategorii Terminal."), { status: 400 });
-  }
+function validateSshConnection(device, sshUser) {
+  if (!device || typeof device !== "object") throw Object.assign(new Error("Nie znaleziono maszyny."), { status: 404 });
   if (!/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}$/.test(sshUser || "")) {
-    throw Object.assign(new Error("Ustaw globalną nazwę użytkownika SSH w Ustawieniach."), { status: 400 });
+    throw Object.assign(new Error("Ustaw nazwę użytkownika SSH dla tej kategorii lub globalnie w Ustawieniach."), { status: 400 });
   }
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(device.hostName || "")) {
     throw Object.assign(new Error("Nazwa hosta nie może być użyta jako cel połączenia SSH."), { status: 400 });
   }
+}
+function validateTerminal(device, sshUser) {
+  if (!device || String(device.category || "").toLocaleLowerCase("pl") !== "terminal") {
+    throw Object.assign(new Error("TunelVNC jest dostępny tylko dla kategorii Terminal."), { status: 400 });
+  }
+  validateSshConnection(device, sshUser);
 }
 
 function quotePowerShell(value) {
@@ -172,6 +176,38 @@ function launchPowerShellWindow(script) {
   });
 }
 
+function sshCommandArguments(device, sshUser) {
+  validateSshConnection(device, sshUser);
+  const target = device.ip || device.hostName;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(target)) {
+    throw Object.assign(new Error("Adres IP lub nazwa hosta nie może być użyta jako cel połączenia SSH."), { status: 400 });
+  }
+  return ["-4", `${sshUser}@${target}`];
+}
+function sshPowerShellScript(args) {
+  if (!Array.isArray(args) || args.length !== 2 || args[0] !== "-4" ||
+      !/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}@[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(args[1])) {
+    throw Object.assign(new Error("Nieprawidłowe argumenty połączenia SSH."), { status: 400 });
+  }
+  const command = `ssh ${args.join(" ")}`;
+  return [
+    `Write-Host ${quotePowerShell(command)}`,
+    command,
+    "$sshExitCode = $LASTEXITCODE",
+    "if ($sshExitCode -ne 0) {",
+    "    Write-Host ('SSH zakończył się kodem ' + $sshExitCode)",
+    "    Read-Host 'Naciśnij Enter, aby zamknąć okno' | Out-Null",
+    "}",
+  ].join("\r\n");
+}
+async function startSshSession(device, sshUser) {
+  validateSshConnection(device, sshUser);
+  await validateLocalSshHost(device.ip || device.hostName);
+  if (process.platform !== "win32") throw Object.assign(new Error("Otwieranie terminala SSH jest dostępne tylko w systemie Windows."), { status: 501 });
+  await launchPowerShellWindow(sshPowerShellScript(sshCommandArguments(device, sshUser)));
+  return { launched: true, target: `${sshUser}@${device.ip || device.hostName}` };
+}
+
 async function startVncTunnel(device, sshUser, preferredPort) {
   validateTerminal(device, sshUser);
   const address=await validateLocalSshHost(device.ip || device.hostName);
@@ -191,6 +227,9 @@ module.exports = {
   powerShellLauncherScript,
   powerShellScript,
   startVncTunnel,
+  startSshSession,
+  sshCommandArguments,
+  sshPowerShellScript,
   vncTunnelArguments,
   availableLocalPort,
   validateLocalPort,
