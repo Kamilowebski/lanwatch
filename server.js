@@ -183,7 +183,7 @@ function sendJson(response, status, data) {
 function readJson(request) {
   return new Promise((resolve,reject)=>{
     const pathname=String(request.url).split('?')[0];
-    const limit=pathname==='/api/snippets/import'?900000:pathname.startsWith('/api/devices/import')?2*1024*1024:1024*1024;
+    const limit=pathname.startsWith('/api/checklists')?8*1024*1024:pathname==='/api/snippets/import'?900000:pathname.startsWith('/api/devices/import')?2*1024*1024:1024*1024;
     let bytes=0,done=false,chunks=[];
     const tooLarge=()=>{done=true;chunks=[];request.resume();reject(new HttpError(413,'Przesłane dane są zbyt duże.'));};
     request.on('error',error=>{if(!done){done=true;chunks=[];reject(error);}});
