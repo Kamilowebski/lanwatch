@@ -1,5 +1,6 @@
 const { spawn } = require("node:child_process");
 const path = require("node:path");
+const net = require("node:net");
 const { resolvePrivateAddress,isPrivateAddress } = require("./ping");
 
 function validateTerminal(device, sshUser) {
@@ -29,12 +30,59 @@ async function validateLocalSshHost(hostName) {
   }
 }
 
-function vncTunnelArguments(device, sshUser) {
+function validateLocalPort(port) {
+  if (!Number.isInteger(port) || port < 5900 || port > 65535) throw Object.assign(new Error("Nieprawidłowy port lokalny VNC."), { status: 400 });
+  return port;
+}
+
+function portIsListening(port) {
+  return new Promise(resolve => {
+    const socket = net.createConnection({ host: "127.0.0.1", port });
+    let done = false;
+    const finish = value => { if (done) return; done = true; socket.destroy(); resolve(value); };
+    socket.setTimeout(700);
+    socket.once("connect", () => finish(true));
+    socket.once("error", () => finish(false));
+    socket.once("timeout", () => finish(false));
+  });
+}
+
+async function availableLocalPort(preferredPort) {
+  if (preferredPort !== undefined && preferredPort !== null) {
+    const preferred = validateLocalPort(preferredPort);
+    if (await portIsListening(preferred)) return { port: preferred, reused: true };
+    const available = await canBindPort(preferred);
+    if (available) return { port: preferred, reused: false };
+  }
+  return { port: await reserveEphemeralPort(), reused: false };
+}
+
+function canBindPort(port) {
+  return new Promise(resolve => {
+    const server = net.createServer();
+    server.once("error", () => resolve(false));
+    server.listen(port, "127.0.0.1", () => server.close(() => resolve(true)));
+  });
+}
+
+function reserveEphemeralPort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const port = server.address().port;
+      server.close(error => error ? reject(error) : resolve(port));
+    });
+  });
+}
+
+function vncTunnelArguments(device, sshUser, localPort = 5900) {
   const target = device.ip || device.hostName;
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(target)) {
     throw Object.assign(new Error("Adres IP lub nazwa hosta nie może być użyta jako cel połączenia SSH."), { status: 400 });
   }
-  return ["-L", "5900:localhost:5900", `${sshUser}@${target}`];
+  validateLocalPort(localPort);
+  return ["-L", `${localPort}:localhost:5900`, `${sshUser}@${target}`];
 }
 
 function powerShellScript(args,pinnedAddress=null) {
@@ -42,7 +90,7 @@ function powerShellScript(args,pinnedAddress=null) {
     !Array.isArray(args) ||
     args.length !== 3 ||
     args[0] !== "-L" ||
-    args[1] !== "5900:localhost:5900" ||
+    !/^\\d{4,5}:localhost:5900$/.test(args[1]) ||
     !/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}@[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(args[2])
   ) {
     throw Object.assign(new Error("Nieprawidłowe argumenty tunelu SSH."), { status: 400 });
@@ -124,16 +172,19 @@ function launchPowerShellWindow(script) {
   });
 }
 
-async function startVncTunnel(device, sshUser) {
+async function startVncTunnel(device, sshUser, preferredPort) {
   validateTerminal(device, sshUser);
   const address=await validateLocalSshHost(device.ip || device.hostName);
   if (process.platform !== "win32") {
     throw Object.assign(new Error("Otwieranie tunelu w PowerShell jest dostępne tylko w systemie Windows."), { status: 501 });
   }
 
-  const args = vncTunnelArguments(device, sshUser);
-  await launchPowerShellWindow(powerShellScript(args));
-  return { launched: true };
+  const allocation = await availableLocalPort(preferredPort);
+  if (!allocation.reused) {
+    const args = vncTunnelArguments(device, sshUser, allocation.port);
+    await launchPowerShellWindow(powerShellScript(args));
+  }
+  return { launched: !allocation.reused, reused: allocation.reused, localPort: allocation.port };
 }
 
 module.exports = {
@@ -141,5 +192,7 @@ module.exports = {
   powerShellScript,
   startVncTunnel,
   vncTunnelArguments,
+  availableLocalPort,
+  validateLocalPort,
 };
 
