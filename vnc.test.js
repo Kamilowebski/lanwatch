@@ -59,7 +59,7 @@ test('terminal viewer uses the requested localhost TCP port and never resolves t
   assert.deepEqual(f.calls.dns, []);
   assert.equal(f.calls.sockets[0].host, '127.0.0.1'); assert.equal(f.calls.sockets[0].port, 5907);
   assert.equal(f.calls.destroyed, 1);
-  assert.deepEqual(f.calls.spawn[0].args, ['localhost::5907']);
+  assert.deepEqual(f.calls.spawn[0].args, ['127.0.0.1::5907']);
 });
 
 
