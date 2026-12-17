@@ -82,7 +82,7 @@ function vncTunnelArguments(device, sshUser, localPort = 5900) {
     throw Object.assign(new Error("Adres IP lub nazwa hosta nie może być użyta jako cel połączenia SSH."), { status: 400 });
   }
   validateLocalPort(localPort);
-  return ["-L", `${localPort}:localhost:5900`, `${sshUser}@${target}`];
+  return ["-L", `127.0.0.1:${localPort}:localhost:5900`, `${sshUser}@${target}`];
 }
 
 function powerShellScript(args,pinnedAddress=null) {
@@ -90,7 +90,7 @@ function powerShellScript(args,pinnedAddress=null) {
     !Array.isArray(args) ||
     args.length !== 3 ||
     args[0] !== "-L" ||
-    !/^\d{4,5}:localhost:5900$/.test(args[1]) ||
+    !/^(?:127\.0\.0\.1:)?\d{4,5}:localhost:5900$/.test(args[1]) ||
     !/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}@[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(args[2])
   ) {
     throw Object.assign(new Error("Nieprawidłowe argumenty tunelu SSH."), { status: 400 });
