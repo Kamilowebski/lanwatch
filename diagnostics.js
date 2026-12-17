@@ -12,6 +12,7 @@ function createLogger(directory) {
         new Date(entry.time).toLocaleString('pl-PL'),
         level === 'error' ? 'BŁĄD' : 'OSTRZEŻENIE',
         event,
+        details.requestId ? `ID ${details.requestId}` : '',
         details.hostName,
         details.url,
         details.message,
