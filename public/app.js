@@ -151,7 +151,7 @@ async function api(url, options = {}) {
     });
     status = response.status;
     const result = response.status === 204 ? null : await response.json();
-    if (!response.ok) throw new Error(result?.error || "Nie udało się wykonać operacji.");
+    if (!response.ok) { const error = new Error(result?.error || "Nie udało się wykonać operacji."); error.status = response.status; throw error; }
     return result;
   } catch (error) {
     report(controller.signal.aborted ? "api.timeout" : "api.error",{status,message:error.message,stack:error.stack});
