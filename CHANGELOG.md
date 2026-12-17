@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.16.0 — 2026-12-17
+
+- Dodano zakładkę Checklisty: tworzenie, edycja i usuwanie instrukcji, dowolna kolejność kroków, zapisywanie postępu oraz drukowanie / zapis do PDF.
+- Checklisty są przechowywane w SQLite i pozostają dostępne po restarcie aplikacji; dodano walidację danych i testy magazynu.
+- Dodano responsywny widok zgodny z jasnym i ciemnym motywem Lanwatch oraz czysty układ wydruku.
+
 ## 1.15.0 — 2026-12-17
 
 - Ujednolicono numer wersji w package.json, README i CHANGELOG.
