@@ -911,8 +911,26 @@ function categoryIcon(category) {
 }
 
 function deviceTagChips(device) {
- const line=document.createElement('div');line.className='device-tag-chips';
- for(const tag of device.tags||[]){const span=document.createElement('span');span.textContent=tag;line.append(span);}return line;
+  const tags = [...new Set((device.tags || []).filter(tag => typeof tag === "string" && tag.trim()))];
+  const line = document.createElement("div");
+  line.className = "device-tag-chips";
+  if (!tags.length) return line;
+
+  line.title = tags.join(" · ");
+  line.setAttribute("aria-label", `Tagi: ${tags.join(", ")}`);
+  for (const tag of tags.slice(0, 2)) {
+    const chip = document.createElement("span");
+    chip.textContent = tag;
+    line.append(chip);
+  }
+  if (tags.length > 2) {
+    const more = document.createElement("span");
+    more.className = "device-tag-more";
+    more.textContent = `+${tags.length - 2}`;
+    more.title = tags.slice(2).join(" · ");
+    line.append(more);
+  }
+  return line;
 }
 function syncTagFilter() {
  const select=document.getElementById('inventory-tag-filter'),current=select.value;
@@ -961,7 +979,7 @@ function renderDeviceRow(device, isGroupMember = false) {
   favorite.textContent=device.favorite?"★":"☆";favorite.setAttribute("aria-label",`Ulubiona maszyna: ${device.hostName}`);favorite.setAttribute("aria-pressed",String(device.favorite));
   favorite.disabled=window.isDeviceFavoritePending?.(device.id) || false;
   favorite.addEventListener("click",()=>window.toggleDeviceFavorite(device.id,!device.favorite,favorite));
-  titleLine.append(favorite,hostName);hostCell.append(titleLine,makeDeviceAddress(device),deviceTagChips(device));
+  titleLine.append(favorite,hostName,deviceTagChips(device));hostCell.append(titleLine,makeDeviceAddress(device));
   if (device.lineNumber) {
     const lineNumber = document.createElement("small");
     lineNumber.className = "line-number-cell";
