@@ -6,7 +6,7 @@ const { EventEmitter } = require('node:events');
 const { validateViewerPath } = require('./vnc');
 const viewer = 'C:\\Program Files\\TigerVNC\\vncviewer.exe';
 
-function fixture({ platform = 'win32', file = true, tunnel = true, spawnError = false, address = '192.168.1.25' } = {}) {
+function fixture({ platform = 'win32', file = true, tunnel = true, tunnelHost = '127.0.0.1', spawnError = false, address = '192.168.1.25' } = {}) {
   const calls = { spawn: [], dns: [], sockets: [], unref: 0, destroyed: 0 };
   const context = { module: { exports: {} }, process: { platform }, require: name => {
     if (name === 'node:fs/promises') return { stat: async () => ({ isFile: () => file }) };
@@ -19,7 +19,8 @@ function fixture({ platform = 'win32', file = true, tunnel = true, spawnError = 
     if (name === 'node:net') return { createConnection: options => {
       calls.sockets.push(options); const socket = new EventEmitter();
       socket.destroy = () => calls.destroyed++; socket.setTimeout = () => {};
-      setImmediate(() => socket.emit(tunnel ? 'connect' : 'error', tunnel ? undefined : new Error('ECONNREFUSED')));
+      const connected = tunnel && options.host === tunnelHost;
+      setImmediate(() => socket.emit(connected ? 'connect' : 'error', connected ? undefined : new Error('ECONNREFUSED')));
       return socket;
     } };
     if (name === './ping') return { resolvePrivateAddress: async target => { calls.dns.push(target); return address; }, isPrivateAddress: require('./ping').isPrivateAddress };
@@ -59,6 +60,14 @@ test('terminal viewer uses the requested localhost TCP port and never resolves t
   assert.equal(f.calls.sockets[0].host, '127.0.0.1'); assert.equal(f.calls.sockets[0].port, 5907);
   assert.equal(f.calls.destroyed, 1);
   assert.deepEqual(f.calls.spawn[0].args, ['localhost::5907']);
+});
+
+test('detects an SSH tunnel bound only to the IPv6 loopback address', async () => {
+  const f = fixture({ tunnelHost: '::1' });
+  const result = await f.startTigerVnc({ category: 'Terminal', hostName: 'T-HOST', ip: '192.168.1.25' }, viewer, 49675);
+  assert.equal(result.target, 'localhost::49675');
+  assert.deepEqual(f.calls.sockets.map(socket => socket.host), ['127.0.0.1', '::1']);
+  assert.equal(f.calls.spawn.length, 1);
 });
 
 test('missing SSH tunnel prevents launching TigerVNC for a terminal', async () => {
