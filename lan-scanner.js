@@ -84,6 +84,7 @@ function writeStore(store) {
 }
 function getConfig() { return readStore().config; }
 function updateConfig(input) {
+  if ([...jobs.values()].some(job => job.state === "running")) throw Object.assign(new Error("Zatrzymaj skanowanie przed zmianą zakresów lub wykluczeń."), { status: 409 });
   const store = readStore();
   store.config = normalizeConfig(input);
   writeStore(store);
