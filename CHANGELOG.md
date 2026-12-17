@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.16.1 — 2026-12-17
+
+- Checklisty obsługują zdjęcia przypisane do poszczególnych kroków: dodawanie, podgląd, zmiana i usuwanie.
+- Zdjęcia są automatycznie zmniejszane w przeglądarce, przechowywane w SQLite razem z checklistą i uwzględniane w wydruku / PDF.
+- Dodano walidację formatu i rozmiaru: JPG/PNG/WebP, maksymalnie 8 zdjęć na checklistę, 750 KB na zdjęcie i 5 MB łącznie.
+
+
 ## 1.16.0 — 2026-12-17
 
 - Dodano zakładkę Checklisty: tworzenie, edycja i usuwanie instrukcji, dowolna kolejność kroków, zapisywanie postępu oraz drukowanie / zapis do PDF.
