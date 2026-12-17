@@ -784,7 +784,7 @@ async function handleApi(request, response, pathname) {
     return;
   }
 
-  const pingDisabledMatch = pathname.match(/^\\/api\\/devices\\/(\\d+)\\/ping-disabled$/);
+  const pingDisabledMatch = pathname.match(/^\/api\/devices\/(\d+)\/ping-disabled$/);
   if (pingDisabledMatch && request.method === "PUT") {
     const body = await readJson(request);
     if (!body || typeof body.pingDisabled !== "boolean") throw new HttpError(400, "Nieprawidłowa wartość ustawienia pingowania.");
