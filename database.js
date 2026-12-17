@@ -316,6 +316,17 @@ function updateTigerVncSettings(executablePath) {
   database.prepare("INSERT INTO app_settings(key,value) VALUES('tigervnc_path',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(executablePath);
   return getTigerVncSettings();
 }
+function getDeviceActionSettings() {
+  try {
+    const raw = database.prepare("SELECT value FROM app_settings WHERE key='device_action_settings'").get()?.value;
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.byCategory && typeof parsed.byCategory === "object" && !Array.isArray(parsed.byCategory) ? parsed : { byCategory: {} };
+  } catch { return { byCategory: {} }; }
+}
+function updateDeviceActionSettings(settings) {
+  database.prepare("INSERT INTO app_settings(key,value) VALUES('device_action_settings',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(settings));
+  return getDeviceActionSettings();
+}
 
 function saveDeviceStatus(deviceId, result) {
   withTransaction(() => {
@@ -841,7 +852,7 @@ function backupDatabase(manual=false) {
 const snippetStore = require("./snippets").createSnippetStore(database);
 
 module.exports = {
-  getTigerVncSettings, updateTigerVncSettings,
+  getTigerVncSettings, updateTigerVncSettings, getDeviceActionSettings, updateDeviceActionSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,
   workspaceStore,
   checklistStore,
