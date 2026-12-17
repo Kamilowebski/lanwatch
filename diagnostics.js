@@ -7,8 +7,21 @@ function createLogger(directory) {
   let warned = false;
   function log(level, event, details = {}) {
     const entry = { ...details, time: new Date().toISOString(), level, event };
-    if (level === 'error') console.error('[Lanwatch]', event, details);
-    else if (level === 'warn') console.warn('[Lanwatch]', event, details);
+    if (level === 'error' || level === 'warn') {
+      const parts = [
+        new Date(entry.time).toLocaleString('pl-PL'),
+        level === 'error' ? 'BŁĄD' : 'OSTRZEŻENIE',
+        event,
+        details.hostName,
+        details.url,
+        details.message,
+        details.status ? `HTTP ${details.status}` : '',
+        details.durationMs ? `${details.durationMs} ms` : '',
+      ].filter(Boolean);
+      const line = `[Lanwatch] ${parts.join(' | ')}`;
+      if (level === 'error') console.error(line);
+      else console.warn(line);
+    }
     if (pending >= 500) return;
     pending++;
     queue = queue.then(async () => {
