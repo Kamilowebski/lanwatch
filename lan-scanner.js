@@ -159,6 +159,26 @@ async function mapLimit(items, limit, worker, onProgress) {
   });
   await Promise.all(workers);
 }
+function netbiosName(ip, timeoutMs = 2200) {
+  if (process.platform !== "win32") return Promise.resolve("");
+  return new Promise(resolve => {
+    let output = "", settled = false;
+    const finish = name => { if (settled) return; settled = true; clearTimeout(timer); resolve(name); };
+    const child = spawn("nbtstat.exe", ["-A", ip], { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", chunk => { output = (output + chunk).slice(-12000); });
+    const timer = setTimeout(() => { child.kill(); finish(""); }, timeoutMs);
+    child.once("error", () => finish(""));
+    child.once("close", () => {
+      const match = output.match(/^\s*([A-Za-z0-9_.-]{1,64})\s+<00>\s+(?:UNIQUE|GROUP)/im);
+      finish(match?.[1] || "");
+    });
+  });
+}
+async function resolveHostName(ip) {
+  const dnsName = await reverseName(ip);
+  return dnsName || await netbiosName(ip);
+}
 async function reverseName(ip, timeoutMs = 1800) {
   let timer;
   try {
@@ -171,6 +191,7 @@ async function reverseName(ip, timeoutMs = 1800) {
   finally { clearTimeout(timer); }
 }
 function validateRangeInput(input, config) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw Object.assign(new Error("Nieprawidłowe parametry skanowania."), { status: 400 });
   let first, last;
   if (typeof input.cidr === "string" && input.cidr.trim()) {
     const range = parseCidr(input.cidr);
@@ -215,7 +236,7 @@ async function startNetworkScan(input) {
         if (job.stopRequested) return;
         const [icmp, name, portResults] = await Promise.all([
           pingHost(ip, timeoutMs),
-          input.resolveNames === false ? Promise.resolve("") : reverseName(ip),
+          input.resolveNames === false ? Promise.resolve("") : resolveHostName(ip),
           Promise.all(ports.map(port => probePort(ip, port, timeoutMs))),
         ]);
         if (job.stopRequested) return;
@@ -238,6 +259,7 @@ async function startNetworkScan(input) {
   return publicJob(job);
 }
 async function startPortScan(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw Object.assign(new Error("Nieprawidłowe parametry skanowania portów."), { status: 400 });
   const config = getConfig();
   const ip = String(input.ip || "").trim();
   assertAllowed(ip, config);
