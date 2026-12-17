@@ -15,6 +15,7 @@
     <link href="/vendor/bootstrap-5.3.8.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/modern.css">
+    <link rel="stylesheet" href="/lan-scanner.css">
   </head>
   <body>
     <div class="app-shell">
@@ -26,6 +27,7 @@
         <nav class="main-nav" aria-label="Nawigacja główna">
           <button class="main-nav-button active" type="button" data-view="inventory-view" aria-label="Maszyny"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v6H3z M3 14h18v6H3z M6 7h1 M6 17h1"/></svg> <span class="main-nav-label">Maszyny</span></button>
           <button class="main-nav-button" type="button" data-view="monitor-view" aria-label="Monitor"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg> <span class="main-nav-label">Monitor</span></button>
+          <button class="main-nav-button" type="button" data-view="lan-scanner-view" aria-label="LAN Scanner"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6m9 3h-6M12 21v-6M3 12h6"/></svg> <span class="main-nav-label">LAN Scanner</span></button>
           <button class="main-nav-button" type="button" data-view="snippets-view" aria-label="Komendy"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7 M13 19h7"/></svg> <span class="main-nav-label">Komendy</span></button>
           <button class="main-nav-button" type="button" data-view="checklists-view" aria-label="Checklisty"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg> <span class="main-nav-label">Checklisty</span></button>
           <button class="main-nav-button" type="button" data-view="changes-view" aria-label="Zmiany"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 7 M3 5v7h7 M12 7v5l4 2"/></svg> <span class="main-nav-label">Zmiany</span></button>
@@ -172,6 +174,61 @@
                 <tbody id="monitor-list"></tbody>
               </table>
             </div>
+          </section>
+        </section>
+
+        <section class="view-panel d-none" id="lan-scanner-view">
+          <section class="welcome-row"><div><p class="eyebrow">DIAGNOSTYKA I ODKRYWANIE</p><h1>LAN Scanner</h1><p class="page-subtitle">Wykrywanie urządzeń, rozpoznawanie nazw i kontrolowane skanowanie portów w zatwierdzonych podsieciach.</p></div></section>
+          <div class="ls-warning"><strong>Bezpieczny zakres pracy.</strong> Skaner działa lokalnie na tym komputerze. Skanowanie jest możliwe wyłącznie w jawnie zatwierdzonych prywatnych podsieciach IPv4. Wykluczone adresy są pomijane. Nie używaj bez zgody administratora sieci.</div>
+          <div class="ls-layout" style="margin-top:18px">
+            <section class="ls-card">
+              <h2>Zakresy i wykluczenia</h2><p>Najpierw dodaj wyłącznie sieci, które masz zgodę diagnozować. Puste zatwierdzone zakresy oznaczają całkowitą blokadę skanowania.</p>
+              <div class="ls-form-grid">
+                <label class="ls-field ls-span-2">Zatwierdzone podsieci IPv4 (CIDR, jedna na linię)<textarea class="form-control" id="ls-allowed" placeholder="192.168.10.0/24&#10;10.20.0.0/24"></textarea></label>
+                <label class="ls-field ls-span-2">Wykluczone adresy lub podsieci (kanarki, urządzenia wrażliwe)<textarea class="form-control" id="ls-exclusions" placeholder="192.168.10.15&#10;192.168.10.80/28"></textarea></label>
+              </div>
+              <div class="ls-actions"><button type="button" class="monitor-action monitor-action-primary" id="ls-save-config">Zapisz konfigurację</button></div>
+            </section>
+            <section class="ls-card">
+              <h2>Skanowanie sieci</h2><p>Wykrywanie ICMP, otwartych portów i nazw DNS PTR. Rozpoznawanie nazw może wydłużyć skan.</p>
+              <form id="ls-network-form" class="ls-form-grid">
+                <label class="ls-field ls-span-2">Podsieć CIDR<input class="form-control" id="ls-cidr" placeholder="192.168.10.0/24"></label>
+                <div class="ls-field"><label for="ls-start-ip">albo adres początkowy</label><input class="form-control" id="ls-start-ip" placeholder="192.168.10.1"></div>
+                <div class="ls-field"><label for="ls-end-ip">adres końcowy</label><input class="form-control" id="ls-end-ip" placeholder="192.168.10.254"></div>
+                <label class="ls-field ls-span-2">Porty TCP do sprawdzenia<textarea class="form-control" id="ls-network-ports">22,23,53,80,135,139,443,445,515,631,3389,5900,8080,9100</textarea></label>
+                <label class="ls-field">Timeout (ms)<select class="form-select" id="ls-timeout"><option value="500">500</option><option value="900" selected>900</option><option value="1500">1500</option><option value="2500">2500</option></select></label>
+                <label class="ls-field">Równoległe adresy<select class="form-select" id="ls-concurrency"><option>8</option><option selected>24</option><option>48</option></select></label>
+                <label class="ls-field ls-span-2"><span><input type="checkbox" id="ls-resolve-names" checked> Próbuj rozpoznawać nazwy DNS (PTR)</span></label>
+                <div class="ls-actions ls-span-2"><button type="submit" class="monitor-action monitor-action-primary">Rozpocznij skanowanie sieci</button></div>
+              </form>
+            </section>
+            <section class="ls-card">
+              <h2>Skanowanie portów pojedynczego IP</h2><p>Sprawdź wybrane porty TCP na konkretnym urządzeniu z zatwierdzonej podsieci.</p>
+              <form id="ls-port-form" class="ls-form-grid">
+                <label class="ls-field ls-span-2">Adres IPv4<input class="form-control" id="ls-port-ip" placeholder="192.168.10.50" required></label>
+                <label class="ls-field ls-span-2">Porty / zakresy<textarea class="form-control" id="ls-port-list" required placeholder="22,80,443,3389 albo 1-1024"></textarea></label>
+                <label class="ls-field">Timeout (ms)<select class="form-select" id="ls-port-timeout"><option value="500">500</option><option value="900" selected>900</option><option value="2000">2000</option><option value="5000">5000</option></select></label>
+                <div class="ls-actions ls-span-2"><button type="submit" class="monitor-action monitor-action-primary">Skanuj porty</button></div>
+              </form>
+            </section>
+            <section class="ls-card">
+              <div class="ls-section-head"><h2>Postęp skanowania</h2><button class="monitor-action" id="ls-stop" type="button" hidden>Zatrzymaj</button></div>
+              <div id="ls-progress-wrap" hidden><div class="ls-progress"><div id="ls-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div><div class="ls-progress-label" id="ls-progress-label">0 / 0</div></div>
+              <p class="ls-message" id="ls-message" role="status"></p><p id="ls-network-summary" class="page-subtitle"></p>
+            </section>
+          </div>
+          <section class="ls-card" style="margin-top:18px">
+            <div class="ls-section-head"><h2>Wykryte urządzenia</h2><span id="ls-results-count" class="text-muted">0 urządzeń</span></div>
+            <div class="ls-actions" style="margin:0 0 12px"><button type="button" class="monitor-action" id="ls-add-selected">Dodaj zaznaczone</button></div>
+            <div class="ls-table-wrap"><table class="ls-table"><thead><tr><th></th><th>IPv4</th><th>Nazwa</th><th>ICMP</th><th>Otwarte porty TCP</th><th>Inwentarz</th><th>Akcje</th></tr></thead><tbody id="ls-results"><tr><td colspan="6" class="text-muted">Uruchom skanowanie, aby zobaczyć wykryte urządzenia.</td></tr></tbody></table></div>
+          </section>
+          <section class="ls-card" style="margin-top:18px">
+            <div class="ls-section-head"><h2>Wyniki skanowania portów</h2></div><p id="ls-port-summary" class="page-subtitle"></p>
+            <div class="ls-table-wrap"><table class="ls-table"><thead><tr><th>Port TCP</th><th>Stan</th></tr></thead><tbody id="ls-port-results"><tr><td colspan="2" class="text-muted">Brak wyników.</td></tr></tbody></table></div>
+          </section>
+          <section class="ls-card" style="margin-top:18px">
+            <div class="ls-section-head"><h2>Historia skanowań</h2></div>
+            <div class="ls-table-wrap"><table class="ls-table"><thead><tr><th>Data</th><th>Rodzaj</th><th>Status</th><th>Znalezione / otwarte</th><th>Sprawdzone</th></tr></thead><tbody id="ls-history"><tr><td colspan="5" class="text-muted">Brak zapisanych skanowań.</td></tr></tbody></table></div>
           </section>
         </section>
 
@@ -486,6 +543,16 @@
 
     <dialog class="app-dialog dependency-map-dialog" id="dependency-map-dialog"><div class="dialog-header"><div><p class="eyebrow">POWIĄZANIA MASZYN</p><h2>Mapa zależności</h2></div><button type="button" class="icon-button" data-close="dependency-map-dialog" aria-label="Zamknij mapę">×</button></div><div class="map-body"><div class="map-toolbar"><label for="map-focus">Zakres</label><select class="form-select" id="map-focus"><option value="">Wszystkie powiązane maszyny</option></select><label for="map-zoom">Powiększenie</label><input type="range" id="map-zoom" min="50" max="200" value="100" aria-label="Powiększenie mapy"><button type="button" class="monitor-action" id="map-refresh">Odśwież</button></div><p id="map-message" role="status"></p><p class="map-legend">Strzałka: maszyna → jej zależność. Zielony — Online, czerwony — brak odpowiedzi, fioletowy — nieustalony. Kliknij węzeł, aby otworzyć szczegóły.</p><div id="dependency-map" class="dependency-map"></div></div><div class="dialog-actions"><button type="button" class="monitor-action" data-close="dependency-map-dialog">Zamknij</button></div></dialog>
 
+    <dialog class="ls-dialog" id="ls-import-dialog">
+      <div class="ls-dialog-body"><div class="dialog-header" style="padding:0 0 16px"><div><p class="eyebrow">INWENTARYZACJA</p><h2>Dodaj wykryte urządzenie</h2></div><button class="icon-button" type="button" data-close aria-label="Zamknij">×</button></div>
+        <label class="ls-field">Adres IPv4<input class="form-control" id="ls-import-ip" readonly></label>
+        <label class="ls-field" style="margin-top:12px">Nazwa hosta<input class="form-control" id="ls-import-name" maxlength="255" required></label>
+        <label class="ls-field" style="margin-top:12px">Kategoria<select class="form-select" id="ls-import-category"></select></label>
+        <label class="ls-field" style="margin-top:12px">Lokalizacja<select class="form-select" id="ls-import-location"></select></label>
+        <p id="ls-import-error" class="ls-message" role="alert"></p>
+        <div class="ls-dialog-actions"><button class="monitor-action" type="button" data-close>Anuluj</button><button class="monitor-action monitor-action-primary" id="ls-import-save" type="button">Dodaj do inwentarza</button></div>
+      </div>
+    </dialog>
     <script src="/diagnostics.js" defer></script>
     <script src="/ipv4.js" defer></script>
     <script src="/clipboard.js" defer></script>
@@ -501,6 +568,7 @@
     <script src="/machine-features.js" defer></script>
     <script src="/snippets.js" defer></script>
     <script src="/checklists.js" defer></script>
+    <script src="/lan-scanner.js" defer></script>
   </body>
 </html>
 

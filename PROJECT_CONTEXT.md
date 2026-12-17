@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-17, wersja 1.18.0.
+Ostatnia aktualizacja: 2026-12-17, wersja 1.21.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -12,7 +12,7 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   raporty dostępności, dziennik zmian, komendy do kopiowania, checklisty i konfiguracja.
 - Node.js >=22.13.0, wbudowane SQLite, bez zależności npm do działania.
 - Start: `npm start`; testy: `npm test` (`node --test`).
-- Serwer: `server.js`; baza/migracje: `database.js`; ICMP/DNS: `ping.js`;
+- Serwer: `server.js`; baza/migracje: `database.js`; LAN Scanner: `lan-scanner.js` (osobny plik konfiguracji `data/lan-scanner.json`); ICMP/DNS: `ping.js`;
   SSH/PowerShell: `terminal.js`; frontend: `public/` (bez bundlera).
 - Pliki statyczne mają jawną mapę dozwolonych ścieżek w `server.js`.
   Nowy plik CSS/JS trzeba dopisać do tej mapy.
@@ -28,6 +28,7 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 - Obsługujemy IPv4; walidacja również na serwerze. Operacje sieciowe ograniczone
   do dozwolonych adresów prywatnych/link-local.
 - Biblioteka komend służy wyłącznie do kopiowania — bez uruchamiania snippetów.
+- LAN Scanner jest osobnym modułem lokalnym; domyślnie nie ma zatwierdzonych podsieci. Wyłącznie prywatne IPv4 RFC1918, jawna lista allowlist, globalne wykluczenia, max 4096 adresów/skan, max 24 równoległe adresy i jeden aktywny job. TCP connect, ICMP, reverse DNS i fallback NetBIOS na Windows. Konfiguracja `lan-scanner.json` wymaga osobnej kopii obok SQLite.
 - Wyszukiwanie i kopiowanie IP jest potrzebne. Dla hosta bez stałego IP zapisujemy
   osobno ostatni rozpoznany prywatny IPv4 i datę. Nadal sprawdzamy nazwę hosta;
   cache nie zastępuje `devices.ip`, nie staje się stałym IP w CSV/szablonach.

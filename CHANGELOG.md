@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.21.0 — 2026-12-17
+
+- Dodano osobny moduł LAN Scanner z wykrywaniem hostów IPv4, reverse DNS i rozpoznawaniem NetBIOS w Windows.
+- Dodano skanowanie TCP w zatwierdzonych prywatnych podsieciach, skan portów pojedynczego IP, postęp i zatrzymywanie zadań.
+- Dodano globalne wykluczenia IP/CIDR (m.in. kanarki), ręczne dodawanie wykrytych urządzeń do inwentarza i historię ostatnich skanów.
+- Zabezpieczono skaner listą jawnie zatwierdzonych podsieci RFC1918, limitem 4096 adresów na skan i ograniczeniem współbieżności; brak zatwierdzonych podsieci blokuje skanowanie.
+
 ## 1.20.0 — 2026-12-17
 
 - Dodano trwałe wyłączanie pingowania dla wybranej maszyny z poziomu szczegółów. Pomijana maszyna nie jest pingowana ręcznie ani automatycznie i nie wpływa na status grupy ani licznik dostępności.
