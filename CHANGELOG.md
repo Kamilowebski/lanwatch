@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.17.0 — 2026-12-17
+
+- Dodano konfigurację przycisków akcji osobno dla każdej kategorii maszyn; dostępne akcje są definiowane w kodzie, a użytkownik może je przypisywać i usuwać w ustawieniach.
+- Drukarki domyślnie otrzymują przycisk WWW otwierający panel pod adresem IPv4; terminale mają osobny przycisk TunelVNC, a TigerVNC uruchamia połączenie bezpośrednie.
+- Konfiguracja przycisków jest przechowywana w SQLite i zachowuje się po restarcie aplikacji.
+
+
 ## 1.16.1 — 2026-12-17
 
 - Checklisty obsługują zdjęcia przypisane do poszczególnych kroków: dodawanie, podgląd, zmiana i usuwanie.
