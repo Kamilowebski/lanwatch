@@ -265,6 +265,12 @@ zostaną utworzone po potwierdzeniu importu.
 
 W Konfiguracja → Narzędzia wybierz „Aktualizuj IP z Excela”. Wybierz arkusz i kolumny hosta oraz IPv4. Podgląd nie zapisuje danych. Dopasowanie ignoruje wielkość liter i skrajne spacje. Istniejące hosty można zaktualizować przyciskiem „Zapisz zmiany”. Nowe nazwy z poprawnym i wolnym IPv4 są oznaczane jako „Nowy wpis”; przycisk „Utwórz nowe wpisy” pozwala utworzyć je zbiorczo po wybraniu kategorii i lokalizacji. Podobne nazwy są wyłącznie sugestiami — nie powodują automatycznego dopasowania. Puste, błędne, powtórzone i konfliktowe wpisy są pomijane. Operacje wykonują kopię bazy i zapis transakcyjny. Limit 500 wierszy i 5 MB. Odczyt lokalny w Edge, bez dodatkowych zależności. Zamiana adresów między urządzeniami jest traktowana jako konflikt.
 
+## Diagnostyka i logi
+
+Logi tworzą się automatycznie przy każdym uruchomieniu serwera. Nie trzeba włączać trybu debugowania ani instalować dodatkowych narzędzi. Domyślna lokalizacja to `data/logs/lanwatch.log` (obok bazy SQLite); przy własnym `DB_PATH` katalog `logs` znajduje się obok wskazanego pliku bazy. Serwer zapisuje błędy API, wyjątki, kopie bazy, opóźnione żądania, problemy monitorowania oraz zmiany statusu pingowanych urządzeń. Przeglądarka automatycznie przekazuje błędy JavaScript i problemy z żądaniami.
+
+Plik jest rotowany po osiągnięciu 5 MB; przechowywanych jest maksymalnie sześć plików: bieżący i pięć archiwalnych. W komunikatach aplikacji pokazywane są krótkie wskazówki, a szczegóły techniczne pozostają w logach. Logi mogą zawierać nazwy hostów, adresy IP i treść błędów — udostępniaj je tylko osobom uprawnionym.
+
 ## Operacje na wielu maszynach
 
 Checkbox w wierszu zaznacza maszynę; checkbox grupy zaznacza wszystkie jej elementy.
