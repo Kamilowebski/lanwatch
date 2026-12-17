@@ -81,6 +81,7 @@ const availableDeviceActions = [
   { id: "www", label: "WWW", description: "Otwiera panel urządzenia pod adresem IPv4." },
   { id: "tigervnc", label: "TigerVNC", description: "Uruchamia klienta VNC bezpośrednio." },
   { id: "tunnel-vnc", label: "TunelVNC", description: "Tworzy tunel SSH i uruchamia TigerVNC (terminale)." },
+  { id: "ssh", label: "SSH", description: "Otwiera osobne okno PowerShell z połączeniem SSH." },
 ];
 function defaultDeviceActions(category) {
   const name = String(category || "").toLocaleLowerCase("pl");
@@ -92,10 +93,22 @@ function configuredDeviceActions(device) {
   const configured = deviceActionSettings.byCategory?.[String(device.categoryId)];
   return Array.isArray(configured) ? configured : defaultDeviceActions(device.category);
 }
+async function saveCategorySshUser(category,username){
+  const status=document.getElementById("device-actions-status"), next={...(deviceActionSettings.sshUsersByCategory||{})};
+  const value=String(username||"").trim();
+  if(value)next[String(category.id)]=value;else delete next[String(category.id)];
+  status.textContent="Zapisywanie nazwy SSH…";
+  try{
+    deviceActionSettings=await api("/api/device-actions/settings",{method:"PUT",body:JSON.stringify({byCategory:deviceActionSettings.byCategory||{},sshUsersByCategory:next})});
+    status.textContent=value?"Zapisano nazwę użytkownika SSH dla kategorii.":"Usunięto nadpisanie. Będzie używana globalna nazwa SSH.";
+    renderDeviceActionSettings();
+  }catch(error){status.textContent=error.message;}
+}
 function renderDeviceActionSettings() {
   const categorySelect=document.getElementById("device-actions-category"), currentList=document.getElementById("device-actions-current");
   const availableSelect=document.getElementById("device-actions-available"), addButton=document.getElementById("device-actions-add");
   const status=document.getElementById("device-actions-status");
+  const sshUserInput=document.getElementById("device-actions-ssh-user"), sshUserSave=document.getElementById("device-actions-ssh-save");
   if(!categorySelect||!currentList||!availableSelect||!addButton)return;
   categorySelect.onchange=renderDeviceActionSettings;
   const previous=categorySelect.value;
@@ -104,6 +117,11 @@ function renderDeviceActionSettings() {
   const category=categories.find(item=>String(item.id)===categorySelect.value)||categories[0];
   currentList.replaceChildren();availableSelect.replaceChildren();
   if(!category){currentList.textContent="Najpierw dodaj kategorię maszyn.";addButton.disabled=true;return;}
+  if(sshUserInput){
+    sshUserInput.value=deviceActionSettings.sshUsersByCategory?.[String(category.id)]||"";
+    sshUserInput.placeholder=sshUser ? `Domyślnie: ${sshUser}` : "Brak globalnej nazwy użytkownika SSH";
+    sshUserSave.onclick=()=>saveCategorySshUser(category,sshUserInput.value);
+  }
   const assigned=configuredDeviceActions({categoryId:category.id,category:category.name});
   const unassigned=availableDeviceActions.filter(action=>!assigned.includes(action.id));
   for(const actionId of assigned){
@@ -126,7 +144,7 @@ async function changeCategoryActions(category,actions){
   const status=document.getElementById("device-actions-status"),next={};
   for(const item of categories){const id=String(item.id);next[id]=id===String(category.id)?actions:(Array.isArray(deviceActionSettings.byCategory?.[id])?deviceActionSettings.byCategory[id]:defaultDeviceActions(item.name));}
   status.textContent="Zapisywanie…";
-  try{deviceActionSettings=await api("/api/device-actions/settings",{method:"PUT",body:JSON.stringify({byCategory:next})});status.textContent="Zapisano konfigurację przycisków.";renderDeviceActionSettings();renderDevices();}
+  try{deviceActionSettings=await api("/api/device-actions/settings",{method:"PUT",body:JSON.stringify({byCategory:next,sshUsersByCategory:deviceActionSettings.sshUsersByCategory||{}})});status.textContent="Zapisano konfigurację przycisków.";renderDeviceActionSettings();renderDevices();}
   catch(error){status.textContent=error.message;}
 }
 let sshSettingsDirty = false;
@@ -1103,6 +1121,9 @@ function renderDeviceRow(device, isGroupMember = false) {
       button.title="Otwórz TigerVNC bezpośrednio dla tej maszyny";button.addEventListener("click",()=>window.launchTigerVnc(device,button));
     }else if(actionId==="tunnel-vnc"){
       button.title="Zaloguj się przez SSH w PowerShell i automatycznie otwórz TigerVNC przez tunel";button.addEventListener("click",()=>window.launchTunnelVnc(device,button));
+   
+    }else if(actionId==="ssh"){
+      button.title="Otwórz osobne okno PowerShell z połączeniem SSH";button.addEventListener("click",()=>window.launchSsh(device,button));
     }
     actionsCell.append(button);
   }
