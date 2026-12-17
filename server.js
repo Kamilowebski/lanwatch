@@ -567,7 +567,7 @@ async function handleApi(request, response, pathname) {
     if (!sshUsersByCategory || typeof sshUsersByCategory !== "object" || Array.isArray(sshUsersByCategory) ||
         Object.keys(sshUsersByCategory).length > 500 ||
         Object.entries(sshUsersByCategory).some(([id, username]) =>
-          !/^\\d+$/.test(id) || !validIds.has(id) || typeof username !== "string" || username.length > 64 ||
+          !/^\d+$/.test(id) || !validIds.has(id) || typeof username !== "string" || username.length > 64 ||
           (username.trim() && !/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}$/.test(username.trim())))) {
       throw new HttpError(400, "Nieprawidłowe nazwy użytkowników SSH dla kategorii.");
     }
