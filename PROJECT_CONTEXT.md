@@ -89,27 +89,22 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   oraz domyślne rozwinięcie obu legend i ręczne zwijanie.
 - Powtórzono scenariusz widoków, filtrów, obu motywów i szerokości 1440/1024/390.
 
-## TigerVNC od 1.10.0 — ważne rozróżnienie
+## TigerVNC — aktualny stan
 
-- Żądanie właściciela: przycisk TigerVNC w menu trzech kropek i konfigurowalna
-  ścieżka do programu w osobnej sekcji Konfiguracja → TigerVNC.
-- Wyraźne doprecyzowanie: **Terminale nie łączą się bezpośrednio po IP/hoście**.
-  Najpierw użytkownik otwiera istniejącą akcję „Tunel VNC” i loguje się przez SSH
-  w PowerShell. Dopiero TigerVNC łączy się do `localhost::5900` (jawny port TCP).
-- `vnc.js` sprawdza lokalny port 127.0.0.1:5900 przed uruchomieniem dla Terminala.
-  Sprawdzenie wykrywa nasłuch, nie identyfikuje docelowego terminala: użytkownik
-  ma zamknąć poprzedni tunel przed przełączeniem. Nie uruchamiamy SSH automatycznie.
-- Pozostałe kategorie: stały IP albo nowo rozpoznany prywatny IPv4 z hosta.
-- `app_settings.tigervnc_path`, endpoint `/api/tigervnc/settings` GET/PUT;
-  uruchomienie `/api/devices/:id/tigervnc` POST. Operacje natywne i zapis wymagają
-  lokalnego, zgodnego Origin tak samo jak SSH. Nie naruszać istniejącego /api/settings.
-- Ścieżka do lokalnego vncviewer.exe/tigervncviewer.exe, bez argumentów i UNC.
-  `spawn` bez powłoki, osobna tablica argumentów, widoczne okno, tylko Windows.
-- Program otwiera się na komputerze serwera; hasła i nawiązanie połączenia
-  obsługuje TigerVNC, aplikacja potwierdza jedynie start procesu.
-- Weryfikacja: 81 testów Node (w tym 6 nowych), VM sprawdza uruchamianie Windows,
-  test HTTP trwałość ustawień i Origin; Chromium sprawdza formularz i menu.
-  Rzeczywistego okna TigerVNC/PowerShell na Windows nie uruchamiano w środowisku Linux.
+- TigerVNC Viewer jest uruchamiany na komputerze z serwerem Lanwatch; ścieżka
+  do lokalnego `vncviewer.exe` jest zapisywana w konfiguracji.
+- Dla kategorii Terminal Lanwatch automatycznie otwiera widoczne okno PowerShell
+  i uruchamia systemowy OpenSSH z `ssh -4`. Przekierowanie ma postać
+  `-L 127.0.0.1:PORT:localhost:5900`; nasłuch jest wyłącznie na IPv4 loopback.
+- Port lokalny jest przydzielany automatycznie i zapamiętywany osobno dla hosta,
+  aby obsługiwać równoczesne tunele. TigerVNC otrzymuje cel
+  `127.0.0.1::PORT`. Gotowość sprawdzana jest na dokładnym lokalnym porcie.
+- Zamknięcie okna PowerShell kończy tunel. Lanwatch nie przechowuje haseł SSH
+  ani VNC; uwierzytelnianie SSH obsługuje OpenSSH, a VNC sam Viewer.
+- Inne kategorie łączą się do prywatnego IPv4 urządzenia; nazwa hosta jest
+  rozwiązywana i walidowana przed uruchomieniem Viewera. Nie używać IPv6.
+- Testy obejmują argumenty SSH, bezpieczne hosty/użytkowników, porty równoczesne,
+  nasłuch loopback, błędy uruchomienia i ochronę endpointów HTTP.
 
 ## Interfejs od 1.11.0
 
