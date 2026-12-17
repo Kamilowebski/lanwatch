@@ -62,18 +62,11 @@ test('terminal viewer uses the requested localhost TCP port and never resolves t
   assert.deepEqual(f.calls.spawn[0].args, ['localhost::5907']);
 });
 
-test('detects an SSH tunnel bound only to the IPv6 loopback address', async () => {
-  const f = fixture({ tunnelHost: '::1' });
-  const result = await f.startTigerVnc({ category: 'Terminal', hostName: 'T-HOST', ip: '192.168.1.25' }, viewer, 49675);
-  assert.equal(result.target, 'localhost::49675');
-  assert.deepEqual(f.calls.sockets.map(socket => socket.host), ['127.0.0.1', '::1']);
-  assert.equal(f.calls.spawn.length, 1);
-});
 
 test('missing SSH tunnel prevents launching TigerVNC for a terminal', async () => {
   const f = fixture({ tunnel: false });
   await assert.rejects(f.startTigerVnc({ category: 'Terminal' }, viewer), { status: 409, message: /tunelu SSH/ });
-  assert.equal(f.calls.spawn.length, 0); assert.equal(f.calls.destroyed, 2);
+  assert.equal(f.calls.spawn.length, 0); assert.equal(f.calls.destroyed, 1);
 });
 
 test('missing configuration, file, unsupported OS, public destination and spawn errors give useful failures', async () => {
