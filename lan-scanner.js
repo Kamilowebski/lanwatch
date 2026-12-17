@@ -210,7 +210,7 @@ function getJob(id) {
   return job;
 }
 function publicJob(job) {
-  return { id: job.id, type: job.type, state: job.state, total: job.total, completed: job.completed, startedAt: job.startedAt, finishedAt: job.finishedAt, error: job.error, results: job.results, summary: job.summary };
+  return { id: job.id, type: job.type, state: job.state, total: job.total, completed: job.completed, startedAt: job.startedAt, finishedAt: job.finishedAt, error: job.error, results: job.results, resultsTruncated: Boolean(job.resultsTruncated), summary: job.summary };
 }
 function assertNoActiveJob() {
   if ([...jobs.values()].some(job => job.state === "running")) throw Object.assign(new Error("Inne skanowanie jest już uruchomione. Zatrzymaj je lub poczekaj na zakończenie."), { status: 409 });
@@ -274,13 +274,14 @@ async function startPortScan(input) {
   const timeoutMs = Math.max(250, Math.min(5000, Number(input.timeoutMs) || 900));
   const concurrency = Math.max(1, Math.min(128, Number(input.concurrency) || 64));
   const job = createJob("ports", ports.length);
+  job.resultsTruncated = ports.length > 512;
   job.summary = { open: 0, closed: 0, filtered: 0 };
   (async () => {
     try {
       await mapLimit(ports, concurrency, async port => {
         if (job.stopRequested) return;
         const result = await probePort(ip, port, timeoutMs);
-        job.results.push(result);
+        if (!job.resultsTruncated || result.state === "open") job.results.push(result);
         job.summary[result.state]++;
       }, completed => { job.completed = completed; });
       job.state = job.stopRequested ? "stopped" : "completed";
