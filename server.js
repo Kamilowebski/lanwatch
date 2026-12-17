@@ -457,6 +457,7 @@ async function handleApi(request, response, pathname) {
   }
   if (scannerJobMatch && request.method === "POST" && scannerJobMatch[2]) {
     assertLocalTerminalRequest(request, "LAN Scanner");
+    await readJson(request);
     sendJson(response, 200, lanScanner.stopJob(scannerJobMatch[1])); return;
   }
   if (pathname === "/api/lan-scanner/import" && request.method === "POST") {
