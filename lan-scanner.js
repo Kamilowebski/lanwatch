@@ -9,6 +9,11 @@ const DEFAULT_PORTS = [22, 23, 53, 80, 135, 139, 443, 445, 515, 631, 3389, 5900,
 const MAX_HOSTS = 4096;
 const MAX_PORTS = 65535;
 const jobs = new Map();
+const PRIVATE_BLOCKS = [
+  { first: 0x0a000000, last: 0x0affffff },
+  { first: 0xac100000, last: 0xac1fffff },
+  { first: 0xc0a80000, last: 0xc0a8ffff },
+];
 
 function ipToNumber(ip) {
   if (net.isIP(ip) !== 4) throw Object.assign(new Error("Podaj poprawny adres IPv4."), { status: 400 });
@@ -20,7 +25,7 @@ function numberToIp(value) {
 function isPrivateIPv4(ip) {
   if (net.isIP(ip) !== 4) return false;
   const n = ipToNumber(ip);
-  return (n >>> 24) === 10 || (n >>> 20) === 0xac1 || (n >>> 16) === 0xc0a8;
+  return PRIVATE_BLOCKS.some(block => n >= block.first && n <= block.last);
 }
 function parseCidr(value) {
   if (typeof value !== "string" || !/^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/.test(value.trim())) {
@@ -29,13 +34,15 @@ function parseCidr(value) {
   const [ip, prefixText] = value.trim().split("/");
   const prefix = Number(prefixText);
   const number = ipToNumber(ip);
-  if (prefix < 16 || prefix > 32 || !isPrivateIPv4(ip)) {
-    throw Object.assign(new Error("Dozwolone są wyłącznie prywatne podsieci IPv4 od /16 do /32."), { status: 400 });
-  }
+  if (prefix < 8 || prefix > 32) throw Object.assign(new Error("CIDR musi mieć prefiks od /8 do /32."), { status: 400 });
   const mask = (0xffffffff << (32 - prefix)) >>> 0;
   const network = (number & mask) >>> 0;
   const size = 2 ** (32 - prefix);
-  return { cidr: numberToIp(network) + "/" + prefix, network, last: network + size - 1, prefix, size };
+  const last = network + size - 1;
+  if (!PRIVATE_BLOCKS.some(block => network >= block.first && last <= block.last)) {
+    throw Object.assign(new Error("Cała podsieć musi należeć do prywatnego zakresu RFC1918."), { status: 400 });
+  }
+  return { cidr: numberToIp(network) + "/" + prefix, network, last, prefix, size };
 }
 function isInCidr(ip, cidr) {
   const number = ipToNumber(ip);
