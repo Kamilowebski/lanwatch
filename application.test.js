@@ -294,6 +294,17 @@ test("validates devices, expires old online status, and restricts SSH tunnel lau
   );
   assert.equal(missingDeviceDependencies.status, 404);
 
+  const hiddenDevice = await request(`/api/devices/${first.result.id}/visibility`, "PUT", { hidden: true });
+  assert.equal(hiddenDevice.status, 200);
+  assert.equal(hiddenDevice.result.hidden, true);
+  const hiddenDevices = await request("/api/devices");
+  assert.equal(hiddenDevices.result.find(device => device.id === first.result.id).hidden, true);
+  const invalidVisibility = await request(`/api/devices/${first.result.id}/visibility`, "PUT", { hidden: "yes" });
+  assert.equal(invalidVisibility.status, 400);
+  const restoredDevice = await request(`/api/devices/${first.result.id}/visibility`, "PUT", { hidden: false });
+  assert.equal(restoredDevice.status, 200);
+  assert.equal(restoredDevice.result.hidden, false);
+
   const forbiddenTunnel = await request(
     `/api/devices/${first.result.id}/terminal/tunnel`,
     "POST",
