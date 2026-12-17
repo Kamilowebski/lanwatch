@@ -1,5 +1,10 @@
 # Historia zmian Lanwatch
 
+## 1.14.2 — 2026-12-17
+
+- Wykrywanie tunelu SSH dla TigerVNC korzysta wyłącznie z IPv4: 127.0.0.1. Usunięto sprawdzanie IPv6.
+
+
 ## 1.14.1 — 2026-12-17
 
 - Poprawiono wykrywanie tuneli SSH: kontrola lokalnego portu sprawdza teraz zarówno IPv4 (127.0.0.1), jak i IPv6 (::1). Komunikat błędu wskazuje sprawdzany port.
