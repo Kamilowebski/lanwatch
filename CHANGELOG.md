@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.19.0 — 2026-12-17
+
+- Wydłużono ważność zielonego statusu online z 5 minut do 8 godzin; po tym czasie status przechodzi w nieustalony.
+- Dodano trwałe ukrywanie maszyn w tabeli bez usuwania danych. Ukryte maszyny pozostają dostępne przez wyszukiwarkę, także po nazwie hosta i adresie IP, i są oznaczone w wynikach.
+- Dodano przywracanie ukrytych maszyn do tabeli bezpośrednio z karty szczegółów.
+
 ## 1.18.0 — 2026-12-17
 
 - Dodano przycisk SSH uruchamiający osobne, widoczne okno PowerShell z połączeniem `ssh -4 użytkownik@IPv4`, bez tunelowania portów.
