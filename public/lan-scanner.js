@@ -2,7 +2,7 @@
   const root = document.getElementById("lan-scanner-view");
   if (!root) return;
   const $ = id => document.getElementById(id);
-  const state = { job: null, timer: null, results: [], categories: [], locations: [], selected: new Set(), activeResult: null, loaded: false };
+  const state = { job: null, timer: null, results: [], categories: [], locations: [], selected: new Set(), activeResult: null, importBatch: false, loaded: false };
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
   const call = async (url, options={}) => {
     const response = await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
@@ -88,22 +88,33 @@
     const [categories,locations,devices]=await Promise.all([call("/api/categories"),call("/api/locations"),call("/api/devices")]);
     state.categories=categories;state.locations=locations;state.devices=devices;
   }
-  function openImport(item){
-    state.activeResult=item;$("ls-import-ip").value=item.ip;$("ls-import-name").value=item.name||item.ip;
+  function openImport(item,batch=false){
+    state.activeResult=item;state.importBatch=batch;$("ls-import-ip").value=batch?"":item.ip;$("ls-import-name").value=batch?"":(item.name||item.ip);$("ls-import-ip").closest("label").hidden=batch;$("ls-import-name").closest("label").hidden=batch;
     $("ls-import-category").innerHTML=state.categories.map(row=>'<option value="'+row.id+'">'+escapeHtml(row.name)+'</option>').join("");
     $("ls-import-location").innerHTML=state.locations.map(row=>'<option value="'+escapeHtml(row.name)+'">'+escapeHtml(row.name)+'</option>').join("");
-    $("ls-import-error").textContent="";$("ls-import-dialog").showModal();
+    $("ls-import-dialog").querySelector("h2").textContent=batch?"Dodaj zaznaczone urządzenia":"Dodaj wykryte urządzenie";$("ls-import-error").textContent="";$("ls-import-dialog").showModal();
   }
   async function importResult(){
-    const body={ip:$("ls-import-ip").value,hostName:$("ls-import-name").value.trim(),categoryId:Number($("ls-import-category").value),location:$("ls-import-location").value};
-    try{const result=await call("/api/lan-scanner/import",{method:"POST",body:JSON.stringify(body)});$("ls-import-dialog").close();message("Dodano maszynę "+result.hostName+" do inwentarza.","success");await loadLookups();}
-    catch(error){$("ls-import-error").textContent=error.message;}
+    const categoryId=Number($("ls-import-category").value),location=$("ls-import-location").value;
+    try{
+      if(state.importBatch){
+        const items=state.results.filter(item=>state.selected.has(item.ip));let added=0,skipped=0;
+        for(const item of items){
+          try{await call("/api/lan-scanner/import",{method:"POST",body:JSON.stringify({ip:item.ip,hostName:item.name||item.ip,categoryId,location})});added++;}
+          catch{skipped++;}
+        }
+        $("ls-import-dialog").close();state.selected.clear();renderResults();
+        message("Dodano: "+added+" · Pominięto (np. duplikaty): "+skipped,skipped?"info":"success");await loadLookups();return;
+      }
+      const body={ip:$("ls-import-ip").value,hostName:$("ls-import-name").value.trim(),categoryId,location};
+      const result=await call("/api/lan-scanner/import",{method:"POST",body:JSON.stringify(body)});
+      $("ls-import-dialog").close();message("Dodano maszynę "+result.hostName+" do inwentarza.","success");await loadLookups();
+    }catch(error){$("ls-import-error").textContent=error.message;}
   }
   async function importSelected(){
     const items=state.results.filter(item=>state.selected.has(item.ip));
     if(!items.length){message("Zaznacz urządzenia do dodania.","error");return;}
-    if(items.length===1){openImport(items[0]);return;}
-    message("Aby dodać kilka maszyn, przypisz kategorię i lokalizację każdej z nich przyciskiem „Dodaj do maszyn”. Nie wykonano zmian.");
+    openImport(items[0],items.length>1);
   }
   async function load(){
     if(state.loaded)return;
