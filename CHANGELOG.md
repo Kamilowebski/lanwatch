@@ -1,5 +1,15 @@
 # Historia zmian Lanwatch
 
+## 1.15.0 — 2026-12-17
+
+- Ujednolicono numer wersji w package.json, README i CHANGELOG.
+- Dodano kontrolę spójności metadanych wydania oraz testy wykrywające rozjazd wersji i niezgodny tag.
+- GitHub Actions sprawdza metadane podczas CI; workflow Release testuje wydanie, tworzy tag z ręcznego uruchomienia i publikuje GitHub Release z notatkami z CHANGELOG.
+- Zaktualizowano opis aktualnego tunelu TigerVNC: IPv4 loopback, osobny dynamiczny port dla hosta i równoczesne połączenia.
+- Uzupełniono kontekst projektu i opis wyszukiwania o numer linii oraz tagi.
+- Diagnostyka konsolowa błędów i ostrzeżeń pokazuje teraz również requestId, ułatwiając powiązanie komunikatu z wpisami logu.
+
+
 ## 1.14.2 — 2026-12-17
 
 - Wykrywanie tunelu SSH dla TigerVNC korzysta wyłącznie z IPv4: 127.0.0.1. Usunięto sprawdzanie IPv6.
