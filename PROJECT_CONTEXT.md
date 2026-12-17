@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-03, wersja 1.12.1.
+Ostatnia aktualizacja: 2026-12-17, wersja 1.15.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -31,8 +31,9 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   osobno ostatni rozpoznany prywatny IPv4 i datę. Nadal sprawdzamy nazwę hosta;
   cache nie zastępuje `devices.ip`, nie staje się stałym IP w CSV/szablonach.
 - Zachować backupy, historię, notatki monitora i dane użytkownika przy aktualizacji.
-- Użytkownik preferuje wykonanie zmian i push po ich sprawdzeniu; wersjonować
-  zmiany i aktualizować CHANGELOG. Tworzyć Release, gdy o niego poprosi.
+- Użytkownik preferuje wykonanie zmian i push po ich sprawdzeniu; każda wersja
+  wymaga aktualizacji package.json, README i CHANGELOG, kontroli metadanych,
+  taga `vX.Y.Z` i GitHub Release. Nie przesuwać ani nie nadpisywać istniejących tagów.
 - Na prośbę właściciela utrzymywać ten plik jako pamięć kontekstu projektu.
 
 ## Interfejs od 1.9.0
@@ -64,11 +65,13 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
    sandboxa nie oznacza błędu aplikacji.
 4. Weryfikuj jasny/ciemny motyw, ekran 1440/1024 i wąski; przewijanie tabel
    powinno pozostać wewnątrz tabel, nie rozszerzać całej strony.
-5. Commit i push zgodnie z żądaniem użytkownika. Sprawdź GitHub Actions po pushu.
-   Nie przesuwaj opublikowanych tagów; poprawkę wydawaj z kolejnym numerem.
-6. Przy zamówionym Release użyj zweryfikowanego taga i opisu po polsku.
-   Archiwum źródeł GitHuba jest pełnym kodem projektu. Jeśli przesyłanie własnych
-   assetów jest niedostępne, podaj Source code (zip) i/lub lokalną paczkę.
+5. Przed commitem zaktualizuj package.json, README i CHANGELOG; uruchom `npm test`
+   oraz `npm run check:release`. Workflow CI sprawdza testy i zgodność metadanych.
+6. Każde wydanie ma tag `vX.Y.Z`. Workflow `.github/workflows/release.yml` można
+   uruchomić z Actions na `main`: testuje, tworzy nieużywany tag i GitHub Release.
+   Push ręcznie utworzonego taga uruchamia ten sam proces. Nigdy nie przesuwaj
+   opublikowanego taga; poprawkę wydawaj z kolejnym numerem. Release ma notatki
+   wyciągnięte z CHANGELOG, a GitHub zapewnia Source code ZIP/TAR.GZ.
 7. Przy aktualizacji użytkownik zachowuje `data`, restartuje serwer i robi Ctrl+F5.
 
 ## Weryfikacja 1.9.0
@@ -144,3 +147,20 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
   i BEZ scrollowania komórek. Lista przewija się z całą stroną; długie wartości
   wizualnie skrócone, pełne dane w szczegółach/podpowiedziach. Nie przywracać
   ograniczonej wysokości obszaru tabeli ani overflow:auto w komórkach.
+
+
+## Stan projektu 1.15.0 — 2026-12-17
+
+- Wersja aplikacji: 1.15.0. README, package.json i początek CHANGELOG muszą
+  wskazywać tę samą wersję; `npm run check:release` sprawdza spójność.
+- Wyszukiwanie ewidencji obejmuje numer linii; numer linii wyświetla się inline
+  pomiędzy nazwą hosta a tagami.
+- Tagi urządzeń są wyświetlane kompaktowo w tym samym wierszu co nazwa hosta.
+- Tunel TigerVNC dla terminala wiąże port wyłącznie z 127.0.0.1; lokalny port
+  jest odrębny dla hosta, a Viewer łączy się z 127.0.0.1 na tym porcie.
+- Istniejące testy integracyjne/regresyjne obejmują m.in. API, migracje, bazę,
+  backupy, historię, monitoring, bezpieczeństwo HTTP, SSH i TigerVNC.
+- Diagnostyka serwera i przeglądarki zachowuje requestId; logi JSON można korelować
+  przez to pole. Komunikaty ostrzeżeń i błędów w konsoli również je pokazują.
+- Wydania publikować workflow Release; nie tworzyć ponownie ani nie przesuwać
+  taga, który już istnieje.
