@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.20.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.21.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -33,6 +33,7 @@ Kontekst do dalszej pracy nad kodem: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 | --- | --- |
 | **Maszyny** | Ewidencja, grupy i zależności, numer linii i numerator, tagi, ulubione, wyszukiwanie i filtry, operacje zbiorcze, kosz oraz dziennik prac. |
 | **Monitor** | Automatyczne i ręczne sprawdzanie ICMP, kolejka, pauzy, alerty, notatki, historia pomiarów i statusy zależności. |
+| **LAN Scanner** | Osobny moduł wykrywania hostów w zatwierdzonych podsieciach IPv4, rozpoznawanie nazw DNS/NetBIOS, skanowanie portów TCP, wykluczenia IP i ręczne dodawanie urządzeń do inwentarza. |
 | **Raport maszyny** | Historia i wykres dostępności, średnie opóźnienie, porównanie okresów oraz wydruk/zapis PDF. |
 | **Zmiany** | Dziennik zmian ewidencji z poprzednimi i nowymi wartościami oraz historią konkretnej maszyny. |
 | **Komendy** | Biblioteka snippetów z kategoriami, systemem, powłoką, tagami, ulubionymi oraz importem i eksportem JSON. |
@@ -46,7 +47,7 @@ walidacja danych, zabezpieczenia lokalnego API i testy regresyjne/integracyjne.
 
 - **Node.js 24 LTS — zalecany**, wraz z npm. Minimalna wersja: **22.13.0**,
   udostępniająca `node:sqlite` bez dodatkowej flagi uruchomieniowej.
-- Windows do pełnej obsługi tuneli VNC w PowerShell. Ewidencja, biblioteka i monitoring
+- Windows do pełnej obsługi tuneli VNC w PowerShell oraz pełnego rozpoznawania nazw LAN Scanner przez nbtstat.exe. Skaner używa systemowego ping.exe i wbudowanych modułów Node.js; nie wymaga Nmap ani dodatkowych pakietów. Ewidencja, biblioteka i monitoring
   mogą działać także na Linuxie, jeśli dostępne jest systemowe polecenie `ping`.
 - **Microsoft Edge — zalecana przeglądarka.** W dotychczasowym użytkowaniu Firefox
   wykazywał problemy z odświeżaniem; ich przyczyna nie została potwierdzona.
@@ -186,6 +187,23 @@ Nie rejestruje wyników monitorowania ani przełączania gwiazdki.
 
 Ulubione i dziennik są częścią bazy SQLite i jej pełnych kopii; eksport ewidencji
 CSV ich nie zawiera. Aktualizacja zachowuje istniejące dane.
+
+
+### LAN Scanner — wykrywanie sieci i portów
+
+LAN Scanner jest osobną zakładką. Działa na komputerze uruchamiającym Lanwatch i nie wystawia żadnego dodatkowego serwera. Nie jest częścią automatycznego Monitora.
+
+**Przed pierwszym skanem** dodaj w module zatwierdzone podsieci IPv4 (CIDR). Skanowanie jest domyślnie zablokowane, dopóki lista jest pusta. Akceptowane są wyłącznie prywatne zakresy RFC1918 (10/8, 172.16/12, 192.168/16) o prefiksie od /16 do /32; zakres jednego skanu musi w całości należeć do jednej zatwierdzonej podsieci. Zakresy publiczne, link-local, multicast i IPv6 są odrzucane. Maksymalny zakres jednego skanu sieci to 4096 adresów.
+
+**Wykluczenia** przyjmują pojedyncze prywatne adresy IPv4 lub CIDR. Są stosowane do wykrywania, skanowania portów i dodawania urządzeń do inwentarza. Wpisz tu m.in. adresy kanarków. Wykluczone IP nie są pingowane, odpytywane DNS ani sprawdzane portami.
+
+Skanowanie sieci używa ICMP oraz prób połączenia TCP na wybranych portach. Domyślny profil obejmuje porty 22, 23, 53, 80, 135, 139, 443, 445, 515, 631, 3389, 5900, 8080 i 9100; można podać własne porty. Nazwy są rozpoznawane przez reverse DNS (PTR), a w Windows dodatkowo przez nbtstat.exe, gdy DNS nie zwróci nazwy. Rozpoznawanie nazw może znacząco wydłużyć skan. Brak odpowiedzi ICMP nie oznacza, że urządzenie jest wyłączone — otwarty port lub nazwa również mogą ujawnić host.
+
+Skanowanie portów pojedynczego IP obsługuje listy, zakresy i pełny zakres 1–65535. Jest to TCP connect scan: „otwarty” oznacza udane połączenie, „zamknięty” zwykle odmowę połączenia, a „filtrowany / timeout” brak rozstrzygającej odpowiedzi. Wynik nie jest testem podatności ani audytem bezpieczeństwa.
+
+W danej chwili działa tylko jedno skanowanie. Można je zatrzymać; liczba równoległych adresów i timeout są ograniczone, a skan sieci sprawdza maksymalnie 64 porty na adres. Wyniki nie są automatycznie dodawane do ewidencji. Pojedyncze lub zaznaczone urządzenia można dodać po wskazaniu kategorii i lokalizacji; duplikaty są odrzucane przez walidację inwentarza.
+
+Konfiguracja zakresów, wykluczeń i 20 ostatnich podsumowań historii jest zapisywana w pliku data/lan-scanner.json obok bazy SQLite (lub obok ścieżki ustawionej przez DB_PATH). Ten plik należy kopiować osobno — standardowa kopia SQLite go nie obejmuje. Pełny skan może generować zauważalny ruch sieciowy; korzystaj wyłącznie z podsieci zatwierdzonych przez administratora.
 
 ### Pauza, alerty i diagnostyka monitora
 
