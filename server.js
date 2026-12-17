@@ -11,7 +11,7 @@ const databaseFile = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : p
 const logDirectory = path.join(path.dirname(databaseFile),"logs");
 const diagnostics = require("./diagnostics").createLogger(logDirectory);
 const {
-  getTigerVncSettings, updateTigerVncSettings,
+  getTigerVncSettings, updateTigerVncSettings, getDeviceActionSettings, updateDeviceActionSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,workspaceStore,backupDatabase, getMonitorSettings,setMonitorSettings,
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
   importDeviceRows, bulkUpdateDevices, importDeviceIps, createImportedDevices,
@@ -553,6 +553,25 @@ async function handleApi(request, response, pathname) {
     sendJson(response,200,{active:backupActive,error:lastBackupError,count:names.length,directory,
       latestFile:latest,lastSuccessAt:stat?.mtime.toISOString() || null});
     return;
+  }
+  if (pathname === "/api/device-actions/settings" && request.method === "GET") {
+    sendJson(response, 200, getDeviceActionSettings()); return;
+  }
+  if (pathname === "/api/device-actions/settings" && request.method === "PUT") {
+    assertLocalTerminalRequest(request, "Konfiguracja przycisków maszyn");
+    const body = await readJson(request);
+    const byCategory = body?.byCategory;
+    const validIds = new Set(getCategories().map(category => String(category.id)));
+    const allowedActions = new Set(["www", "tigervnc", "tunnel-vnc"]);
+    if (!byCategory || typeof byCategory !== "object" || Array.isArray(byCategory) ||
+        Object.keys(byCategory).length > 500 ||
+        Object.entries(byCategory).some(([id, actions]) =>
+          !/^\d+$/.test(id) || !validIds.has(id) || !Array.isArray(actions) ||
+          actions.length > allowedActions.size || actions.some(action => typeof action !== "string" || !allowedActions.has(action)) ||
+          new Set(actions).size !== actions.length)) {
+      throw new HttpError(400, "Nieprawidłowa konfiguracja przycisków. Odśwież ustawienia i spróbuj ponownie.");
+    }
+    sendJson(response, 200, updateDeviceActionSettings({ byCategory })); return;
   }
   if (pathname === "/api/tigervnc/settings" && request.method === "GET") {
     sendJson(response, 200, getTigerVncSettings()); return;
