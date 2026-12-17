@@ -72,8 +72,8 @@ test('detects an SSH tunnel bound only to the IPv6 loopback address', async () =
 
 test('missing SSH tunnel prevents launching TigerVNC for a terminal', async () => {
   const f = fixture({ tunnel: false });
-  await assert.rejects(f.startTigerVnc({ category: 'Terminal' }, viewer), { status: 409, message: /Tunel VNC/ });
-  assert.equal(f.calls.spawn.length, 0); assert.equal(f.calls.destroyed, 1);
+  await assert.rejects(f.startTigerVnc({ category: 'Terminal' }, viewer), { status: 409, message: /tunelu SSH/ });
+  assert.equal(f.calls.spawn.length, 0); assert.equal(f.calls.destroyed, 2);
 });
 
 test('missing configuration, file, unsupported OS, public destination and spawn errors give useful failures', async () => {
