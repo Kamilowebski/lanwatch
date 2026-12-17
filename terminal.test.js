@@ -84,3 +84,11 @@ test('SSH rejects option-like users and can pin a validated private IP while pre
  const script=powerShellScript(args);assert.ok(script.includes('ssh -4 -L 5900:localhost:5900 testuser@192.168.1.20'));
  for(const value of ['8.8.8.8','192.168.1.1;whoami','host.local','::1'])assert.throws(()=>powerShellScript(args,value),{status:400});
 });
+
+
+test("supports distinct local ports for simultaneous terminal tunnels", () => {
+  const args = vncTunnelArguments({ ...terminal, ip: "192.168.1.20" }, "testuser", 5907);
+  assert.deepEqual(args, ["-L", "5907:localhost:5900", "testuser@192.168.1.20"]);
+  assert.ok(powerShellScript(args).includes("ssh -4 -L 5907:localhost:5900 testuser@192.168.1.20"));
+  assert.throws(() => vncTunnelArguments(terminal, "testuser", 22), { status: 400 });
+});
