@@ -36,6 +36,7 @@ const {
   updateDevice,
   updateDeviceDependencies,
   updateDeviceVisibility,
+  updateDevicePingDisabled,
   updateDeviceMonitor,
   updateLocation,
   updateSshUser,
@@ -106,6 +107,7 @@ async function runBackup(manual=false) {
 }
 
 async function checkDevice(device, priority = false) {
+  if (device.pingDisabled) return { deviceId: device.id, hostName: device.hostName, status: "disabled", skipped: true, pingDisabled: true };
   const key = `${device.auditUid || device.id}:${device.id}:${device.hostName}:${device.ip}`;
   if (activePings.has(key)) {
     if (priority) {
@@ -355,7 +357,7 @@ async function pingDeviceAndDependencies(deviceId) {
     ...groupMembers.filter((item) => item.id !== device.id).map((item) => item.id),
     ...groupMembers.flatMap((item) => item.dependencyIds),
   ];
-  const targets = [...new Set(targetIds)].map((id) => devicesById.get(id)).filter(Boolean);
+  const targets = [...new Set(targetIds)].map((id) => devicesById.get(id)).filter(target => target && !target.pingDisabled);
   return Promise.all(targets.map(target => checkDevice(target, true)));
 }
 
@@ -366,12 +368,13 @@ async function pingSelectedDevices(deviceIds,groupMemberIds=null) {
     throw new HttpError(404, "Nie znaleziono jednej z wybranych maszyn.");
   }
 
-  const results=await Promise.all(deviceIds.map((id) => checkDevice(devicesById.get(id), true)));
+  const targets = deviceIds.map(id => devicesById.get(id)).filter(device => !device.pingDisabled);
+  const results=await Promise.all(targets.map(device => checkDevice(device, true)));
   const summary={online:0,offline:0,unknown:0};
   for(const result of results)summary[result.status in summary?result.status:'unknown']++;
   const finishedAt=new Date().toISOString();
   if(groupMemberIds)workspaceStore.saveSummary(groupMemberIds.map(id=>devicesById.get(id)),summary,finishedAt);
-  return {checked:deviceIds.length,summary,finishedAt};
+  return {checked:targets.length,skipped:deviceIds.length-targets.length,summary,finishedAt};
 }
 
 async function pollMonitoredDevices() {
@@ -382,7 +385,7 @@ async function pollMonitoredDevices() {
   cycleCompleted = 0;
   try {
     const settings=getMonitorSettings();
-    const monitored = getDevices().filter((device) => device.monitorEnabled && !isMonitorPaused(device,settings));
+    const monitored = getDevices().filter((device) => device.monitorEnabled && !device.pingDisabled && !isMonitorPaused(device,settings));
     cycleTotal=monitored.length;
     if(monitored.length) diagnostics.log("info","monitor.started",{devices:monitored.length});
     const results = await Promise.allSettled(monitored.map(async device => {const result=await checkDevice(device);if(!result.skipped)cycleCompleted++;return result;}));
@@ -680,7 +683,7 @@ async function handleApi(request, response, pathname) {
     }
     const deviceIds = [...new Set(body.deviceIds)];
     const members=body.groupMemberIds;
-    if(members!==undefined&&(!Array.isArray(members)||!members.length||members.length>500||members.some(id=>!Number.isSafeInteger(id)||!deviceIds.includes(id))))throw new HttpError(400,"Nieprawidłowy skład grupy.");
+    if(members!==undefined&&(!Array.isArray(members)||!members.length||members.length>500||members.some(id=>!Number.isSafeInteger(id)||id<1)||new Set(members).size!==members.length||members.some(id=>!getDevice(id))))throw new HttpError(400,"Nieprawidłowy skład grupy.");
     sendJson(response, 200, await pingSelectedDevices(deviceIds,members?[...new Set(members)]:null));
     return;
   }
@@ -778,6 +781,14 @@ async function handleApi(request, response, pathname) {
       200,
       updateDeviceDependencies(Number(dependenciesMatch[1]), dependencyIds),
     );
+    return;
+  }
+
+  const pingDisabledMatch = pathname.match(/^\\/api\\/devices\\/(\\d+)\\/ping-disabled$/);
+  if (pingDisabledMatch && request.method === "PUT") {
+    const body = await readJson(request);
+    if (!body || typeof body.pingDisabled !== "boolean") throw new HttpError(400, "Nieprawidłowa wartość ustawienia pingowania.");
+    sendJson(response, 200, updateDevicePingDisabled(Number(pingDisabledMatch[1]), body.pingDisabled));
     return;
   }
 
