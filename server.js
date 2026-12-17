@@ -16,6 +16,7 @@ const {
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
   importDeviceRows, bulkUpdateDevices, importDeviceIps, createImportedDevices,
   snippetStore,
+  checklistStore,
   updateMonitorNote, getDeviceReport,
   createCategory,
   createDevice,
@@ -61,6 +62,7 @@ const staticFiles = {
   "/inventory-tools.js": {file:"inventory-tools.js",type:"text/javascript; charset=utf-8"},
   "/ipv4.js": {file:"ipv4.js",type:"text/javascript; charset=utf-8"},
   "/snippets.js": {file:"snippets.js",type:"text/javascript; charset=utf-8"},
+  "/checklists.js": {file:"checklists.js",type:"text/javascript; charset=utf-8"},
   "/report.js": {file:"report.js",type:"text/javascript; charset=utf-8"},
   "/diagnostics.js": { file: "diagnostics.js", type: "text/javascript; charset=utf-8" },
   "/tigervnc.js": { file: "tigervnc.js", type: "text/javascript; charset=utf-8" },
@@ -448,6 +450,11 @@ async function handleApi(request, response, pathname) {
   const viewMatch=pathname.match(/^\/api\/saved-views\/([a-f0-9-]+)$/);
   if(viewMatch&&request.method==="DELETE"){workspaceStore.deleteView(viewMatch[1]);sendJson(response,200,{ok:true});return;}
   if(pathname==="/api/group-summaries"&&request.method==="GET"){sendJson(response,200,{items:workspaceStore.summaries()});return;}
+  if(pathname==="/api/checklists"&&request.method==="GET"){sendJson(response,200,{items:checklistStore.list()});return;}
+  if(pathname==="/api/checklists"&&request.method==="POST"){sendJson(response,201,checklistStore.create(await readJson(request)));return;}
+  const checklistMatch=pathname.match(/^\\/api\\/checklists\\/([a-f0-9-]+)$/);
+  if(checklistMatch&&request.method==="PUT"){sendJson(response,200,checklistStore.update(checklistMatch[1],await readJson(request)));return;}
+  if(checklistMatch&&request.method==="DELETE"){checklistStore.delete(checklistMatch[1]);sendJson(response,200,{ok:true});return;}
   const eventMatch=pathname.match(/^\/api\/devices\/(\d+)\/events$/);
   if(eventMatch&&request.method==="GET"){
     const id=Number(eventMatch[1]);if(!getDevice(id))throw new HttpError(404,"Nie znaleziono maszyny.");
