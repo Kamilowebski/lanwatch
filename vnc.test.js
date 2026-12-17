@@ -65,7 +65,7 @@ test('terminal viewer uses the requested localhost TCP port and never resolves t
 
 test('missing SSH tunnel prevents launching TigerVNC for a terminal', async () => {
   const f = fixture({ tunnel: false });
-  await assert.rejects(f.startTigerVnc({ category: 'Terminal' }, viewer), { status: 409, message: /tunelu SSH/ });
+  await assert.rejects(f.startTigerVnc({ category: 'Terminal' }, viewer), { status: 409, message: /tunel SSH/ });
   assert.equal(f.calls.spawn.length, 0); assert.equal(f.calls.destroyed, 1);
 });
 
