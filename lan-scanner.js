@@ -212,17 +212,23 @@ function getJob(id) {
 function publicJob(job) {
   return { id: job.id, type: job.type, state: job.state, total: job.total, completed: job.completed, startedAt: job.startedAt, finishedAt: job.finishedAt, error: job.error, results: job.results, summary: job.summary };
 }
+function assertNoActiveJob() {
+  if ([...jobs.values()].some(job => job.state === "running")) throw Object.assign(new Error("Inne skanowanie jest już uruchomione. Zatrzymaj je lub poczekaj na zakończenie."), { status: 409 });
+}
 function createJob(type, total) {
+  for (const [id, job] of jobs) if (job.state !== "running" && jobs.size > 12) jobs.delete(id);
   const job = { id: randomUUID(), type, state: "running", total, completed: 0, results: [], startedAt: new Date().toISOString(), finishedAt: null, error: null, stopRequested: false, summary: null };
   jobs.set(job.id, job);
   return job;
 }
 async function startNetworkScan(input) {
+  assertNoActiveJob();
   const config = getConfig();
   const range = validateRangeInput(input, config);
   const ports = input.ports === undefined ? DEFAULT_PORTS : parsePorts(input.ports);
+  if (ports.length > 64) throw Object.assign(new Error("Skanowanie zakresu sieci obsługuje maksymalnie 64 porty jednocześnie."), { status: 400 });
   const timeoutMs = Math.max(250, Math.min(3000, Number(input.timeoutMs) || 900));
-  const concurrency = Math.max(1, Math.min(64, Number(input.concurrency) || 24));
+  const concurrency = Math.max(1, Math.min(24, Number(input.concurrency) || 16));
   const targets = [];
   for (let value = range.start; value <= range.end; value++) {
     const ip = numberToIp(value);
@@ -259,6 +265,7 @@ async function startNetworkScan(input) {
   return publicJob(job);
 }
 async function startPortScan(input) {
+  assertNoActiveJob();
   if (!input || typeof input !== "object" || Array.isArray(input)) throw Object.assign(new Error("Nieprawidłowe parametry skanowania portów."), { status: 400 });
   const config = getConfig();
   const ip = String(input.ip || "").trim();
