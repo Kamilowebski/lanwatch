@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.15.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.16.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -36,6 +36,7 @@ Kontekst do dalszej pracy nad kodem: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 | **Raport maszyny** | Historia i wykres dostępności, średnie opóźnienie, porównanie okresów oraz wydruk/zapis PDF. |
 | **Zmiany** | Dziennik zmian ewidencji z poprzednimi i nowymi wartościami oraz historią konkretnej maszyny. |
 | **Komendy** | Biblioteka snippetów z kategoriami, systemem, powłoką, tagami, ulubionymi oraz importem i eksportem JSON. |
+| **Checklisty** | Własne instrukcje krok po kroku, edycja i zmiana kolejności, zapis postępu oraz drukowanie / zapis do PDF. |
 | **Konfiguracja** | Kategorie i lokalizacje, SSH/TigerVNC, import XLSX i CSV, mapa zależności, kopie, przywracanie i ustawienia monitora. |
 
 Dodatkowo: automatyczne kopie SQLite, logi diagnostyczne z rotacją, migracje bazy,
@@ -88,7 +89,8 @@ Kategorie i przykładowe komendy nie są odtwarzane przy każdym restarcie po ic
    „Pinguj widoczne” sprawdza maszyny na bieżącej stronie bez rozszerzania zależności.
 4. W menu „⋯” włącz monitorowanie wybranej maszyny. Nazwa i link pod nią w Monitorze
    otwierają raport pojedynczego urządzenia.
-5. W **Komendach** dodaj własne wpisy lub skorzystaj z przykładów. „Kopiuj” przenosi
+5. W **Checklistach** twórz instrukcje krok po kroku, zaznaczaj wykonane czynności i zapisuj widok do PDF przez drukowanie. Dane są przechowywane w bazie SQLite.
+6. W **Komendach** dodaj własne wpisy lub skorzystaj z przykładów. „Kopiuj” przenosi
    dosłowny tekst do schowka; aplikacja go nie wykonuje ani nie podmienia parametrów.
 
 ### Adresy, grupy i podpowiedzi kategorii
@@ -440,7 +442,7 @@ Najważniejsze pliki:
 | `database.js` | SQLite, migracje, ewidencja i historia. |
 | `ping.js`, `terminal.js` | Systemowy ping oraz uruchamianie tunelu SSH w PowerShell. |
 | `backup.js`, `diagnostics.js` | Kopie w osobnym wątku i logi. |
-| `snippets.js` | Przechowywanie i walidacja biblioteki komend. |
+| `snippets.js`, `checklist-store.js` | Przechowywanie i walidacja komend oraz checklist. |
 | `public/` | Interfejs HTML, CSS i JavaScript. |
 
 Przy zmianie funkcji zaktualizuj README i `CHANGELOG.md`. Nowe wydania otrzymują
