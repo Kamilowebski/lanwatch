@@ -33,7 +33,7 @@ test('warning console output includes the request correlation id',async()=>{
    await logger.flush();
    assert.match(output,/req-123/);
    assert.match(output,/HTTP 409/);
-   const rows=(await fs.readFile(path.join(dir,'lanwatch.log'),'utf8')).trim().split('\\n').map(JSON.parse);
+   const rows=(await fs.readFile(path.join(dir,'lanwatch.log'),'utf8')).trim().split('\n').map(JSON.parse);
    assert.equal(rows[0].requestId,'req-123');
  }finally{
    console.warn=originalWarn;
