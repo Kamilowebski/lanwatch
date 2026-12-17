@@ -30,7 +30,7 @@ test('paused automatic jobs skip probing while a promoted manual job still runs 
  const source=fs.readFileSync(path.join(__dirname,'server.js'),'utf8');
  const settings={concurrency:1,attempts:5,paused:false};const starts=[],releases=[],saved=[];
  const devices=Array.from({length:4},(_,id)=>({id,hostName:`T-${id}`,ip:`192.168.1.${id+1}`,monitorEnabled:true}));
- const context={getMonitorSettings:()=>settings,isMonitorPaused:()=>settings.paused,getDevice:id=>devices[id],saveDeviceStatus:id=>saved.push(id),pingLocalTarget:(target,attempts)=>{starts.push({target,attempts});return new Promise(resolve=>releases.push(()=>resolve({status:'online'})));}};
+ const context={diagnostics:{log(){}},getMonitorSettings:()=>settings,isMonitorPaused:()=>settings.paused,getDevice:id=>devices[id],saveDeviceStatus:id=>saved.push(id),pingLocalTarget:(target,attempts)=>{starts.push({target,attempts});return new Promise(resolve=>releases.push(()=>resolve({status:'online'})));}};
  vm.createContext(context);vm.runInContext(source.slice(source.indexOf('const activePings'),source.indexOf('\nclass HttpError')),context);
  const jobs=devices.map(device=>context.checkDevice(device));const manual=context.checkDevice(devices[3],true);
  settings.paused=true;releases[0]();await new Promise(resolve=>setImmediate(resolve));
@@ -40,7 +40,7 @@ test('paused automatic jobs skip probing while a promoted manual job still runs 
 test('changing concurrency drains queue without exceeding the new limit',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'server.js'),'utf8'),settings={concurrency:1,attempts:1};
  const releases=[],started=[];const devices=Array.from({length:4},(_,id)=>({id,hostName:`T-${id}`,ip:`192.168.1.${id+1}`}));
- const context={getMonitorSettings:()=>settings,getDevice:id=>devices[id],saveDeviceStatus(){},pingLocalTarget:target=>{started.push(target);return new Promise(resolve=>releases.push(()=>resolve({status:'online'})));}};
+ const context={diagnostics:{log(){}},getMonitorSettings:()=>settings,getDevice:id=>devices[id],saveDeviceStatus(){},pingLocalTarget:target=>{started.push(target);return new Promise(resolve=>releases.push(()=>resolve({status:'online'})));}};
  vm.createContext(context);vm.runInContext(source.slice(source.indexOf('const activePings'),source.indexOf('\nclass HttpError')),context);
  const jobs=devices.map(device=>context.checkDevice(device,true));assert.equal(started.length,1);
  settings.concurrency=3;context.drainPingQueue();await new Promise(resolve=>setImmediate(resolve));assert.equal(started.length,3);
