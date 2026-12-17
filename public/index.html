@@ -199,7 +199,7 @@
               <p class="page-subtitle">Wybierz sekcję, aby zmienić ustawienia aplikacji.</p>
             </div>
           </section>
-          <nav class="settings-section-nav" aria-label="Sekcje konfiguracji"><a href="#settings-tools">Narzędzia</a><a href="#settings-categories">Kategorie</a><a href="#settings-locations">Lokalizacje</a><a href="#settings-ssh">SSH</a><a href="#settings-tigervnc">TigerVNC</a><a href="#settings-appearance">Wygląd</a><a href="#settings-backups">Kopie zapasowe</a><a href="#settings-history">Historia</a><a href="#settings-monitor">Monitorowanie</a><a href="#settings-templates">Szablony</a><a href="#settings-trash">Kosz</a></nav>
+          <nav class="settings-section-nav" aria-label="Sekcje konfiguracji"><a href="#settings-tools">Narzędzia</a><a href="#settings-categories">Kategorie</a><a href="#settings-locations">Lokalizacje</a><a href="#settings-ssh">SSH</a><a href="#settings-tigervnc">TigerVNC</a><a href="#settings-device-actions">Przyciski</a><a href="#settings-appearance">Wygląd</a><a href="#settings-backups">Kopie zapasowe</a><a href="#settings-history">Historia</a><a href="#settings-monitor">Monitorowanie</a><a href="#settings-templates">Szablony</a><a href="#settings-trash">Kosz</a></nav>
           <div class="settings-grid">
 <section class="settings-card" id="settings-tools"><div class="settings-card-heading"><h2>Narzędzia ewidencji</h2><p>Import, eksport i mapa zależności</p></div><div class="settings-form"><div class="inventory-file-actions"><button type="button" class="monitor-action" id="inventory-graph">Mapa zależności</button><button type="button" class="monitor-action" id="device-csv-import">Import CSV</button><button type="button" class="monitor-action" id="device-ip-import">Aktualizuj IP z Excela</button><input type="file" id="device-csv-file" accept=".csv,text/csv" hidden><a class="monitor-action" href="/api/devices/export.csv" download>Eksport CSV</a></div></div></section>
             <section class="settings-card" id="settings-categories">
@@ -254,6 +254,16 @@
                   <option value="50">50</option>
                   <option value="100">100</option>
                 </select>
+              </div>
+            </section>
+            <section class="settings-card" id="settings-device-actions">
+              <div class="settings-card-heading"><div><h2>Przyciski maszyn</h2><p>Wybierz akcje widoczne w menu dla każdej kategorii.</p></div></div>
+              <div class="settings-form">
+                <label for="device-actions-category">Kategoria</label><select class="form-select" id="device-actions-category"></select>
+                <div id="device-actions-current" class="device-action-settings-list" aria-live="polite"></div>
+                <div class="settings-input-row device-action-add-row"><select class="form-select" id="device-actions-available" aria-label="Dostępny przycisk"></select><button type="button" class="btn btn-primary" id="device-actions-add">Dodaj przycisk</button></div>
+                <p id="device-actions-status" class="settings-save-state" role="status">Zmiany zapisują się automatycznie.</p>
+                <small>Dostępne akcje są definiowane w kodzie aplikacji. Tutaj można jedynie przypisywać je do kategorii lub usuwać przypisania. Domyślnie: Drukarka — WWW, Terminal — TunelVNC, pozostałe kategorie — TigerVNC.</small>
               </div>
             </section>
             <section class="settings-card settings-preference-card" id="settings-tigervnc">
