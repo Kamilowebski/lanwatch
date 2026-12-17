@@ -16,7 +16,7 @@ test('migration can recover the last private DNS target from an older status sch
 test('subsequent hostname probes never use the discovered temporary IP as their target',async()=>{
  const source=fs.readFileSync(require.resolve('./server.js'),'utf8'),calls=[];
  const device={id:1,hostName:'T-DNS',ip:'',temporaryIp:'192.168.1.10'};
- const context={getDevice:()=>device,saveDeviceStatus:()=>{device.temporaryIp='192.168.1.11';},pingLocalTarget:async target=>{calls.push(target);return {status:'online',target:'192.168.1.11'};}};
+ const context={diagnostics:{log(){}},getDevice:()=>device,saveDeviceStatus:()=>{device.temporaryIp='192.168.1.11';},pingLocalTarget:async target=>{calls.push(target);return {status:'online',target:'192.168.1.11'};}};
  vm.createContext(context);vm.runInContext(source.slice(source.indexOf('const activePings'),source.indexOf('\nclass HttpError')),context);
  await context.checkDevice(device,true);await context.checkDevice(device,true);assert.deepEqual(calls,['T-DNS','T-DNS']);
 });
@@ -31,7 +31,7 @@ test('restoring older trash data recovers a private target without promoting it 
 test('in-flight results cannot populate the temporary address of a replacement device with a reused id',async()=>{
  const source=fs.readFileSync(require.resolve('./server.js'),'utf8'),releases=[],saved=[];
  const old={id:1,auditUid:'old-identity',hostName:'T-SAME',ip:''},replacement={...old,auditUid:'new-identity'};
- const context={getDevice:()=>replacement,saveDeviceStatus:(_id,result)=>saved.push(result.target),pingLocalTarget:()=>new Promise(resolve=>releases.push(resolve))};
+ const context={diagnostics:{log(){}},getDevice:()=>replacement,saveDeviceStatus:(_id,result)=>saved.push(result.target),pingLocalTarget:()=>new Promise(resolve=>releases.push(resolve))};
  vm.createContext(context);vm.runInContext(source.slice(source.indexOf('const activePings'),source.indexOf('\nclass HttpError')),context);
  const first=context.checkDevice(old,true),second=context.checkDevice(replacement,true);assert.equal(releases.length,2);releases[0]({status:'online',target:'192.168.1.20'});releases[1]({status:'online',target:'192.168.1.21'});await Promise.all([first,second]);assert.deepEqual(saved,['192.168.1.21']);
 });
