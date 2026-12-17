@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run regression and integration tests
+        run: npm test
+
+      - name: Validate release metadata
+        env:
+          GITHUB_REF_TYPE: \${{ github.ref_type }}
+          GITHUB_REF_NAME: \${{ github.ref_name }}
+        run: npm run check:release
+
+      - name: Create tag when manually dispatched
+        id: tag
+        env:
+          EVENT_NAME: \${{ github.event_name }}
+          REF_NAME: \${{ github.ref_name }}
+        shell: bash
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            VERSION="$(node -p "require('./package.json').version")"
+            TAG="v$VERSION"
+            if git rev-parse --quiet --verify "refs/tags/$TAG" >/dev/null; then
+              echo "Tag $TAG już istnieje. Nie wolno go nadpisywać." >&2
+              exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Lanwatch $TAG"
+            git push origin "$TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release notes
+        run: node scripts/release-notes.js > release-notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: gh release create "\${{ steps.tag.outputs.tag }}" --title "Lanwatch \${{ steps.tag.outputs.tag }}" --notes-file release-notes.md
