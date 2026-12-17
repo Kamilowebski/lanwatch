@@ -8,7 +8,8 @@ const { version: appVersion } = require("./package.json");
 const { randomUUID } = require("node:crypto");
 const { monitorEventLoopDelay } = require("node:perf_hooks");
 const databaseFile = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(__dirname,"data","lanwatch.sqlite");
-const diagnostics = require("./diagnostics").createLogger(path.join(path.dirname(databaseFile),"logs"));
+const logDirectory = path.join(path.dirname(databaseFile),"logs");
+const diagnostics = require("./diagnostics").createLogger(logDirectory);
 const {
   getTigerVncSettings, updateTigerVncSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,workspaceStore,backupDatabase, getMonitorSettings,setMonitorSettings,
@@ -138,6 +139,17 @@ async function checkDevice(device, priority = false) {
       };
       const current = getDevice(device.id);
       if (current && current.auditUid === device.auditUid && current.hostName === device.hostName && current.ip === device.ip) {
+        if (current.status !== checkedResult.status) {
+          diagnostics.log(checkedResult.status === "unknown" ? "warn" : "info", "ping.status_changed", {
+            deviceId: device.id, hostName: device.hostName, target: checkedResult.target,
+            previousStatus: current.status || "unknown", status: checkedResult.status,
+            message: checkedResult.message || undefined, latencyMs: checkedResult.latencyMs,
+          });
+        }
+        if (checkedResult.status === "unknown") diagnostics.log("warn", "ping.check_warning", {
+          deviceId: device.id, hostName: device.hostName, target: checkedResult.target,
+          message: checkedResult.message,
+        });
         saveDeviceStatus(device.id, checkedResult);
       }
       return checkedResult;
@@ -800,7 +812,8 @@ server.requestTimeout=30000;
 server.listen(port, host, () => {
   console.log(`Lanwatch v${appVersion} działa pod adresem http://localhost:${port}`);
   console.log(`Nasłuchuje na interfejsie ${host}.`);
-  diagnostics.log("info","server.started",{version:appVersion,port,host,node:process.version,pid:process.pid});
+  diagnostics.log("info","server.started",{version:appVersion,port,host,node:process.version,pid:process.pid,logDirectory});
+  console.log(`Logi diagnostyczne: ${logDirectory}`);
   runBackup();
   backupTimer = setInterval(runBackup, 60 * 60 * 1000);
   monitorTimer = setInterval(()=>{
