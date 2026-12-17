@@ -107,11 +107,11 @@
           catch{skipped++;}
         }
         $("ls-import-dialog").close();state.selected.clear();renderResults();
-        message("Dodano: "+added+" · Pominięto (np. duplikaty): "+skipped,skipped?"info":"success");await loadLookups();return;
+        message("Dodano: "+added+" · Pominięto (np. duplikaty): "+skipped,skipped?"info":"success");await loadLookups();renderResults();return;
       }
       const body={ip:$("ls-import-ip").value,hostName:$("ls-import-name").value.trim(),categoryId,location};
       const result=await call("/api/lan-scanner/import",{method:"POST",body:JSON.stringify(body)});
-      $("ls-import-dialog").close();message("Dodano maszynę "+result.hostName+" do inwentarza.","success");await loadLookups();
+      $("ls-import-dialog").close();message("Dodano maszynę "+result.hostName+" do inwentarza.","success");await loadLookups();renderResults();
     }catch(error){$("ls-import-error").textContent=error.message;}
   }
   async function importSelected(){
