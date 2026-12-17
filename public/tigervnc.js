@@ -36,6 +36,16 @@
   function readPorts() { try { const value = JSON.parse(localStorage.getItem(portStorageKey) || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; } }
   function rememberPort(deviceId, port) { const ports = readPorts(); ports[String(deviceId)] = port; localStorage.setItem(portStorageKey, JSON.stringify(ports)); }
 
+  window.launchSsh = async (device, button) => {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const result = await api(`/api/devices/${device.id}/ssh`, { method: 'POST', body: JSON.stringify({}) });
+      notify(`Otwarto terminal SSH dla ${device.hostName} (${result.target}).`, 'success');
+      return result;
+    } catch (error) { notify(error.message, 'danger'); }
+    finally { if (button.isConnected) button.disabled = false; }
+  };
   window.launchTigerVnc = async (device, button) => {
     if (button.disabled) return; button.disabled = true;
     try {
