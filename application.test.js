@@ -349,7 +349,7 @@ test("validates devices, expires old online status, and restricts SSH tunnel lau
     assert.equal(freshDevices.result.find((device) => device.id === first.result.id).status, "online");
     assert.equal(freshDevices.result.find((device) => device.id === first.result.id).pingLatencyMs, 12.5);
 
-    const expiredAt = new Date(Date.now() - 6 * 60 * 1000).toISOString();
+    const expiredAt = new Date(Date.now() - 9 * 60 * 60 * 1000).toISOString();
     database.prepare("UPDATE device_status SET checked_at = ? WHERE device_id = ?")
       .run(expiredAt, first.result.id);
     const expiredDevices = await request("/api/devices");
@@ -359,7 +359,7 @@ test("validates devices, expires old online status, and restricts SSH tunnel lau
     assert.equal(summary.result.online, 0);
     assert.equal(summary.result.offline, 1);
     assert.equal(summary.result.unchecked, 2);
-    assert.equal(summary.result.onlineTtlMs, 5 * 60 * 1000);
+    assert.equal(summary.result.onlineTtlMs, 8 * 60 * 60 * 1000);
   } finally {
     database.close();
   }
