@@ -49,6 +49,7 @@ test('ping queue limits concurrency, shares requests and ignores results after a
   const saved = [];
   const devices = Array.from({length: 20}, (_, id) => ({id, hostName: `host${id}`, ip: `192.168.1.${id+1}`}));
   const context = {
+    diagnostics: { log() {} },
     pingLocalTarget: async () => {
       calls++; peak = Math.max(peak, ++running);
       await new Promise(resolve => setTimeout(resolve, 2));
@@ -88,7 +89,7 @@ test('history persists beyond 1000 entries, paginates and cascades on deletion',
 
 test('manual requests promote queued monitoring without duplicate probes', async () => {
  const source=fs.readFileSync(path.join(__dirname,'server.js'),'utf8');
- const context={getDevice:id=>devices[id],saveDeviceStatus(){},pingLocalTarget:target=>{
+ const context={diagnostics:{log(){}},getDevice:id=>devices[id],saveDeviceStatus(){},pingLocalTarget:target=>{
    started.push(target);return new Promise(resolve=>releases.push(()=>resolve({status:'online'})));
  }};
  const started=[],releases=[];
