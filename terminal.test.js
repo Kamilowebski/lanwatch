@@ -21,7 +21,7 @@ test("builds the requested PowerShell tunnel command", () => {
   );
   assert.deepEqual(tunnelArguments, [
     "-L",
-    "5900:localhost:5900",
+    "127.0.0.1:5900:localhost:5900",
     "testuser@T104-0173",
   ]);
 
@@ -29,7 +29,7 @@ test("builds the requested PowerShell tunnel command", () => {
   assert.ok(script.includes("Write-Host 'ssh -4 -L 5900:localhost:5900 testuser@T104-0173'"));
   assert.equal(
     script.split(/\r?\n/)[1],
-    "ssh -4 -L 5900:localhost:5900 testuser@T104-0173",
+    "ssh -4 -L 127.0.0.1:5900:localhost:5900 testuser@T104-0173",
   );
 });
 
@@ -56,7 +56,7 @@ test("rejects unsafe SSH usernames and hostnames before launching PowerShell", a
 
 test("rejects unsafe values in the PowerShell SSH command", () => {
   assert.throws(
-    () => powerShellScript(["-L", "5900:localhost:5900", "host;malicious"]),
+    () => powerShellScript(["-L", "127.0.0.1:5900:localhost:5900", "host;malicious"]),
     { status: 400, message: /Nieprawidłowe argumenty tunelu SSH/ },
   );
 });
@@ -79,16 +79,16 @@ test("launches the tunnel script in a separate visible PowerShell window", () =>
 
 test('SSH rejects option-like users and can pin a validated private IP while preserving the host-key name',async()=>{
  await assert.rejects(startVncTunnel(terminal,'-admin'),{status:400});
- assert.throws(()=>powerShellScript(['-L','5900:localhost:5900','-v@terminal-test']),{status:400});
+ assert.throws(()=>powerShellScript(['-L','127.0.0.1:5900:localhost:5900','-v@terminal-test']),{status:400});
  const args=vncTunnelArguments({...terminal,ip:'192.168.1.20',hostName:'T104-0173'},'testuser');
- const script=powerShellScript(args);assert.ok(script.includes('ssh -4 -L 5900:localhost:5900 testuser@192.168.1.20'));
+ const script=powerShellScript(args);assert.ok(script.includes('ssh -4 -L 127.0.0.1:5900:localhost:5900 testuser@192.168.1.20'));
  for(const value of ['8.8.8.8','192.168.1.1;whoami','host.local','::1'])assert.throws(()=>powerShellScript(args,value),{status:400});
 });
 
 
 test("supports distinct local ports for simultaneous terminal tunnels", () => {
   const args = vncTunnelArguments({ ...terminal, ip: "192.168.1.20" }, "testuser", 5907);
-  assert.deepEqual(args, ["-L", "5907:localhost:5900", "testuser@192.168.1.20"]);
-  assert.ok(powerShellScript(args).includes("ssh -4 -L 5907:localhost:5900 testuser@192.168.1.20"));
+  assert.deepEqual(args, ["-L", "127.0.0.1:5907:localhost:5900", "testuser@192.168.1.20"]);
+  assert.ok(powerShellScript(args).includes("ssh -4 -L 127.0.0.1:5907:localhost:5900 testuser@192.168.1.20"));
   assert.throws(() => vncTunnelArguments(terminal, "testuser", 22), { status: 400 });
 });
