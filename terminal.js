@@ -30,7 +30,11 @@ async function validateLocalSshHost(hostName) {
 }
 
 function vncTunnelArguments(device, sshUser) {
-  return ["-L", "5900:localhost:5900", `${sshUser}@${device.hostName}`];
+  const target = device.ip || device.hostName;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(target)) {
+    throw Object.assign(new Error("Adres IP lub nazwa hosta nie może być użyta jako cel połączenia SSH."), { status: 400 });
+  }
+  return ["-L", "5900:localhost:5900", `${sshUser}@${target}`];
 }
 
 function powerShellScript(args,pinnedAddress=null) {
@@ -128,7 +132,7 @@ async function startVncTunnel(device, sshUser) {
   }
 
   const args = vncTunnelArguments(device, sshUser);
-  await launchPowerShellWindow(powerShellScript(args,address));
+  await launchPowerShellWindow(powerShellScript(args));
   return { launched: true };
 }
 
