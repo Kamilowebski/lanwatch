@@ -60,7 +60,7 @@
         }
         throw new Error('Nie wykryto tunelu SSH w ciągu 2 minut. Sprawdź logowanie w PowerShell i spróbuj ponownie.');
       }
-      const result = await api(`/api/devices/${device.id}/tigervnc`, { method: 'POST' });
+      const result = await api(`/api/devices/${device.id}/tigervnc`, { method: 'POST', body: JSON.stringify({}) });
       notify(`Uruchomiono TigerVNC dla ${device.hostName} (${result.target}).`, 'success');
       return result;
     } catch (error) { notify(error.message, 'danger'); }
