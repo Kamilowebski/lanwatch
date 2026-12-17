@@ -452,7 +452,7 @@ async function handleApi(request, response, pathname) {
   if(pathname==="/api/group-summaries"&&request.method==="GET"){sendJson(response,200,{items:workspaceStore.summaries()});return;}
   if(pathname==="/api/checklists"&&request.method==="GET"){sendJson(response,200,{items:checklistStore.list()});return;}
   if(pathname==="/api/checklists"&&request.method==="POST"){sendJson(response,201,checklistStore.create(await readJson(request)));return;}
-  const checklistMatch=pathname.match(/^\\/api\\/checklists\\/([a-f0-9-]+)$/);
+  const checklistMatch=pathname.match(/^\/api\/checklists\/([a-f0-9-]+)$/);
   if(checklistMatch&&request.method==="PUT"){sendJson(response,200,checklistStore.update(checklistMatch[1],await readJson(request)));return;}
   if(checklistMatch&&request.method==="DELETE"){checklistStore.delete(checklistMatch[1]);sendJson(response,200,{ok:true});return;}
   const eventMatch=pathname.match(/^\/api\/devices\/(\d+)\/events$/);
