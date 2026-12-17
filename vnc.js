@@ -20,21 +20,15 @@ function validateViewerPath(value) {
 }
 
 async function hasLocalTunnel(localPort = 5900) {
-  // OpenSSH on Windows may bind the forwarded port to IPv4, IPv6, or both,
-  // depending on its localhost resolution and configuration. Check both loopbacks.
-  for (const host of ['127.0.0.1', '::1']) {
-    const ready = await new Promise(resolve => {
-      const socket = net.createConnection({ host, port: localPort });
-      let finished = false;
-      function finish(value) { if (finished) return; finished = true; socket.destroy(); resolve(value); }
-      socket.setTimeout(1500);
-      socket.once('connect', () => finish(true));
-      socket.once('error', () => finish(false));
-      socket.once('timeout', () => finish(false));
-    });
-    if (ready) return true;
-  }
-  return false;
+  return new Promise(resolve => {
+    const socket = net.createConnection({ host: '127.0.0.1', port: localPort });
+    let finished = false;
+    function finish(ready) { if (finished) return; finished = true; socket.destroy(); resolve(ready); }
+    socket.setTimeout(1500);
+    socket.once('connect', () => finish(true));
+    socket.once('error', () => finish(false));
+    socket.once('timeout', () => finish(false));
+  });
 }
 
 async function startTigerVnc(device, configuredPath, localPort = 5900) {
@@ -51,7 +45,7 @@ async function startTigerVnc(device, configuredPath, localPort = 5900) {
   let target;
   if (terminal) {
     if (!Number.isInteger(localPort) || localPort < 5900 || localPort > 65535) throw problem(400, 'Nieprawidłowy port lokalny VNC.');
-    if (!(await hasLocalTunnel(localPort))) throw problem(409, `Nie można połączyć się z lokalnym portem tunelu SSH ${localPort} (sprawdzono IPv4 i IPv6). Sprawdź, czy okno PowerShell nadal działa.`);
+    if (!(await hasLocalTunnel(localPort))) throw problem(409, `Nie można połączyć się z lokalnym portem IPv4 127.0.0.1:${localPort}. Sprawdź, czy tunel SSH działa w oknie PowerShell.`);
     // TigerVNC uses a double colon for an explicit TCP port, rather than a display number.
     target = `localhost::${localPort}`;
   } else {
