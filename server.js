@@ -35,6 +35,7 @@ const {
   updateCategory,
   updateDevice,
   updateDeviceDependencies,
+  updateDeviceVisibility,
   updateDeviceMonitor,
   updateLocation,
   updateSshUser,
@@ -777,6 +778,14 @@ async function handleApi(request, response, pathname) {
       200,
       updateDeviceDependencies(Number(dependenciesMatch[1]), dependencyIds),
     );
+    return;
+  }
+
+  const visibilityMatch = pathname.match(/^\/api\/devices\/(\d+)\/visibility$/);
+  if (visibilityMatch && request.method === "PUT") {
+    const body = await readJson(request);
+    if (!body || typeof body.hidden !== "boolean") throw new HttpError(400, "Nieprawidłowa wartość widoczności maszyny.");
+    sendJson(response, 200, updateDeviceVisibility(Number(visibilityMatch[1]), body.hidden));
     return;
   }
 
