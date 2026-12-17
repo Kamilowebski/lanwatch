@@ -1341,7 +1341,7 @@ function renderExpandedGroup(group) {
     }
   }
   const ownIds = new Set(group.devices.map(device => device.id));
-  const external = [...members.values()].filter(device => !ownIds.has(device.id));
+  const external = [...members.values()].filter(device => !ownIds.has(device.id) && !device.hidden);
   function heading(label, count, hint) {
     const row = document.createElement("tr");
     row.className = "group-section-row";
