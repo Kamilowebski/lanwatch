@@ -122,7 +122,7 @@ function launchPowerShellWindow(script) {
 
 async function startVncTunnel(device, sshUser) {
   validateTerminal(device, sshUser);
-  const address=await validateLocalSshHost(device.hostName);
+  const address=await validateLocalSshHost(device.ip || device.hostName);
   if (process.platform !== "win32") {
     throw Object.assign(new Error("Otwieranie tunelu w PowerShell jest dostępne tylko w systemie Windows."), { status: 501 });
   }
