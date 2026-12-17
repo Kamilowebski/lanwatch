@@ -166,7 +166,9 @@ async function mapLimit(items, limit, worker, onProgress) {
       onProgress?.(completed, items.length);
     }
   });
-  await Promise.all(workers);
+  const outcomes = await Promise.allSettled(workers);
+  const failed = outcomes.find(item => item.status === "rejected");
+  if (failed) throw failed.reason;
 }
 function netbiosName(ip, timeoutMs = 2200) {
   if (process.platform !== "win32") return Promise.resolve("");
