@@ -13,7 +13,7 @@ const {
   getTigerVncSettings, updateTigerVncSettings,
   updateDeviceTags,eraseTrashDevice,machineTools,trashDevice,restoreDevice,compareDeviceReports,workspaceStore,backupDatabase, getMonitorSettings,setMonitorSettings,
   getHistorySettings,setHistorySettings,pruneDeviceHistory,getDeviceReportData,getDeviceChanges,updateDeviceFavorite,
-  importDeviceRows, bulkUpdateDevices, importDeviceIps,
+  importDeviceRows, bulkUpdateDevices, importDeviceIps, createImportedDevices,
   snippetStore,
   updateMonitorNote, getDeviceReport,
   createCategory,
@@ -589,6 +589,13 @@ async function handleApi(request, response, pathname) {
       } catch(error){error.message=`Wiersz ${row.csvRow}: ${error.message}`;throw error;}
     });
     sendJson(response,200,importDeviceRows(rows,pathname.endsWith("/preview")));return;
+  }
+  if(pathname==="/api/devices/import-ip/create"&&request.method==="POST"){
+    const body=await readJson(request);
+    const preview=importDeviceIps(body?.rows,true);
+    if(JSON.stringify(preview.newDevices)!==JSON.stringify(body?.expectedNew))throw new HttpError(409,"Dane zmieniły się od podglądu. Wykonaj nowy podgląd.");
+    if(preview.newDevices.length)await backupDatabase(true);
+    sendJson(response,201,createImportedDevices(body.rows,body.expectedNew,body.categoryId,body.location));return;
   }
   if (["/api/devices/import-ip/preview","/api/devices/import-ip"].includes(pathname)&&request.method==="POST"){
     const body=await readJson(request);
