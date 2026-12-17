@@ -27,6 +27,7 @@
           <button class="main-nav-button active" type="button" data-view="inventory-view" aria-label="Maszyny"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v6H3z M3 14h18v6H3z M6 7h1 M6 17h1"/></svg> <span class="main-nav-label">Maszyny</span></button>
           <button class="main-nav-button" type="button" data-view="monitor-view" aria-label="Monitor"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg> <span class="main-nav-label">Monitor</span></button>
           <button class="main-nav-button" type="button" data-view="snippets-view" aria-label="Komendy"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7 M13 19h7"/></svg> <span class="main-nav-label">Komendy</span></button>
+          <button class="main-nav-button" type="button" data-view="checklists-view" aria-label="Checklisty"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg> <span class="main-nav-label">Checklisty</span></button>
           <button class="main-nav-button" type="button" data-view="changes-view" aria-label="Zmiany"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 7 M3 5v7h7 M12 7v5l4 2"/></svg> <span class="main-nav-label">Zmiany</span></button>
           <button class="main-nav-button" type="button" data-view="settings-view" aria-label="Konfiguracja"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M6 18l2-2 M16 8l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg> <span class="main-nav-label">Konfiguracja</span></button>
         </nav>
@@ -181,6 +182,11 @@
             <div class="snippet-library-actions"><span id="snippet-count"></span><div><button class="monitor-action" id="snippet-import" type="button">Import JSON</button><input type="file" accept="application/json,.json" id="snippet-file" hidden><button class="monitor-action" id="snippet-export" type="button">Eksport JSON</button><button class="monitor-action" id="snippet-refresh" type="button">Odśwież</button></div></div>
             <p id="snippet-message" role="status"></p><div class="snippet-grid" id="snippet-list"></div>
           </section>
+        </section>
+
+        <section class="view-panel d-none" id="checklists-view">
+          <section class="welcome-row"><div><p class="eyebrow">PROCEDURY I INSTRUKCJE</p><h1>Checklisty</h1><p class="page-subtitle">Instrukcje krok po kroku, postęp realizacji i wydruk do PDF.</p></div><button type="button" class="monitor-action monitor-action-primary" id="cl-add">＋ Nowa checklista</button></section>
+          <div class="cl-layout"><aside class="cl-sidebar"><div class="cl-side-head"><h2>Moje checklisty</h2><p id="cl-count">Wczytywanie…</p><input id="cl-search" class="form-control" type="search" placeholder="Szukaj instrukcji…" aria-label="Szukaj checklist"></div><div id="cl-list"></div></aside><section id="cl-detail" class="cl-detail"><div class="cl-empty"><span>☷</span><h2>Wybierz checklistę</h2><p>Otwórz instrukcję lub utwórz nową.</p><button class="monitor-action monitor-action-primary" id="cl-empty-add" type="button">＋ Utwórz checklistę</button></div></section></div><p id="cl-status" class="cl-status" role="status"></p>
         </section>
 
         <section class="view-panel d-none" id="changes-view"><div class="welcome-row"><div><p class="eyebrow">HISTORIA EWIDENCJI</p><h1>Dziennik zmian</h1><p class="page-subtitle">Poprzednie i nowe wartości, również po usunięciu maszyny. Rejestrowanie od wersji 1.4.0.</p></div><button type="button" class="monitor-action" id="changes-refresh">Odśwież</button></div><section class="inventory-panel"><div class="changes-toolbar"><input type="search" class="form-control" id="changes-query" maxlength="100" placeholder="Szukaj po nazwie hosta" aria-label="Szukaj zmian po hoście"><button type="button" class="monitor-action" id="changes-search">Szukaj</button><button type="button" class="monitor-text-action" id="changes-clear">Wszystkie maszyny</button><span id="changes-scope"></span></div><p id="changes-message" role="status"></p><div class="table-responsive"><table class="table changes-table"><thead><tr><th>Czas</th><th>Maszyna</th><th>Operacja</th><th>Zmiany</th></tr></thead><tbody id="changes-list"></tbody></table></div><div class="changes-footer"><button type="button" class="monitor-action" id="changes-more" hidden>Pokaż starsze</button></div></section></section>
@@ -442,7 +448,9 @@
       </div><div class="dialog-actions"><button type="button" class="monitor-action" data-close="monitor-report-dialog">Zamknij</button></div>
     </dialog>
 
-    <dialog class="app-dialog snippet-dialog" id="snippet-dialog">
+    <dialog class="app-dialog cl-dialog" id="cl-dialog"><form id="cl-form"><div class="dialog-header"><div><p class="eyebrow">PROCEDURA</p><h2 id="cl-dialog-title">Nowa checklista</h2></div><button type="button" class="icon-button" data-close="cl-dialog" aria-label="Zamknij">×</button></div><div class="form-grid"><div class="form-field form-field-wide"><label for="cl-title">Tytuł *</label><input id="cl-title" class="form-control" maxlength="120" required></div><div class="form-field form-field-wide"><label for="cl-description">Opis</label><textarea id="cl-description" class="form-control" maxlength="1000" rows="3"></textarea></div><div class="form-field form-field-wide"><label>Kroki</label><div id="cl-editor-steps"></div><div class="cl-add-step"><input id="cl-new-step" class="form-control" maxlength="300" placeholder="Treść kolejnego kroku"><button type="button" class="monitor-action" id="cl-add-step">Dodaj krok</button></div><small>Możesz zmieniać kolejność kroków przyciskami góra/dół.</small></div></div><div class="dialog-actions"><p id="cl-error" class="device-save-error" role="alert" hidden></p><button type="button" class="monitor-action" data-close="cl-dialog">Anuluj</button><button type="submit" class="monitor-action monitor-action-primary" id="cl-save">Zapisz checklistę</button></div></form></dialog>
+
+<dialog class="app-dialog snippet-dialog" id="snippet-dialog">
       <form id="snippet-form"><div class="dialog-header"><div><p class="eyebrow">BIBLIOTEKA KOMEND</p><h2 id="snippet-dialog-title">Dodaj wpis</h2></div><button type="button" class="icon-button" data-close="snippet-dialog" aria-label="Zamknij">×</button></div>
         <div class="form-grid"><div class="form-field form-field-wide"><label for="snippet-title">Nazwa *</label><input class="form-control" id="snippet-title" name="title" required maxlength="120"></div>
         <div class="form-field"><label for="snippet-edit-platform">System *</label><select class="form-select" id="snippet-edit-platform" name="platform"><option>Windows</option><option>Linux</option><option>macOS</option><option>Uniwersalne</option></select></div>
@@ -475,6 +483,7 @@
     <script src="/workspace-tools.js" defer></script>
     <script src="/machine-features.js" defer></script>
     <script src="/snippets.js" defer></script>
+    <script src="/checklists.js" defer></script>
   </body>
 </html>
 
