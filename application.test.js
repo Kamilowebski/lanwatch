@@ -294,6 +294,20 @@ test("validates devices, expires old online status, and restricts SSH tunnel lau
   );
   assert.equal(missingDeviceDependencies.status, 404);
 
+  const pingDisabled = await request(`/api/devices/${first.result.id}/ping-disabled`, "PUT", { pingDisabled: true });
+  assert.equal(pingDisabled.status, 200);
+  assert.equal(pingDisabled.result.pingDisabled, true);
+  const listedPingDisabled = await request("/api/devices");
+  assert.equal(listedPingDisabled.result.find(device => device.id === first.result.id).pingDisabled, true);
+  const invalidPingDisabled = await request(`/api/devices/${first.result.id}/ping-disabled`, "PUT", { pingDisabled: "yes" });
+  assert.equal(invalidPingDisabled.status, 400);
+  const skippedPing = await request(`/api/devices/${first.result.id}/ping`, "POST");
+  assert.equal(skippedPing.status, 200);
+  assert.deepEqual(skippedPing.result.results, []);
+  const restoredPing = await request(`/api/devices/${first.result.id}/ping-disabled`, "PUT", { pingDisabled: false });
+  assert.equal(restoredPing.status, 200);
+  assert.equal(restoredPing.result.pingDisabled, false);
+
   const hiddenDevice = await request(`/api/devices/${first.result.id}/visibility`, "PUT", { hidden: true });
   assert.equal(hiddenDevice.status, 200);
   assert.equal(hiddenDevice.result.hidden, true);
