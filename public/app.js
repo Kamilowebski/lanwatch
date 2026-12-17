@@ -97,6 +97,7 @@ function renderDeviceActionSettings() {
   const availableSelect=document.getElementById("device-actions-available"), addButton=document.getElementById("device-actions-add");
   const status=document.getElementById("device-actions-status");
   if(!categorySelect||!currentList||!availableSelect||!addButton)return;
+  categorySelect.onchange=renderDeviceActionSettings;
   const previous=categorySelect.value;
   categorySelect.replaceChildren(...categories.map(category=>new Option(category.name,String(category.id))));
   if(categories.some(category=>String(category.id)===previous))categorySelect.value=previous;
