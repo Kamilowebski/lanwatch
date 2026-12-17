@@ -549,7 +549,8 @@ async function handleApi(request, response, pathname) {
     assertLocalTerminalRequest(request, "Funkcje TigerVNC");
     const device = getDevice(Number(tigerVncMatch[1]));
     if (!device) throw new HttpError(404, "Nie znaleziono maszyny.");
-    sendJson(response, 200, await startTigerVnc(device, getTigerVncSettings().executablePath)); return;
+    const body = await readJson(request);
+     sendJson(response, 200, await startTigerVnc(device, getTigerVncSettings().executablePath, body?.localPort ?? 5900)); return;
   }
   if (pathname === "/api/settings" && request.method === "GET") {
     sendJson(response, 200, getAppSettings());
@@ -682,7 +683,8 @@ async function handleApi(request, response, pathname) {
     if (request.method === "POST") {
       assertLocalTerminalRequest(request);
       const device = getTerminalDevice(deviceId);
-      sendJson(response, 200, await startVncTunnel(device, getAppSettings().sshUser));
+      const body = await readJson(request);
+       sendJson(response, 200, await startVncTunnel(device, getAppSettings().sshUser, body?.preferredPort));
       return;
     }
   }
