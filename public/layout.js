@@ -13,7 +13,7 @@
 
   for(const panel of document.querySelectorAll('#inventory-view .inventory-panel, #monitor-view .monitor-panel')){
     const legend=document.createElement('p');legend.className='status-color-legend';
-    for(const [state,label] of [['unchecked','Niesprawdzone'],['checking','Sprawdzanie'],['online','Online'],['offline','Brak odpowiedzi'],['unknown','Nieustalony'],['mixed','Różne wyniki w grupie'],['disabled','Ping wyłączony']]){
+    for(const [state,label] of [['unchecked','Niesprawdzone'],['checking','Sprawdzanie'],['online','Online'],['offline','Brak odpowiedzi'],['unknown','Nieustalony'],['mixed','Różne wyniki w grupie'],['disabled','Ping wyłączony'],['disabled','Ping wyłączony']]){
       const item=document.createElement('span');item.dataset.tone=state;item.textContent=label;legend.append(item);
     }
     const help=document.createElement('details');help.className='status-help disclosure';help.open=true;
