@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-17, wersja 1.17.0.
+Ostatnia aktualizacja: 2026-12-17, wersja 1.18.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -24,7 +24,7 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 - Dostęp wyłącznie przez localhost `127.0.0.1`, bez udostępniania panelu przez LAN.
 - Priorytet: systemowy ping, OpenSSH i Windows PowerShell. Zachować widoczność
   działań i walidację, nie dodawać mechanizmów ukrywania ruchu lub omijania kontroli.
-- Przyciski akcji maszyn są implementowane w kodzie, ale ich przypisania konfiguruje się osobno dla każdej kategorii w Konfiguracja → Przyciski. Konfiguracja jest przechowywana w SQLite; domyślne akcje: Drukarka → WWW, Terminal → TunelVNC, pozostałe → TigerVNC. TigerVNC oznacza połączenie bezpośrednie, TunelVNC uruchamia SSH i dopiero potem Viewer.
+- Przyciski akcji maszyn są implementowane w kodzie, ale ich przypisania konfiguruje się osobno dla każdej kategorii w Konfiguracja → Przyciski. Dostępny jest też przycisk SSH otwierający osobne okno PowerShell bez tunelu; nazwy użytkowników SSH można nadpisywać per kategoria, a puste pole dziedziczy ustawienie globalne. Nadpisanie działa dla SSH i TunelVNC. Konfiguracja jest przechowywana w SQLite; domyślne akcje: Drukarka → WWW, Terminal → TunelVNC, pozostałe → TigerVNC. TigerVNC oznacza połączenie bezpośrednie, TunelVNC uruchamia SSH i dopiero potem Viewer.
 - Obsługujemy IPv4; walidacja również na serwerze. Operacje sieciowe ograniczone
   do dozwolonych adresów prywatnych/link-local.
 - Biblioteka komend służy wyłącznie do kopiowania — bez uruchamiania snippetów.
