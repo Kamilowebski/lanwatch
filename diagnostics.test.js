@@ -21,3 +21,22 @@ test('diagnostic logs preserve request correlation and rotate without losing the
    assert.equal((await fs.stat(path.join(dir,'lanwatch.1.log'))).size,5*1024*1024);
  } finally {await fs.rm(dir,{recursive:true,force:true});}
 });
+
+
+test('warning console output includes the request correlation id',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'lanwatch-logs-'));
+ const originalWarn=console.warn;let output='';
+ try{
+   console.warn=line=>{output=String(line);};
+   const logger=createLogger(dir);
+   logger.log('warn','request.finish',{requestId:'req-123',status:409,url:'/api/tigervnc'});
+   await logger.flush();
+   assert.match(output,/req-123/);
+   assert.match(output,/HTTP 409/);
+   const rows=(await fs.readFile(path.join(dir,'lanwatch.log'),'utf8')).trim().split('\\n').map(JSON.parse);
+   assert.equal(rows[0].requestId,'req-123');
+ }finally{
+   console.warn=originalWarn;
+   await fs.rm(dir,{recursive:true,force:true});
+ }
+});
