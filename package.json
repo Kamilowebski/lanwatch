@@ -1,11 +1,12 @@
 {
   "name": "lanwatch",
-  "version": "1.14.2",
+  "version": "1.15.0",
   "private": true,
   "description": "Ewidencja maszyn w lokalnej sieci",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "check:release": "node scripts/check-release.js"
   },
   "engines": {
     "node": ">=22.13.0"
