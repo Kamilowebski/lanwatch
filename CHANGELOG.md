@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.18.0 — 2026-12-17
+
+- Dodano przycisk SSH uruchamiający osobne, widoczne okno PowerShell z połączeniem `ssh -4 użytkownik@IPv4`, bez tunelowania portów.
+- Dodano możliwość ustawienia innej nazwy użytkownika SSH dla każdej kategorii. Puste pole dziedziczy globalną nazwę z ustawień SSH.
+- Nazwa kategorii jest stosowana zarówno przez przycisk SSH, jak i TunelVNC.
+
+
 ## 1.17.0 — 2026-12-17
 
 - Dodano konfigurację przycisków akcji osobno dla każdej kategorii maszyn; dostępne akcje są definiowane w kodzie, a użytkownik może je przypisywać i usuwać w ustawieniach.
