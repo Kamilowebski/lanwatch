@@ -2,6 +2,9 @@
 
 ## 1.14.0 — 2026-12-17
 
+- Automatyczne logowanie zmian statusów pingowania, problemów monitorowania i błędów aplikacji; pliki diagnostyczne tworzą się przy starcie i podlegają rotacji.
+- Ograniczono zapisywanie oczekiwanych odpowiedzi HTTP 409 podczas oczekiwania na gotowość tunelu TigerVNC.
+
 - Import XLSX: nowe nazwy hostów z poprawnym, wolnym IPv4 można teraz utworzyć przyciskiem po wybraniu kategorii i lokalizacji. Podobne nazwy nadal są wyłącznie sugestiami; aktualizacja istniejących IP pozostaje osobną akcją.
 - TigerVNC dla terminali automatycznie uruchamia tunel SSH i otwiera Viewer po potwierdzeniu gotowości tunelu.
 - Przydzielanie i zapamiętywanie lokalnych portów VNC umożliwia równoczesne połączenia z różnymi terminalami.
