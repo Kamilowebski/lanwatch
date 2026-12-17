@@ -62,8 +62,8 @@
       if(job.summary)$("ls-network-summary").textContent="ICMP: "+job.summary.online+" · Otwarte porty: "+job.summary.withOpenPorts+" · Z nazwą: "+job.summary.named+" · Wykluczone: "+job.summary.excluded;
     }
     if(job.type==="ports"&&job.state!=="running"){
-      renderPortResults(job.results||[]);const summary=job.summary||{};if(job.resultsTruncated)$("ls-port-summary").textContent="Pokazano wyłącznie otwarte porty (duży zakres). ";
-      $("ls-port-summary").textContent="Otwarte: "+(summary.open||0)+" · Zamknięte: "+(summary.closed||0)+" · Filtrowane / timeout: "+(summary.filtered||0);
+      renderPortResults(job.results||[]);const summary=job.summary||{};
+      $("ls-port-summary").textContent=(job.resultsTruncated?"Pokazano wyłącznie otwarte porty (duży zakres). ":"")+"Otwarte: "+(summary.open||0)+" · Zamknięte: "+(summary.closed||0)+" · Filtrowane / timeout: "+(summary.filtered||0);
       message("Skanowanie portów "+(job.state==="completed"?"zakończone":job.state==="stopped"?"zatrzymane":"zakończone błędem")+".",job.state==="error"?"error":"success");
     }
     if(job.error)message(job.error,"error");
