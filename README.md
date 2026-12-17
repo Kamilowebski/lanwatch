@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.14.1** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.15.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -31,14 +31,15 @@ Kontekst do dalszej pracy nad kodem: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 | Zakładka | Możliwości |
 | --- | --- |
-| **Maszyny** | Dodawanie i edycja, grupy urządzeń, zależności, wyszukiwanie, filtry z licznikami, stronicowanie, ikony kategorii i zapamiętywanie widoku. |
-| **Monitor** | Statusy i opóźnienia, względny czas sprawdzenia, powiadomienia, sortowanie maszyn bez odpowiedzi i notatki na czas monitorowania. |
-| **Raport maszyny** | Wykres chwil sprawdzeń, procenty wyników, średnie opóźnienie oraz zakres godziny, doby, tygodnia lub zachowanej historii. |
-| **Komendy** | Własne snippety, system i powłoka, kategorie, tagi, wyszukiwanie, ulubione, kopiowanie oraz import i eksport JSON. |
-| **Konfiguracja** | Kategorie i lokalizacje z liczbami przypisań, użytkownik SSH, motyw, rozmiar strony i status kopii zapasowych. |
+| **Maszyny** | Ewidencja, grupy i zależności, numer linii i numerator, tagi, ulubione, wyszukiwanie i filtry, operacje zbiorcze, kosz oraz dziennik prac. |
+| **Monitor** | Automatyczne i ręczne sprawdzanie ICMP, kolejka, pauzy, alerty, notatki, historia pomiarów i statusy zależności. |
+| **Raport maszyny** | Historia i wykres dostępności, średnie opóźnienie, porównanie okresów oraz wydruk/zapis PDF. |
+| **Zmiany** | Dziennik zmian ewidencji z poprzednimi i nowymi wartościami oraz historią konkretnej maszyny. |
+| **Komendy** | Biblioteka snippetów z kategoriami, systemem, powłoką, tagami, ulubionymi oraz importem i eksportem JSON. |
+| **Konfiguracja** | Kategorie i lokalizacje, SSH/TigerVNC, import XLSX i CSV, mapa zależności, kopie, przywracanie i ustawienia monitora. |
 
-Dodatkowo: automatyczne kopie całej bazy, logi diagnostyczne z rotacją i automatyczne
-migracje istniejącej bazy przy uruchomieniu.
+Dodatkowo: automatyczne kopie SQLite, logi diagnostyczne z rotacją, migracje bazy,
+walidacja danych, zabezpieczenia lokalnego API i testy regresyjne/integracyjne.
 
 ## Wymagania
 
@@ -202,7 +203,7 @@ Licznik jest trwały, ale wcześniejsze wyniki sprzed 1.5.0 nie są odtwarzane.
 Alerty wymagają otwartej karty; po otwarciu aplikacja przyjmuje bieżący stan jako punkt
 początkowy, bez ponownego wysyłania starych alertów.
 
-Pole wyszukiwania obejmuje nazwę, IPv4, grupę i notatkę. **Tylko problemy** pokazuje
+Pole wyszukiwania obejmuje nazwę hosta, IPv4, grupę, numer linii, tagi i notatkę. **Tylko problemy** pokazuje
 brak odpowiedzi oraz nieustalone wyniki. Gdy maszyna i jej zależność nie odpowiadają,
 monitor podpowiada, co sprawdzić najpierw; nie jest to automatyczna diagnoza przyczyny.
 Pasek stanu pokazuje postęp cyklu, aktywne sprawdzenia, kolejkę (łącznie z ręcznymi),
@@ -360,17 +361,42 @@ Przywracanie:
 
 ## Aktualizacja
 
-Każda paczka `lanwatch-X.Y.Z.zip` zawiera pełny program. Wcześniejsze paczki nie są wymagane.
+Każde wydanie ma wersję `X.Y.Z`, wpis w `CHANGELOG.md`, zgodną wersję w README,
+tag Git `vX.Y.Z` i GitHub Release. Nie przesuwaj ani nie nadpisuj opublikowanych tagów.
 
-1. Zatrzymaj serwer i wykonaj kopię swoich danych.
-2. Podmień pliki programu, **zachowując katalog `data`** lub własną bazę z `DB_PATH`.
-3. Uruchom `npm start`; migracje SQLite wykonają się automatycznie.
-4. Odśwież Edge przez **Ctrl+F5** i sprawdź wersję w stopce.
+**Aktualizacja istniejącej instalacji:**
 
-Dla czystej kopii repozytorium zamiast podmiany plików można użyć `git pull --ff-only`.
-Patch zawierający przygotowany commit można zastosować przez `git am SCIEZKA.patch`,
-a potem wysłać `git push`. Numer w `package.json` zasila stopkę, komunikat startowy,
-log `server.started` i nagłówek HTTP `X-Lanwatch-Version`.
+1. Zatrzymaj serwer i wykonaj kopię danych.
+2. Pobierz pełny kod wydania (Source code ZIP) albo zaktualizuj repozytorium.
+3. Podmień pliki programu, **zachowując katalog `data`** lub własną bazę z `DB_PATH`.
+4. Uruchom `npm start`; migracje SQLite wykonają się automatycznie.
+5. Odśwież Edge przez **Ctrl+F5** i sprawdź wersję w stopce.
+
+Dla repozytorium Git użyj `git pull --ff-only`. Numer w `package.json` zasila
+stopkę, komunikat startowy, log `server.started` i nagłówek HTTP
+`X-Lanwatch-Version`.
+
+**Kontrola i publikacja wydania:**
+
+```powershell
+npm test
+npm run check:release
+```
+
+Kontrola porównuje wersję z `package.json`, nagłówek README, początek CHANGELOG
+oraz — podczas publikacji taga — nazwę taga. Workflow **Actions → Release** można
+uruchomić ręcznie z gałęzi `main`: uruchomi testy, utworzy nieużywany wcześniej
+tag `vX.Y.Z` i GitHub Release z treścią pobraną z CHANGELOG. Alternatywnie tag
+można utworzyć i wysłać samodzielnie:
+
+```powershell
+git tag -a vX.Y.Z -m "Lanwatch vX.Y.Z"
+git push origin vX.Y.Z
+```
+
+Wysłanie taga uruchamia ten sam workflow. Publikacja nie przesuwa istniejących
+tagów; jeśli tag już istnieje, workflow kończy się błędem zamiast go nadpisywać.
+GitHub automatycznie udostępnia archiwa źródeł dla opublikowanego taga.
 
 ## Diagnostyka
 
@@ -418,9 +444,9 @@ Najważniejsze pliki:
 | `public/` | Interfejs HTML, CSS i JavaScript. |
 
 Przy zmianie funkcji zaktualizuj README i `CHANGELOG.md`. Nowe wydania otrzymują
-numer wersji w `package.json`, pełną paczkę ZIP i commit/patch. Poprawki podnoszą
-ostatnią część numeru (`1.2.1`), nowe funkcje środkową (`1.3.0`), a niezgodne zmiany
-wymagające dodatkowych kroków aktualizacji — pierwszą (`2.0.0`).
+wersję w `package.json`, zgodny nagłówek README, tag `vX.Y.Z` i GitHub Release.
+Poprawki podnoszą ostatnią część numeru (`1.2.1`), nowe funkcje środkową (`1.3.0`),
+a niezgodne zmiany wymagające dodatkowych kroków aktualizacji — pierwszą (`2.0.0`).
 
 ## Licencja
 
@@ -570,12 +596,13 @@ w bazie danych, także po restarcie i w kopiach zapasowych.
 
 Przy maszynie wybierz **⋯ → TigerVNC**:
 
-- **Terminal:** najpierw wybierz **Tunel VNC** i zaloguj się przez SSH w otwartym
-  PowerShell. Potem przycisk TigerVNC uruchamia Viewer do `localhost` na porcie
-  **5900** (argument programu `localhost::5900`, z jawnym portem TCP).
-  Aplikacja sprawdza, czy port nasłuchuje; jeśli nie, pokaże instrukcję otwarcia tunelu.
-  Port może należeć do wcześniejszego tunelu: zamknij poprzedni przed zmianą
-  terminala i upewnij się, że tunel prowadzi do właściwej maszyny.
+- **Terminal:** Lanwatch otwiera widoczne okno PowerShell i uruchamia systemowy
+  OpenSSH z tunelem IPv4, np. `ssh -4 -L 127.0.0.1:49675:localhost:5900 user@HOST`.
+  Port lokalny jest przydzielany automatycznie i zapamiętywany osobno dla hosta,
+  dzięki czemu można utrzymywać kilka połączeń jednocześnie. TigerVNC łączy się
+  z `127.0.0.1::49675`. Tunel nasłuchuje wyłącznie na IPv4 loopback komputera
+  z Lanwatch — nie jest udostępniany w LAN. Zamknięcie okna PowerShell kończy tunel.
+  Aplikacja sprawdza gotowość konkretnego portu przed uruchomieniem Viewera.
 - **Inne kategorie:** Viewer łączy się bezpośrednio do wpisanego IP, a bez niego
   do prywatnego IPv4 rozpoznanego z nazwy hosta. Domyślny port VNC: **5900**.
   Zapamiętane tymczasowe IP nie zastępuje aktualnego rozpoznania DNS.
