@@ -14,7 +14,7 @@ test('release metadata in package, README and CHANGELOG stays in sync', () => {
 });
 
 test('release metadata check detects a stale README version', () => {
-  const staleReadme = readme.replace(\`**Wersja \${version}**\`, '**Wersja 0.0.0**');
+  const staleReadme = readme.replace('**Wersja ' + version + '**', '**Wersja 0.0.0**');
   assert.match(validateReleaseMetadata({ version, readme: staleReadme, changelog }).join(' '), /README.md/);
 });
 
