@@ -271,4 +271,4 @@ function stopJob(id) {
 }
 function getJobStatus(id) { return publicJob(getJob(id)); }
 
-module.exports = { DEFAULT_PORTS, getConfig, updateConfig, getHistory, startNetworkScan, startPortScan, getJobStatus, stopJob, normalizeConfig, parseCidr, parsePortText, isPrivateIPv4 };
+module.exports = { DEFAULT_PORTS, getConfig, updateConfig, getHistory, startNetworkScan, startPortScan, getJobStatus, stopJob, normalizeConfig, parseCidr, parsePortText, isPrivateIPv4, assertAllowed };
