@@ -919,6 +919,21 @@ function openDeviceHistory(device) {
 
 function openDeviceDetails(device) {
   openDeviceHistory(device);
+  document.getElementById("device-hidden-hint").hidden = !device.hidden;
+  const visibilityButton = document.getElementById("toggle-device-visibility-from-details");
+  visibilityButton.textContent = device.hidden ? "Przywróć do tabeli" : "Ukryj maszynę";
+  visibilityButton.setAttribute("aria-label", device.hidden ? `Przywróć maszynę ${device.hostName} do tabeli` : `Ukryj maszynę ${device.hostName}`);
+  visibilityButton.onclick = async () => {
+    visibilityButton.disabled = true;
+    try {
+      const updated = await api(`/api/devices/${device.id}/visibility`, { method: "PUT", body: JSON.stringify({ hidden: !device.hidden }) });
+      devices = devices.map(item => item.id === updated.id ? { ...item, hidden: updated.hidden } : item);
+      elements.deviceDetailsDialog.close();
+      renderDevices();
+      notify(updated.hidden ? `Maszyna „${updated.hostName}” została ukryta. Nadal znajdziesz ją przez wyszukiwarkę.` : `Maszyna „${updated.hostName}” ponownie jest widoczna w tabeli.`);
+    } catch (error) { notify(error.message, "danger"); }
+    finally { visibilityButton.disabled = false; }
+  };
   elements.deviceDetailsTitle.textContent = device.hostName;
   elements.deviceDetailsList.replaceChildren();
   const devicesById = new Map(devices.map((item) => [item.id, item]));
@@ -1062,6 +1077,13 @@ function renderDeviceRow(device, isGroupMember = false) {
     titleLine.append(lineNumber);
   }
   titleLine.append(deviceTagChips(device));
+  if (device.hidden) {
+    const hiddenBadge = document.createElement("span");
+    hiddenBadge.className = "device-hidden-badge";
+    hiddenBadge.textContent = "Ukryta";
+    hiddenBadge.title = "Maszyna ukryta w tabeli — widoczna w wynikach wyszukiwania.";
+    titleLine.append(hiddenBadge);
+  }
   hostCell.append(titleLine,makeDeviceAddress(device));
   if (device.groupName && !isGroupMember) {
     const groupName = document.createElement("small");
@@ -1369,7 +1391,9 @@ function renderDevices() {
     button.querySelector("span").textContent = devices.filter(device => quickFilterMatches(device,key)).length;
   }
   const query = elements.search.value.trim().toLocaleLowerCase("pl");
-  const filteredGroups = searchRelatedGroups(query).filter(matchesDeviceFilters);
+  const filteredGroups = searchRelatedGroups(query)
+    .map(group => ({ ...group, devices: query ? group.devices : group.devices.filter(device => !device.hidden) }))
+    .filter(group => group.devices.length > 0 && matchesDeviceFilters(group));
   const pageCount = Math.max(1, Math.ceil(filteredGroups.length / pageSize));
   currentPage = Math.min(currentPage, pageCount);
   const start = (currentPage - 1) * pageSize;
