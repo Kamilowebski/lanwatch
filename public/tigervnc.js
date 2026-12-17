@@ -31,12 +31,30 @@
     finally { save.disabled = false; }
   });
   document.querySelector('a[href="#settings-tigervnc"]').addEventListener('click', load);
+  const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
   window.launchTigerVnc = async (device, button) => {
     if (button.disabled) return;
     button.disabled = true;
     try {
+      if (String(device.category).toLocaleLowerCase('pl') === 'terminal') {
+        await api(`/api/devices/${device.id}/terminal/tunnel`, { method: 'POST' });
+        notify(`Zaloguj się przez SSH w PowerShell dla ${device.hostName}. TigerVNC uruchomi się automatycznie po zestawieniu tunelu.`);
+        const deadline = Date.now() + 120000;
+        while (Date.now() < deadline) {
+          try {
+            const result = await api(`/api/devices/${device.id}/tigervnc`, { method: 'POST' });
+            notify(`Uruchomiono TigerVNC dla ${device.hostName} przez tunel SSH (localhost:5900).`, 'success');
+            return result;
+          } catch (error) {
+            if (error.status !== 409) throw error;
+          }
+          await wait(1000);
+        }
+        throw new Error('Nie wykryto tunelu SSH w ciągu 2 minut. Sprawdź logowanie w PowerShell i spróbuj ponownie.');
+      }
       const result = await api(`/api/devices/${device.id}/tigervnc`, { method: 'POST' });
-      notify(`Uruchomiono TigerVNC dla ${device.hostName}${result.viaTunnel ? ' przez tunel SSH (localhost:5900)' : ` (${result.target})`}.`, 'success');
+      notify(`Uruchomiono TigerVNC dla ${device.hostName} (${result.target}).`, 'success');
+      return result;
     } catch (error) { notify(error.message, 'danger'); }
     finally { if (button.isConnected) button.disabled = false; }
   };
