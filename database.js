@@ -57,7 +57,8 @@ database.exec(`
     description TEXT NOT NULL DEFAULT '',
     line_number TEXT NOT NULL DEFAULT '',
     numerator TEXT NOT NULL DEFAULT '',
-    hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))
+    hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1)),
+    ping_disabled INTEGER NOT NULL DEFAULT 0 CHECK (ping_disabled IN (0, 1))
   );
   CREATE TABLE IF NOT EXISTS device_dependencies (
     device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
@@ -110,6 +111,9 @@ if (!deviceColumns.some((column) => column.name === "group_name")) {
 }
 if (!deviceColumns.some((column) => column.name === "hidden")) {
   database.exec("ALTER TABLE devices ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))");
+}
+if (!deviceColumns.some((column) => column.name === "ping_disabled")) {
+  database.exec("ALTER TABLE devices ADD COLUMN ping_disabled INTEGER NOT NULL DEFAULT 0 CHECK (ping_disabled IN (0, 1))");
 }
 if (!deviceColumns.some(column => column.name === "favorite")) database.exec("ALTER TABLE devices ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0");
 if (!deviceColumns.some(column => column.name === "audit_uid")) database.exec("ALTER TABLE devices ADD COLUMN audit_uid TEXT NOT NULL DEFAULT ''");
@@ -167,7 +171,7 @@ function getDevice(id) {
   const device = database.prepare(`
     SELECT d.id, d.host_name AS hostName, d.ip, d.group_name AS groupName, l.name AS location,
       d.category_id AS categoryId, c.name AS category,
-      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.audit_uid AS auditUid,
+      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
       ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
@@ -184,6 +188,7 @@ function getDevice(id) {
   if (!device) return undefined;
   device.favorite = Boolean(device.favorite);
   device.hidden = Boolean(device.hidden);
+  device.pingDisabled = Boolean(device.pingDisabled);
   device.monitorEnabled = Boolean(device.monitorEnabled);
   device.monitorAutomatic = Boolean(device.monitorAutomatic);
   device.notifyOnline = Boolean(device.notifyOnline);
@@ -238,7 +243,7 @@ function getDevices() {
   const devices = database.prepare(`
     SELECT d.id, d.host_name AS hostName, d.ip, d.group_name AS groupName, l.name AS location,
       d.category_id AS categoryId, c.name AS category,
-      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.audit_uid AS auditUid,
+      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
       ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
@@ -265,6 +270,7 @@ function getDevices() {
       ...failureState(device),
       favorite: Boolean(device.favorite),
       hidden: Boolean(device.hidden),
+      pingDisabled: Boolean(device.pingDisabled),
       monitorEnabled: Boolean(device.monitorEnabled),
       monitorAutomatic: Boolean(device.monitorAutomatic),
       notifyOnline: Boolean(device.notifyOnline),
@@ -694,6 +700,23 @@ function updateDevice(id, device) {
   return getDevice(id);
 }
 
+function updateDevicePingDisabled(id, pingDisabled) {
+  const existing = getDevice(id);
+  if (!existing) throw Object.assign(new Error("Nie znaleziono maszyny."), { status: 404 });
+  if (typeof pingDisabled !== "boolean") throw Object.assign(new Error("Nieprawidłowa wartość ustawienia pingowania."), { status: 400 });
+  if (existing.pingDisabled === pingDisabled) return existing;
+  withTransaction(() => {
+    const before = inventorySnapshot(existing);
+    database.prepare("UPDATE devices SET ping_disabled = ? WHERE id = ?").run(pingDisabled ? 1 : 0, id);
+    if (pingDisabled) {
+      database.prepare("DELETE FROM monitor_failures WHERE device_id = ?").run(id);
+      workspaceStore.resetState(id);
+    }
+    recordDeviceChange(before, getDevice(id), "ping");
+  });
+  return getDevice(id);
+}
+
 function updateDeviceVisibility(id, hidden) {
   const existing = getDevice(id);
   if (!existing) throw Object.assign(new Error("Nie znaleziono maszyny."), { status: 404 });
@@ -899,6 +922,7 @@ module.exports = {
   updateDevice,
   updateDeviceDependencies,
   updateDeviceVisibility,
+  updateDevicePingDisabled,
   updateDeviceMonitor,
   updateLocation,
   updateSshUser,
