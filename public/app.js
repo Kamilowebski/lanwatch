@@ -995,6 +995,7 @@ function openDeviceDetails(device) {
   document.getElementById("graph-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.openDependencyGraph(device.id);};
   document.getElementById("changes-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.showDeviceChanges(device.id,device.hostName);};
   document.getElementById("journal-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.openDeviceJournal(device);};
+  document.getElementById("checklists-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.openChecklistsForDevice?.(device);};
   document.getElementById("template-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.templateFromDevice(device);};
   document.getElementById("events-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.openMachineEvents(device);};
   elements.deviceDetailsDialog.showModal();

@@ -499,6 +499,11 @@ async function handleApi(request, response, pathname) {
   const viewMatch=pathname.match(/^\/api\/saved-views\/([a-f0-9-]+)$/);
   if(viewMatch&&request.method==="DELETE"){workspaceStore.deleteView(viewMatch[1]);sendJson(response,200,{ok:true});return;}
   if(pathname==="/api/group-summaries"&&request.method==="GET"){sendJson(response,200,{items:workspaceStore.summaries()});return;}
+  if(pathname==="/api/checklists/categories"&&request.method==="GET"){sendJson(response,200,{items:checklistStore.listCategories()});return;}
+  if(pathname==="/api/checklists/categories"&&request.method==="POST"){sendJson(response,201,{items:checklistStore.saveCategory(await readJson(request))});return;}
+  const checklistCategoryMatch=pathname.match(/^\/api\/checklists\/categories\/([^/]+)$/);
+  if(checklistCategoryMatch&&request.method==="PUT"){const body=await readJson(request);body.oldName=decodeURIComponent(checklistCategoryMatch[1]);sendJson(response,200,{items:checklistStore.saveCategory(body)});return;}
+  if(checklistCategoryMatch&&request.method==="DELETE"){const p=new URL(request.url,"http://localhost").searchParams;sendJson(response,200,{items:checklistStore.deleteCategory(decodeURIComponent(checklistCategoryMatch[1]),p.get("replacement")||"Ogólne")});return;}
   if(pathname==="/api/checklists/devices"&&request.method==="GET"){sendJson(response,200,{items:checklistStore.getDevices()});return;}
   if(pathname==="/api/checklists/runs"&&request.method==="GET"){const filter=new URL(request.url,"http://localhost").searchParams.get("filter")||"all";sendJson(response,200,{items:checklistStore.listRuns(filter)});return;}
   if(pathname==="/api/checklists/runs"&&request.method==="POST"){const body=await readJson(request);if(typeof body.checklistId!=="string")throw new HttpError(400,"Wybierz checklistę.");sendJson(response,201,checklistStore.startRun(body.checklistId,body));return;}
