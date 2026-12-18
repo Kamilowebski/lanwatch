@@ -30,7 +30,7 @@ function validateChecklist(input){
    if(totalImageBytes>MAX_TOTAL_IMAGE_BYTES)fail(400,"Łączny rozmiar zdjęć przekracza 10 MB.");
    return image;
   });
-  return{id,text:step.text.trim(),code:code.trim(),warning:warning.trim(),estimatedMinutes,images,checked:Boolean(step.checked)};
+  return{id,text:step.text.trim(),code:code.trim(),warning:warning.trim(),estimatedMinutes,images,...(step.image?{image:images[0]}:{}),checked:Boolean(step.checked)};
  });
  return{title:input.title.trim(),description:description.trim(),category:category.trim()||"Ogólne",favorite:Boolean(input.favorite),archived:Boolean(input.archived),steps};
 }
