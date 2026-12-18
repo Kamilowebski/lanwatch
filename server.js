@@ -57,6 +57,9 @@ const staticFiles = {
   "/vendor/bootstrap-5.3.8.min.css": {file:"vendor/bootstrap-5.3.8.min.css",type:"text/css; charset=utf-8"},
   "/clipboard.js": {file:"clipboard.js",type:"text/javascript; charset=utf-8"},
   "/machine-features.js": {file:"machine-features.js",type:"text/javascript; charset=utf-8"},
+  "/machine-card.js": {file:"machine-card.js",type:"text/javascript; charset=utf-8"},
+  "/machine-card.css": {file:"machine-card.css",type:"text/css; charset=utf-8"},
+  "/vendor/qrcode.min.js": {file:"vendor/qrcode.min.js",type:"text/javascript; charset=utf-8"},
   "/workspace-tools.js": {file:"workspace-tools.js",type:"text/javascript; charset=utf-8"},
   "/layout.js": {file:"layout.js",type:"text/javascript; charset=utf-8"},
   "/monitoring-controls.js": {file:"monitoring-controls.js",type:"text/javascript; charset=utf-8"},
@@ -219,6 +222,10 @@ function validateDevice(input) {
     "description",
     "lineNumber",
     "numerator",
+    "manufacturer",
+    "model",
+    "serialNumber",
+    "inventoryNumber",
   ];
   const device = {};
   for (const field of textFields) {
@@ -228,6 +235,12 @@ function validateDevice(input) {
     }
     device[field] = value.trim();
   }
+
+  const photo = input.devicePhotoData === undefined ? "" : input.devicePhotoData;
+  if (typeof photo !== "string" || photo.length > 2200000 || (photo && !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(photo))) {
+    throw new HttpError(400, "Zdjęcie musi być plikiem JPG, PNG lub WebP o rozmiarze do 1,5 MB.");
+  }
+  device.devicePhotoData = photo;
 
   if (device.ip && !isValidIPv4(device.ip)) {
     throw new HttpError(400, "Podaj poprawny adres IPv4, np. 192.168.1.10, albo pozostaw pole puste. IPv6 nie jest obsługiwany.");
