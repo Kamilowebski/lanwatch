@@ -959,7 +959,7 @@ async function openDeviceDetails(device) {
     } catch (error) { notify(error.message, "danger"); }
     finally { visibilityButton.disabled = false; }
   };
-  elements.deviceDetailsTitle.textContent = device.hostName;
+  elements.deviceDetailsTitle.textContent = "Karta urządzenia";
   elements.deviceDetailsList.replaceChildren();
   const devicesById = new Map(devices.map((item) => [item.id, item]));
   const detailValues = [
