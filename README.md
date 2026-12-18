@@ -37,7 +37,7 @@ Kontekst do dalszej pracy nad kodem: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 | **Raport maszyny** | Historia i wykres dostępności, średnie opóźnienie, porównanie okresów oraz wydruk/zapis PDF. |
 | **Zmiany** | Dziennik zmian ewidencji z poprzednimi i nowymi wartościami oraz historią konkretnej maszyny. |
 | **Komendy** | Biblioteka snippetów z kategoriami, systemem, powłoką, tagami, ulubionymi oraz importem i eksportem JSON. |
-| **Checklisty** | Biblioteka procedur z kategoriami, ulubionymi, archiwum, duplikowaniem i historią wersji; wiele zdjęć na krok, bloki komend i ostrzeżenia; równoległe wykonania z przypisaniem maszyny, niezależnym postępem, notatkami, pauzą, wznowieniem, historią i drukiem / PDF. |
+| **Checklisty** | Biblioteka procedur z kategoriami, ulubionymi, archiwum, duplikowaniem i historią wersji; import i eksport JSON, formatowanie tekstu, linki, wiele zdjęć na krok, bloki komend i ostrzeżenia; równoległe wykonania z przypisaniem maszyny, niezależnym postępem, notatkami, pauzą, wznowieniem, historią i drukiem / PDF. |
 | **Konfiguracja** | Kategorie i lokalizacje, przypisywanie przycisków akcji do kategorii, osobne terminale SSH i nazwy użytkowników SSH per kategoria, SSH/TigerVNC, import XLSX i CSV, mapa zależności, kopie, przywracanie i ustawienia monitora. |
 
 Dodatkowo: automatyczne kopie SQLite, logi diagnostyczne z rotacją, migracje bazy,
