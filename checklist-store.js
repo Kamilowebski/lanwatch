@@ -42,7 +42,7 @@ function createChecklistStore(db){
  const map=r=>({id:r.id,title:r.title,description:r.description,category:r.category||"Ogólne",favorite:Boolean(r.favorite),archived:Boolean(r.archived),version:r.version||1,steps:JSON.parse(r.steps),createdAt:r.created_at,updatedAt:r.updated_at});
  const runMap=r=>({id:r.id,checklistId:r.checklist_id,title:r.title,description:r.description,category:r.category,steps:JSON.parse(r.steps),deviceId:r.device_id,machineName:r.machine_name,machineIp:r.machine_ip,notes:r.notes,status:r.status,startedAt:r.started_at,updatedAt:r.updated_at,completedAt:r.completed_at});
  const get=db.prepare("SELECT * FROM checklists WHERE id=?"),getRunStmt=db.prepare("SELECT * FROM checklist_runs WHERE id=?");
- const runInTransaction=db.transaction(fn=>fn());
+ const runInTransaction=fn=>{db.exec("BEGIN IMMEDIATE");try{fn();db.exec("COMMIT")}catch(error){db.exec("ROLLBACK");throw error}};
  function saveVersion(row){db.prepare("INSERT OR IGNORE INTO checklist_versions(checklist_id,version,snapshot,created_at) VALUES(?,?,?,?)").run(row.id,row.version,JSON.stringify(map(row)),row.updated_at);}
  function list(){return db.prepare("SELECT * FROM checklists ORDER BY archived,favorite DESC,updated_at DESC,title COLLATE NOCASE").all().map(map);}
  function create(input){const v=validateChecklist(input),id=randomUUID(),now=new Date().toISOString();db.prepare("INSERT INTO checklists(id,title,description,steps,created_at,updated_at,category,favorite,archived,version) VALUES(?,?,?,?,?,?,?,?,?,1)").run(id,v.title,v.description,JSON.stringify(v.steps),now,now,v.category,v.favorite?1:0,v.archived?1:0);return map(get.get(id));}
