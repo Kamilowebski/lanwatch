@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml/badge.svg)](https://github.com/Kamilowebski/lanwatch/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Wersja 1.23.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
+**Wersja 1.24.0** · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE)
 
 Lokalna aplikacja do ewidencji urządzeń, monitorowania dostępności i przechowywania
 komend administracyjnych. Działa w przeglądarce, z serwerem Node.js i bazą SQLite
@@ -28,6 +28,8 @@ Motyw i liczba pozycji na stronie również są preferencjami przeglądarki.
 Kontekst do dalszej pracy nad kodem: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ## Funkcje
+
+Karta urządzenia zastępuje dotychczasowe okno szczegółów: pokazuje status, identyfikację, dane ewidencyjne, producenta/model/numer seryjny, opis, zależności i historię. Kartę można otworzyć z wiersza maszyny (także w grupie), wydrukować lub zapisać do PDF. Kod QR jest generowany lokalnie w przeglądarce i identyfikuje maszynę stabilnym identyfikatorem ewidencyjnym; nie zawiera haseł ani nie wymaga zewnętrznego serwisu. Opcjonalne zdjęcie urządzenia jest przechowywane lokalnie w SQLite.
 
 | Zakładka | Możliwości |
 | --- | --- |
