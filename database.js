@@ -246,7 +246,7 @@ function getDevices() {
   const devices = database.prepare(`
     SELECT d.id, d.host_name AS hostName, d.ip, d.group_name AS groupName, l.name AS location,
       d.category_id AS categoryId, c.name AS category,
-      d.description, d.line_number AS lineNumber, d.numerator, d.manufacturer, d.model, d.serial_number AS serialNumber, d.inventory_number AS inventoryNumber, d.device_photo AS devicePhotoData, d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
+      d.description, d.line_number AS lineNumber, d.numerator, d.manufacturer, d.model, d.serial_number AS serialNumber, d.inventory_number AS inventoryNumber,  d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
       ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
