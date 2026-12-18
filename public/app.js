@@ -927,7 +927,9 @@ function openDeviceHistory(device) {
   load();
 }
 
-function openDeviceDetails(device) {
+async function openDeviceDetails(device) {
+  try { device = await api(`/api/devices/${device.id}`); }
+  catch (error) { notify(`Nie udało się wczytać karty maszyny: ${error.message}`, "danger"); return; }
   openDeviceHistory(device);
   document.getElementById("device-hidden-hint").hidden = !device.hidden;
   const visibilityButton = document.getElementById("toggle-device-visibility-from-details");
