@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.24.0 — 2026-12-18
+
+- Zastąpiono okno szczegółów rozbudowaną kartą urządzenia z identyfikacją, statusem, danymi ewidencyjnymi, producentem, modelem, numerem seryjnym i inwentarzowym.
+- Karta jest dostępna z wiersza każdej maszyny, również wewnątrz grup; zachowano dotychczasowe akcje, zależności, tagi, dziennik i historię dostępności.
+- Dodano lokalne zdjęcie urządzenia (JPG/PNG/WebP do 1,5 MB), drukowanie karty A4 i zapis PDF oraz pobieranie kodu QR PNG generowanego offline.
+- Dodano bezpieczną migrację SQLite nowych pól bez utraty istniejących danych.
+
 ## 1.23.0 — 2026-12-18
 
 - Rozbudowano bibliotekę checklist: widok listy/kafelków, sortowanie, filtrowanie archiwum oraz wyszukiwanie w treści kroków, ostrzeżeniach, komendach i tagach.
