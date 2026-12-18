@@ -1,5 +1,14 @@
 # Historia zmian Lanwatch
 
+## 1.23.0 — 2026-12-18
+
+- Rozbudowano bibliotekę checklist: widok listy/kafelków, sortowanie, filtrowanie archiwum oraz wyszukiwanie w treści kroków, ostrzeżeniach, komendach i tagach.
+- Dodano zarządzanie kategoriami i podkategoriami: tworzenie, zmiana nazwy, kolor, ikona oraz bezpieczne przenoszenie procedur przy usuwaniu kategorii.
+- Procedury mogą zawierać wymagania wstępne, tagi, szacowany czas i informację o wymaganych uprawnieniach administratora.
+- Kroki obsługują oznaczenie opcjonalności, potwierdzenie wykonania i etykietę pola wyniku.
+- Realizacje otrzymują własną nazwę i wykonawcę; można do nich dodawać osobne zdjęcia dokumentujące wykonanie.
+- Dodano eksport pojedynczej procedury JSON obok eksportu całej biblioteki.
+
 ## 1.22.0 — 2026-12-18
 
 - Przebudowano Checklisty na bibliotekę procedur, osobny widok wykonywania i historię zakończonych/anulowanych realizacji.
