@@ -1,11 +1,13 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-18, wersja 1.22.0.
+Ostatnia aktualizacja: 2026-12-18, wersja 1.23.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 
 ## Projekt
+
+- Checklisty 1.23.0: biblioteka list/kafelków, zarządzanie kategoriami z podkategoriami, tagi i metadane procedur, typy kroków, osobne zdjęcia z realizacji, nazwa i wykonawca realizacji, eksport pojedynczej procedury. Migracje SQLite są wykonywane przy starcie i zachowują istniejące rekordy.
 
 - Repozytorium: https://github.com/Kamilowebski/lanwatch, gałąź `main`.
 - Lokalna aplikacja po polsku: ewidencja maszyn, grupy i zależności, monitor,
