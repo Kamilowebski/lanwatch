@@ -57,6 +57,9 @@ const staticFiles = {
   "/vendor/bootstrap-5.3.8.min.css": {file:"vendor/bootstrap-5.3.8.min.css",type:"text/css; charset=utf-8"},
   "/clipboard.js": {file:"clipboard.js",type:"text/javascript; charset=utf-8"},
   "/machine-features.js": {file:"machine-features.js",type:"text/javascript; charset=utf-8"},
+  "/machine-card.js": {file:"machine-card.js",type:"text/javascript; charset=utf-8"},
+  "/machine-card.css": {file:"machine-card.css",type:"text/css; charset=utf-8"},
+  "/vendor/qrcode.min.js": {file:"vendor/qrcode.min.js",type:"text/javascript; charset=utf-8"},
   "/workspace-tools.js": {file:"workspace-tools.js",type:"text/javascript; charset=utf-8"},
   "/layout.js": {file:"layout.js",type:"text/javascript; charset=utf-8"},
   "/monitoring-controls.js": {file:"monitoring-controls.js",type:"text/javascript; charset=utf-8"},
@@ -189,7 +192,7 @@ function sendJson(response, status, data) {
 function readJson(request) {
   return new Promise((resolve,reject)=>{
     const pathname=String(request.url).split('?')[0];
-    const limit=pathname.startsWith('/api/checklists')?16*1024*1024:pathname==='/api/snippets/import'?900000:pathname.startsWith('/api/devices/import')?2*1024*1024:1024*1024;
+    const limit=pathname.startsWith('/api/checklists')?16*1024*1024:pathname==='/api/snippets/import'?900000:pathname.startsWith('/api/devices/import')?2*1024*1024:(pathname==='/api/devices'||/^\/api\/devices\/\d+$/.test(pathname))?3*1024*1024:1024*1024;
     let bytes=0,done=false,chunks=[];
     const tooLarge=()=>{done=true;chunks=[];request.resume();reject(new HttpError(413,'Przesłane dane są zbyt duże.'));};
     request.on('error',error=>{if(!done){done=true;chunks=[];reject(error);}});
@@ -219,6 +222,10 @@ function validateDevice(input) {
     "description",
     "lineNumber",
     "numerator",
+    "manufacturer",
+    "model",
+    "serialNumber",
+    "inventoryNumber",
   ];
   const device = {};
   for (const field of textFields) {
@@ -228,6 +235,12 @@ function validateDevice(input) {
     }
     device[field] = value.trim();
   }
+
+  const photo = input.devicePhotoData === undefined ? "" : input.devicePhotoData;
+  if (typeof photo !== "string" || photo.length > 2200000 || (photo && !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(photo))) {
+    throw new HttpError(400, "Zdjęcie musi być plikiem JPG, PNG lub WebP o rozmiarze do 1,5 MB.");
+  }
+  device.devicePhotoData = photo;
 
   if (device.ip && !isValidIPv4(device.ip)) {
     throw new HttpError(400, "Podaj poprawny adres IPv4, np. 192.168.1.10, albo pozostaw pole puste. IPv6 nie jest obsługiwany.");
@@ -861,6 +874,12 @@ async function handleApi(request, response, pathname) {
   }
 
   const deviceMatch = pathname.match(/^\/api\/devices\/(\d+)$/);
+  if (deviceMatch && request.method === "GET") {
+    const device = getDevice(Number(deviceMatch[1]));
+    if (!device) throw new HttpError(404, "Nie znaleziono maszyny.");
+    sendJson(response, 200, device);
+    return;
+  }
   if (deviceMatch && request.method === "PUT") {
     const deviceId = Number(deviceMatch[1]);
     const device = updateDevice(deviceId, validateDevice(await readJson(request)));

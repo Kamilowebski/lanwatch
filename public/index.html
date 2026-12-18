@@ -15,6 +15,7 @@
     <link href="/vendor/bootstrap-5.3.8.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/modern.css">
+    <link rel="stylesheet" href="/machine-card.css">
     <link rel="stylesheet" href="/lan-scanner.css">
   </head>
   <body>
@@ -427,6 +428,11 @@
             <label for="numerator">Numerator</label>
             <input class="form-control" id="numerator" name="numerator" maxlength="255">
           </div>
+          <div class="form-field"><label for="device-manufacturer">Producent</label><input class="form-control" id="device-manufacturer" name="manufacturer" maxlength="255" placeholder="Np. HP, Zebra, Bizerba"></div>
+          <div class="form-field"><label for="device-model">Model</label><input class="form-control" id="device-model" name="model" maxlength="255" placeholder="Model urządzenia"></div>
+          <div class="form-field"><label for="device-serial">Numer seryjny</label><input class="form-control" id="device-serial" name="serialNumber" maxlength="255"></div>
+          <div class="form-field"><label for="device-inventory">Numer inwentarzowy</label><input class="form-control" id="device-inventory" name="inventoryNumber" maxlength="255"></div>
+          <div class="form-field form-field-wide"><label for="device-photo">Zdjęcie urządzenia (JPG, PNG, WebP · do 1,5 MB)</label><input class="form-control" id="device-photo" type="file" accept="image/jpeg,image/png,image/webp"><input id="device-photo-data" name="devicePhotoData" type="hidden"><small id="device-photo-status" class="field-validation">Zdjęcie jest opcjonalne i zostanie zapisane lokalnie w bazie LANWatch.</small></div>
           <div class="form-field form-field-wide">
             <label for="device-tags">Tagi (oddzielone przecinkami)</label><input class="form-control" id="device-tags" maxlength="500" placeholder="krytyczna, do wymiany"><label for="device-description">Opis</label>
             <textarea class="form-control" id="device-description" name="description" rows="3" maxlength="5000"></textarea>
@@ -477,11 +483,17 @@
     <dialog class="app-dialog device-details-dialog" id="device-details-dialog">
       <div class="dialog-header">
         <div>
-          <p class="eyebrow">SZCZEGÓŁY MASZYNY</p>
+          <p class="eyebrow">KARTA URZĄDZENIA</p>
           <h2 id="device-details-title"></h2>
         </div>
         <button class="icon-button" type="button" data-close="device-details-dialog" aria-label="Zamknij">×</button>
       </div>
+      <section class="machine-card-hero" aria-label="Identyfikacja urządzenia">
+        <div class="machine-card-photo-wrap"><img id="machine-card-photo" alt="Zdjęcie urządzenia" hidden><div id="machine-card-photo-placeholder" aria-hidden="true">LAN</div></div>
+        <div class="machine-card-identity"><span class="machine-card-status" id="machine-card-status">Status nieustalony</span><p class="eyebrow">IDENTYFIKACJA</p><h3 id="machine-card-name"></h3><p id="machine-card-category"></p><p id="machine-card-location"></p></div>
+        <div class="machine-card-qr"><div id="machine-card-qr-code" aria-label="Kod QR identyfikujący urządzenie"></div><small>Kod identyfikacyjny</small></div>
+      </section>
+      <div class="machine-card-toolbar"><button class="monitor-action" id="machine-card-print" type="button">Drukuj kartę / PDF</button><button class="monitor-action" id="machine-card-download-qr" type="button">Pobierz QR (PNG)</button></div>
       <dl class="device-details-grid" id="device-details-list"></dl>
       <p class="history-caption" id="device-hidden-hint" hidden>Ta maszyna jest ukryta w tabeli. Możesz ją znaleźć przez wyszukiwarkę.</p>
       <section class="history-panel" aria-labelledby="history-title">
@@ -567,6 +579,8 @@
     <script src="/inventory-tools.js" defer></script>
     <script src="/ip-import.js" defer></script>
     <script src="/app.js" defer></script>
+    <script src="/vendor/qrcode.min.js" defer></script>
+    <script src="/machine-card.js" defer></script>
     <script src="/tigervnc.js" defer></script>
     <script src="/report.js" defer></script>
     <script src="/insights.js" defer></script>

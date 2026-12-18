@@ -1,6 +1,6 @@
 # Kontekst projektu Lanwatch
 
-Ostatnia aktualizacja: 2026-12-18, wersja 1.23.0.
+Ostatnia aktualizacja: 2026-12-18, wersja 1.24.0.
 Ten plik opisuje stan projektu i uzgodnienia z właścicielem; nie zawiera sekretów
 ani rzeczywistych danych sieci. Przed kolejnymi zmianami sprawdź bieżący kod,
 CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
@@ -58,6 +58,13 @@ CHANGELOG i stan repozytorium — opis nie zastępuje ich weryfikacji.
 - Kliknięcie pustego miejsca w wierszu maszyny uruchamia ping; grupę rozwija
   i sprawdza; w monitorze otwiera raport. Nie przechwytywać kontrolek i kopii IP.
 - Aktualizacje statusu/IP nie mogą gubić kursora ani szkicu notatki w monitorze.
+
+## Karty urządzeń 1.24.0
+
+- Okno szczegółów jest kartą urządzenia. `public/machine-card.js` generuje lokalny QR na bazie `auditUid` i udostępnia wydruk A4/PDF oraz PNG.
+- Pola ewidencyjne: producent, model, numer seryjny, numer inwentarzowy i zdjęcie JPG/PNG/WebP do 1,5 MB. Dane zapisuje SQLite w `devices`; migracje nie usuwają istniejących rekordów.
+- Karta otwierana jest z przycisku nazwy hosta i menu akcji w wierszach, więc działa także dla maszyn należących do grup.
+- `public/machine-card.css` zawiera style ekranu i wydruku; `server.js` jawnie udostępnia nowe pliki statyczne.
 
 ## Sprawdzanie i publikowanie
 

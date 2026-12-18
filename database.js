@@ -115,6 +115,9 @@ if (!deviceColumns.some((column) => column.name === "hidden")) {
 if (!deviceColumns.some((column) => column.name === "ping_disabled")) {
   database.exec("ALTER TABLE devices ADD COLUMN ping_disabled INTEGER NOT NULL DEFAULT 0 CHECK (ping_disabled IN (0, 1))");
 }
+for (const [name, definition] of Object.entries({manufacturer:"TEXT NOT NULL DEFAULT ''",model:"TEXT NOT NULL DEFAULT ''",serial_number:"TEXT NOT NULL DEFAULT ''",inventory_number:"TEXT NOT NULL DEFAULT ''",device_photo:"TEXT NOT NULL DEFAULT ''"})) {
+  if (!deviceColumns.some(column => column.name === name)) database.exec(`ALTER TABLE devices ADD COLUMN ${name} ${definition}`);
+}
 if (!deviceColumns.some(column => column.name === "favorite")) database.exec("ALTER TABLE devices ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0");
 if (!deviceColumns.some(column => column.name === "audit_uid")) database.exec("ALTER TABLE devices ADD COLUMN audit_uid TEXT NOT NULL DEFAULT ''");
 for (const row of database.prepare("SELECT id FROM devices WHERE audit_uid = ''").all()) database.prepare("UPDATE devices SET audit_uid = ? WHERE id = ?").run(randomUUID(),row.id);
@@ -171,7 +174,7 @@ function getDevice(id) {
   const device = database.prepare(`
     SELECT d.id, d.host_name AS hostName, d.ip, d.group_name AS groupName, l.name AS location,
       d.category_id AS categoryId, c.name AS category,
-      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
+      d.description, d.line_number AS lineNumber, d.numerator, d.manufacturer, d.model, d.serial_number AS serialNumber, d.inventory_number AS inventoryNumber, d.device_photo AS devicePhotoData, d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
       ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
@@ -243,7 +246,7 @@ function getDevices() {
   const devices = database.prepare(`
     SELECT d.id, d.host_name AS hostName, d.ip, d.group_name AS groupName, l.name AS location,
       d.category_id AS categoryId, c.name AS category,
-      d.description, d.line_number AS lineNumber, d.numerator, d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
+      d.description, d.line_number AS lineNumber, d.numerator, d.manufacturer, d.model, d.serial_number AS serialNumber, d.inventory_number AS inventoryNumber,  d.favorite, d.hidden, d.ping_disabled AS pingDisabled, d.audit_uid AS auditUid,
       ${onlineStatusExpression} AS status, s.checked_at AS statusCheckedAt,
       COALESCE(s.replies, 0) AS pingReplies, COALESCE(s.target, '') AS pingTarget,
       ${statusMessageExpression} AS statusMessage, s.latency_ms AS pingLatencyMs, COALESCE(s.resolved_ip,'') AS temporaryIp,COALESCE(s.resolved_at,'') AS temporaryIpCheckedAt,
@@ -635,8 +638,8 @@ function createDevice(device) {
   const id = withTransaction(() => {
     assertDeviceIdentifiersUnique(device);
     const result = database.prepare(`
-      INSERT INTO devices (host_name, ip, group_name, location, category_id, description, line_number, numerator, audit_uid)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO devices (host_name, ip, group_name, location, category_id, description, line_number, numerator, manufacturer, model, serial_number, inventory_number, device_photo, audit_uid)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       device.hostName,
       device.ip,
@@ -646,6 +649,11 @@ function createDevice(device) {
       device.description,
       device.lineNumber,
       device.numerator,
+      device.manufacturer || "",
+      device.model || "",
+      device.serialNumber || "",
+      device.inventoryNumber || "",
+      device.devicePhotoData || "",
       randomUUID(),
     );
     const newId = Number(result.lastInsertRowid);
@@ -675,7 +683,7 @@ function updateDevice(id, device) {
     database.prepare(`
       UPDATE devices
       SET host_name = ?, ip = ?, group_name = ?, location = ?, category_id = ?,
-        description = ?, line_number = ?, numerator = ?
+        description = ?, line_number = ?, numerator = ?, manufacturer = ?, model = ?, serial_number = ?, inventory_number = ?, device_photo = ?
       WHERE id = ?
     `).run(
       device.hostName,
@@ -686,6 +694,11 @@ function updateDevice(id, device) {
       device.description,
       device.lineNumber,
       device.numerator,
+      device.manufacturer || "",
+      device.model || "",
+      device.serialNumber || "",
+      device.inventoryNumber || "",
+      device.devicePhotoData || "",
       id,
     );
     if (device.dependencyIds !== undefined) saveDependencies(id, device.dependencyIds);

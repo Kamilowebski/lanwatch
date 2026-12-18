@@ -17,3 +17,10 @@ fontów ani innych pakietów.
 Kod Lanwatch jest osobno objęty licencją MIT z pliku `LICENSE`.
 Node.js, Windows PowerShell, OpenSSH i systemowy ping są narzędziami środowiska
 użytkownika, nie plikami dystrybuowanymi w paczce Lanwatch.
+
+
+## QRCode.js
+
+- Projekt: https://github.com/davidshimjs/qrcodejs
+- Licencja: MIT
+- Używany lokalnie do generowania kodów QR w przeglądarce; bez żądań do zewnętrznych usług.
