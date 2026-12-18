@@ -189,7 +189,7 @@ function sendJson(response, status, data) {
 function readJson(request) {
   return new Promise((resolve,reject)=>{
     const pathname=String(request.url).split('?')[0];
-    const limit=pathname.startsWith('/api/checklists')?8*1024*1024:pathname==='/api/snippets/import'?900000:pathname.startsWith('/api/devices/import')?2*1024*1024:1024*1024;
+    const limit=pathname.startsWith('/api/checklists')?16*1024*1024:pathname==='/api/snippets/import'?900000:pathname.startsWith('/api/devices/import')?2*1024*1024:1024*1024;
     let bytes=0,done=false,chunks=[];
     const tooLarge=()=>{done=true;chunks=[];request.resume();reject(new HttpError(413,'Przesłane dane są zbyt duże.'));};
     request.on('error',error=>{if(!done){done=true;chunks=[];reject(error);}});
@@ -499,6 +499,16 @@ async function handleApi(request, response, pathname) {
   const viewMatch=pathname.match(/^\/api\/saved-views\/([a-f0-9-]+)$/);
   if(viewMatch&&request.method==="DELETE"){workspaceStore.deleteView(viewMatch[1]);sendJson(response,200,{ok:true});return;}
   if(pathname==="/api/group-summaries"&&request.method==="GET"){sendJson(response,200,{items:workspaceStore.summaries()});return;}
+  if(pathname==="/api/checklists/devices"&&request.method==="GET"){sendJson(response,200,{items:checklistStore.getDevices()});return;}
+  if(pathname==="/api/checklists/runs"&&request.method==="GET"){const filter=new URL(request.url,"http://localhost").searchParams.get("filter")||"all";sendJson(response,200,{items:checklistStore.listRuns(filter)});return;}
+  if(pathname==="/api/checklists/runs"&&request.method==="POST"){const body=await readJson(request);if(typeof body.checklistId!=="string")throw new HttpError(400,"Wybierz checklistę.");sendJson(response,201,checklistStore.startRun(body.checklistId,body));return;}
+  const checklistRunMatch=pathname.match(/^\/api\/checklists\/runs\/([a-f0-9-]+)$/);
+  if(checklistRunMatch&&request.method==="GET"){sendJson(response,200,checklistStore.getRun(checklistRunMatch[1]));return;}
+  if(checklistRunMatch&&request.method==="PUT"){sendJson(response,200,checklistStore.updateRun(checklistRunMatch[1],await readJson(request)));return;}
+  const checklistDuplicateMatch=pathname.match(/^\/api\/checklists\/([a-f0-9-]+)\/duplicate$/);
+  if(checklistDuplicateMatch&&request.method==="POST"){await readJson(request);sendJson(response,201,checklistStore.duplicate(checklistDuplicateMatch[1]));return;}
+  const checklistVersionsMatch=pathname.match(/^\/api\/checklists\/([a-f0-9-]+)\/versions$/);
+  if(checklistVersionsMatch&&request.method==="GET"){sendJson(response,200,{items:checklistStore.versions(checklistVersionsMatch[1])});return;}
   if(pathname==="/api/checklists"&&request.method==="GET"){sendJson(response,200,{items:checklistStore.list()});return;}
   if(pathname==="/api/checklists"&&request.method==="POST"){sendJson(response,201,checklistStore.create(await readJson(request)));return;}
   const checklistMatch=pathname.match(/^\/api\/checklists\/([a-f0-9-]+)$/);
