@@ -5,7 +5,8 @@
 - Przebudowano Checklisty na bibliotekę procedur, osobny widok wykonywania i historię zakończonych/anulowanych realizacji.
 - Jedna procedura może mieć wiele niezależnych wykonań; każde zapisuje własny postęp, notatki, status, czas oraz opcjonalne powiązanie z maszyną z ewidencji (nazwa i IPv4 są zapisywane jako migawka).
 - Dodano automatyczny zapis postępu, wstrzymywanie i wznawianie, kontrolowane zakończenie po wykonaniu wszystkich kroków oraz zachowanie historii po usunięciu procedury.
-- Rozszerzono kroki o galerię do 20 zdjęć na checklistę, powiększanie, kopiowalne bloki kodu, ostrzeżenia i szacowany czas.
+- Rozszerzono kroki o galerię do 20 zdjęć na checklistę, powiększanie, kopiowalne bloki kodu, ostrzeżenia, szacowany czas oraz formatowanie Markdown z bezpiecznymi linkami.
+- Dodano import i eksport całej biblioteki procedur w formacie JSON.
 - Dodano kategorie, ulubione, archiwum, duplikowanie, historię wersji i przywracanie poprzedniej wersji; rozpoczęte wykonania pozostają niezmiennymi migawkami procedury.
 - Dotychczasowy postęp zaznaczony w starych checklistach jest przenoszony do osobnych aktywnych realizacji; istniejące dane i zdjęcia pozostają zachowane.
 
