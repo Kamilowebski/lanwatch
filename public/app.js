@@ -969,6 +969,10 @@ function openDeviceDetails(device) {
     ["Ping", device.pingDisabled ? "Wyłączony — pomijana przy sprawdzaniu" : "Włączony"],
     ["Nr linii", device.lineNumber],
     ["Numerator", device.numerator],
+    ["Producent", device.manufacturer],
+    ["Model", device.model],
+    ["Numer seryjny", device.serialNumber],
+    ["Numer inwentarzowy", device.inventoryNumber],
     ["Zależności", device.dependencyIds
       .map((dependencyId) => devicesById.get(dependencyId)?.hostName)
       .filter(Boolean)
@@ -998,6 +1002,7 @@ function openDeviceDetails(device) {
   document.getElementById("checklists-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.openChecklistsForDevice?.(device);};
   document.getElementById("template-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.templateFromDevice(device);};
   document.getElementById("events-from-details").onclick=()=>{elements.deviceDetailsDialog.close();window.openMachineEvents(device);};
+  window.renderMachineCard?.(device);
   elements.deviceDetailsDialog.showModal();
 }
 
@@ -2030,6 +2035,13 @@ function openDeviceForm(device = null) {
   elements.locations.value = device?.location || (locations.length === 1 ? locations[0].name : "");
   document.getElementById("line-number").value = device?.lineNumber || "";
   document.getElementById("numerator").value = device?.numerator || "";
+  document.getElementById("device-manufacturer").value = device?.manufacturer || "";
+  document.getElementById("device-model").value = device?.model || "";
+  document.getElementById("device-serial").value = device?.serialNumber || "";
+  document.getElementById("device-inventory").value = device?.inventoryNumber || "";
+  document.getElementById("device-photo-data").value = device?.devicePhotoData || "";
+  document.getElementById("device-photo").value = "";
+  document.getElementById("device-photo-status").textContent = device?.devicePhotoData ? "Zapisane zdjęcie zostanie zachowane, jeśli nie wybierzesz nowego." : "Zdjęcie jest opcjonalne i zostanie zapisane lokalnie w bazie LANWatch.";
   document.getElementById("device-description").value = device?.description || "";
   document.getElementById("device-tags").value=(device?.tags||[]).join(", ");
   window.prepareDeviceTemplate?.(device);
@@ -2314,6 +2326,7 @@ async function saveDevice(event) {
   const formData = new FormData(elements.deviceForm);
   const device = Object.fromEntries(formData.entries());
   device.tags=document.getElementById("device-tags").value.split(",").map(v=>v.trim()).filter(Boolean);
+  device.devicePhotoData=document.getElementById("device-photo-data").value;
   if (!id) device.dependencyIds = Array.from(selectedDependencyIds);
   const nextDefaults = {
     groupName: device.groupName,
