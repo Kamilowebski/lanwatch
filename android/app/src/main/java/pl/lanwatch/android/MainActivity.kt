@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -38,12 +39,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LanWatchApp() {
     var tab by remember { mutableStateOf(0) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     var message by remember { mutableStateOf("Zeskanuj kartę maszyny lub kod parowania.") }
     var refresh by remember { mutableIntStateOf(0) }
+    var scanToken by remember { mutableIntStateOf(0) }
     MaterialTheme(colorScheme = darkColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF72C8B2))) {
         Scaffold(
             topBar = { TopAppBar(title = { Text("LANWatch") }, actions = {
@@ -62,7 +65,7 @@ private fun LanWatchApp() {
                     0 -> {
                         Text(message, style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(12.dp))
-                        CameraScanner(Modifier.fillMaxWidth().weight(1f)) { value ->
+                        key(scanToken) { CameraScanner(Modifier.fillMaxWidth().weight(1f)) { value ->
                             try {
                                 if (QrCrypto.isPairingQr(value)) {
                                     QrCrypto.importPairingQr(value)
@@ -76,11 +79,12 @@ private fun LanWatchApp() {
                             } catch (error: Exception) {
                                 message = error.message ?: "Nie udało się odczytać kodu."
                             }
-                        }
+                            scanToken++
+                        } }
                         selected?.let { MachineCard(it, onFavorite = { AppPrefs.toggleFavorite(it); refresh++ }) }
                     }
                     1, 2 -> {
-                        val list = if (tab == 1) AppPrefs.history() else AppPrefs.favorites()
+                        val list = remember(tab, refresh) { if (tab == 1) AppPrefs.history() else AppPrefs.favorites() }
                         Text(if (tab == 1) "Ostatnio skanowane" else "Zapisane maszyny", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {

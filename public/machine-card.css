@@ -25,3 +25,11 @@
  #device-details-dialog .device-details-grid{break-inside:avoid}
  #device-details-dialog .machine-card-status{color:#172630!important}
 }
+
+.machine-card-pairing{display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:center;gap:14px;padding:16px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface-muted)}
+.machine-card-pairing[hidden]{display:none!important}
+.machine-card-pairing p,.machine-card-pairing small{color:var(--muted);font-size:12px}
+.machine-card-pairing>div:nth-child(2){justify-self:center;padding:10px;background:#fff;border-radius:10px}
+.machine-card-pairing canvas,.machine-card-pairing img{display:block;max-width:100%;height:auto}
+@media(max-width:620px){.machine-card-pairing{grid-template-columns:1fr}.machine-card-pairing>div:nth-child(2){justify-self:start}}
+@media print{.machine-card-pairing{display:none!important}}
