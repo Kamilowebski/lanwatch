@@ -1,5 +1,13 @@
 # Historia zmian Lanwatch
 
+## 1.25.0 — 2026-12-20
+
+- Kody QR kart maszyn zawierają zaszyfrowaną migawkę danych, chronioną AES-256-GCM; dane nie są wysyłane do sieci.
+- Dodano kod parowania Android do przekazania 256-bitowego klucza szyfrującego do aplikacji mobilnej.
+- Dodano natywny projekt LANWatch Android: skanowanie QR, odszyfrowanie offline, karta maszyny, historia i ulubione.
+- Klucz Android jest przechowywany lokalnie w postaci opakowanej kluczem Android Keystore.
+
+
 ## 1.24.0 — 2026-12-18
 
 - Zastąpiono okno szczegółów rozbudowaną kartą urządzenia z identyfikacją, statusem, danymi ewidencyjnymi, producentem, modelem, numerem seryjnym i inwentarzowym.

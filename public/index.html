@@ -493,7 +493,12 @@
         <div class="machine-card-identity"><span class="machine-card-status" id="machine-card-status">Status nieustalony</span><p class="eyebrow">IDENTYFIKACJA</p><h3 id="machine-card-name"></h3><p id="machine-card-category"></p><p id="machine-card-location"></p></div>
         <div class="machine-card-qr"><div id="machine-card-qr-code" aria-label="Kod QR identyfikujący urządzenie"></div><small>Kod identyfikacyjny</small></div>
       </section>
-      <div class="machine-card-toolbar"><button class="monitor-action" id="machine-card-print" type="button">Drukuj kartę / PDF</button><button class="monitor-action" id="machine-card-download-qr" type="button">Pobierz QR (PNG)</button></div>
+      <div class="machine-card-toolbar"><button class="monitor-action" id="machine-card-print" type="button">Drukuj kartę / PDF</button><button class="monitor-action" id="machine-card-download-qr" type="button">Pobierz zaszyfrowany QR</button><button class="monitor-action" id="machine-card-pairing-toggle" type="button">Paruj Android</button></div>
+      <section id="machine-card-pairing-panel" class="machine-card-pairing" hidden>
+        <div><strong>Parowanie LANWatch Android</strong><p id="machine-card-pairing-status">Kod zawiera klucz szyfrujący. Pokaż go wyłącznie na zaufanym ekranie.</p></div>
+        <div id="machine-card-pairing-qr" aria-label="Kod parowania Android"></div>
+        <small>Po zeskanowaniu kodu parowania telefon może odszyfrowywać karty maszyn. Nie wysyłaj tego kodu ani jego zrzutu ekranu.</small>
+      </section>
       <dl class="device-details-grid" id="device-details-list"></dl>
       <p class="history-caption" id="device-hidden-hint" hidden>Ta maszyna jest ukryta w tabeli. Możesz ją znaleźć przez wyszukiwarkę.</p>
       <section class="history-panel" aria-labelledby="history-title">
