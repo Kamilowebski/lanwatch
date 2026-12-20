@@ -125,7 +125,7 @@ private fun MachineCard(device: JSONObject, onFavorite: () -> Unit) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(device.optString("hostName", "Nieznana maszyna"), style = MaterialTheme.typography.titleLarge)
-                IconButton(onClick = { AppPrefs.toggleFavorite(device); favorite = AppPrefs.isFavorite(device); onFavorite() }) { Icon(if (favorite) Icons.Default.Star else Icons.Default.StarBorder, "Ulubione") }
+                IconButton(onClick = { onFavorite(); favorite = AppPrefs.isFavorite(device) }) { Icon(if (favorite) Icons.Default.Star else Icons.Default.StarBorder, "Ulubione") }
             }
             listOf("IP" to "ip", "Kategoria" to "category", "Lokalizacja" to "location", "Grupa" to "groupName",
                 "Producent" to "manufacturer", "Model" to "model", "Nr seryjny" to "serialNumber",
