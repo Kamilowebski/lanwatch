@@ -13,18 +13,26 @@
 .machine-card-toolbar{display:flex;justify-content:flex-end;gap:8px;margin:0 0 16px}
 #device-photo-status[data-state=error]{color:#c34d49}#device-photo-status[data-state=success]{color:#16845c}
 @media(max-width:680px){.machine-card-hero{grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px}.machine-card-photo-wrap{width:76px;height:76px}.machine-card-qr{grid-column:1/-1;grid-template-columns:1fr auto;justify-items:start;align-items:center}.machine-card-qr>div{width:100px;height:100px}.machine-card-qr canvas,.machine-card-qr img{width:100px!important;height:100px!important}.machine-card-toolbar{flex-wrap:wrap}.machine-card-toolbar button{flex:1}}
-@media print{
- @page{size:A4;margin:14mm}
- body *{visibility:hidden!important}
- #device-details-dialog[open],#device-details-dialog[open] *{visibility:visible!important}
- #device-details-dialog[open]{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#172630!important}
- #device-details-dialog::backdrop{display:none!important}
- #device-details-dialog .history-panel,#device-details-dialog .dialog-actions,#device-details-dialog .machine-card-toolbar,#device-details-dialog .icon-button,#device-details-dialog #device-hidden-hint{display:none!important}
- #device-details-dialog .dialog-header{border:0!important;padding:0 0 10px!important}
- #device-details-dialog .machine-card-hero{break-inside:avoid;background:#f7f9fb!important}
- #device-details-dialog .device-details-grid{break-inside:avoid}
- #device-details-dialog .machine-card-status{color:#172630!important}
+@media print {
+  @page { size:A4; margin:12mm; }
+  body > *:not(#lanwatch-print-root) { display:none!important; }
+  #lanwatch-print-root { display:block!important; color:#172630!important; background:#fff!important; font:10pt Arial,sans-serif; }
+  .lw-print-heading { border-bottom:2px solid #263743; padding-bottom:10px; margin-bottom:16px; }
+  .lw-print-heading span { font-size:9pt; letter-spacing:1px; color:#526575; font-weight:700; }
+  .lw-print-heading h1 { margin:7px 0 0; font-size:24pt; }
+  .lw-print-heading p { margin:5px 0 0; color:#526575; }
+  .lw-print-fields { display:grid; grid-template-columns:1fr 1fr; gap:9px 16px; }
+  .lw-print-field { border-bottom:1px solid #dce2e7; padding:5px 0; min-width:0; }
+  .lw-print-field span { display:block; color:#657481; font-size:8pt; margin-bottom:3px; }
+  .lw-print-field strong { display:block; overflow-wrap:anywhere; font-size:10pt; }
+  .lw-print-photo { display:block; max-width:65mm; max-height:55mm; object-fit:contain; margin-top:16px; }
+  .lw-print-qr { display:block; width:38mm; height:38mm; object-fit:contain; margin-top:12px; }
+  .lw-print-group-table { width:100%; border-collapse:collapse; font-size:8.5pt; }
+  .lw-print-group-table th,.lw-print-group-table td { border:1px solid #cfd7de; padding:7px 6px; text-align:left; overflow-wrap:anywhere; }
+  .lw-print-group-table th { background:#edf1f4!important; }
+  .lw-print-group-table tr { break-inside:avoid; }
 }
+#lanwatch-print-root { display:none; }
 
 .machine-card-pairing{display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:center;gap:14px;padding:16px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface-muted)}
 .machine-card-pairing[hidden]{display:none!important}
