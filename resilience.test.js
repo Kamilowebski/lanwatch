@@ -111,6 +111,6 @@ test('workspace tools define their own safe preference helpers',()=>{
 test('the shared API is explicitly exposed to browser modules',()=>{
  const context={window:{}};
  vm.createContext(context);
- vm.runInContext(extract('async function api(', '\\nfunction notify')+'\\nwindow.api = api;',context);
+ vm.runInContext(extract('async function api(', '\nfunction notify')+'\nwindow.api = api;',context);
  assert.equal(typeof context.window.api,'function');
 });
