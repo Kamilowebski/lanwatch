@@ -1,4 +1,11 @@
 (() => {
+  // layout.js is a separate deferred script; app.js helpers are module-scoped.
+  function readPreference(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function savePreference(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* Preferences are optional. */ }
+  }
   document.getElementById('monitor-inline-settings').append(document.getElementById('monitor-settings-form'));
   const monitorShortcut=document.createElement('button');monitorShortcut.type='button';monitorShortcut.className='monitor-action';monitorShortcut.textContent='Otwórz sterowanie monitorem';
   monitorShortcut.addEventListener('click',()=>{document.querySelector('[data-view="monitor-view"]').click();document.querySelector('.monitor-options').open=true;document.querySelector('.monitor-advanced').open=true;document.getElementById('monitor-interval').focus();});
