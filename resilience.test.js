@@ -110,7 +110,8 @@ test('workspace tools define their own safe preference helpers',()=>{
 
 test('the API client is loaded independently before application modules',()=>{
  const source=fs.readFileSync(path.join(__dirname,'public/api.js'),'utf8');
- const context={window:{setTimeout,clearTimeout,lanwatchDiagnostics:null},AbortController,performance,fetch:async()=>({status:200,ok:true,json:async()=>({ok:true})}),Date,Math};
+ const context={setTimeout,clearTimeout,lanwatchDiagnostics:null,AbortController,performance,fetch:async()=>({status:200,ok:true,json:async()=>({ok:true})}),Date,Math};
+ context.window=context;
  vm.createContext(context);vm.runInContext(source,context);
  assert.equal(typeof context.window.api,'function');
  assert.equal(context.window.api,context.api);
