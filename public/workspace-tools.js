@@ -1,4 +1,11 @@
 (() => {
+ // Keep this deferred module independent from app.js lexical scope.
+ function readPreference(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+ }
+ function savePreference(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Preferences are optional. */ }
+ }
  const $=id=>document.getElementById(id);
  let views=[];
  function filters(scope){return scope==='inventory'?{query:elements.search.value,tag:$('inventory-tag-filter').value,category:categoryFilter,location:locationFilter,status:statusFilter,quick:quickFilter,problems:$('inventory-problem-groups').checked}:{query:$('monitor-search').value,offlineFirst};}
