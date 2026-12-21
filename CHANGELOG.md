@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.25.5 — 2026-12-21
+
+- Przeniesiono klienta API do osobnego `api.js`, ładowanego przed wszystkimi modułami interfejsu. Usuwa to zależność od kolejności i zakresu `app.js`, także dla narzędzi inwentaryzacji.
+- Dodano test regresji kolejności ładowania i globalnej dostępności API.
+
+
 ## 1.25.4 — 2026-12-21
 
 - Naprawiono dostępność wspólnego klienta API dla niezależnych modułów przeglądarki przez jawne udostępnienie `window.api`.
