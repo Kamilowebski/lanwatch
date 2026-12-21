@@ -106,3 +106,11 @@ test('workspace tools define their own safe preference helpers',()=>{
  assert.ok(source.includes('function savePreference(key, value)'));
  assert.ok(source.includes("visibilitySetting.checked=readPreference('lanwatch-saved-views-visible')==='true'"));
 });
+
+
+test('the shared API is explicitly exposed to browser modules',()=>{
+ const context={window:{}};
+ vm.createContext(context);
+ vm.runInContext(extract('async function api(', '\\nfunction notify')+'\\nwindow.api = api;',context);
+ assert.equal(typeof context.window.api,'function');
+});
