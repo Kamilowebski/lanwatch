@@ -89,3 +89,12 @@ test('hostname resolution explicitly requests IPv4',async()=>{
  assert.equal(await context.module.exports.resolvePrivateAddress('host.local'),'192.168.1.10');
  assert.equal(options.family,4);
 });
+
+
+test('layout preferences are locally defined and safe when browser storage is blocked',()=>{
+ const layout=fs.readFileSync(path.join(__dirname,'public/layout.js'),'utf8');
+ assert.match(layout,/function readPreference\\(key\\)/);
+ assert.match(layout,/function savePreference\\(key, value\\)/);
+ assert.match(layout,/try \\{ return localStorage\\.getItem\\(key\\); \\} catch \\{ return null; \\}/);
+ assert.match(layout,/try \\{ localStorage\\.setItem\\(key, value\\); \\} catch/);
+});
