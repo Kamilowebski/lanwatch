@@ -98,3 +98,11 @@ test('layout preferences are locally defined and safe when browser storage is bl
  assert.ok(layout.includes('try { return localStorage.getItem(key); } catch { return null; }'));
  assert.ok(layout.includes('try { localStorage.setItem(key, value); } catch'));
 });
+
+
+test('workspace tools define their own safe preference helpers',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'public/workspace-tools.js'),'utf8');
+ assert.ok(source.includes('function readPreference(key)'));
+ assert.ok(source.includes('function savePreference(key, value)'));
+ assert.ok(source.includes("visibilitySetting.checked=readPreference('lanwatch-saved-views-visible')==='true'"));
+});
