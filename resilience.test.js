@@ -93,8 +93,8 @@ test('hostname resolution explicitly requests IPv4',async()=>{
 
 test('layout preferences are locally defined and safe when browser storage is blocked',()=>{
  const layout=fs.readFileSync(path.join(__dirname,'public/layout.js'),'utf8');
- assert.match(layout,/function readPreference\\(key\\)/);
- assert.match(layout,/function savePreference\\(key, value\\)/);
- assert.match(layout,/try \\{ return localStorage\\.getItem\\(key\\); \\} catch \\{ return null; \\}/);
- assert.match(layout,/try \\{ localStorage\\.setItem\\(key, value\\); \\} catch/);
+ assert.ok(layout.includes('function readPreference(key)'));
+ assert.ok(layout.includes('function savePreference(key, value)'));
+ assert.ok(layout.includes('try { return localStorage.getItem(key); } catch { return null; }'));
+ assert.ok(layout.includes('try { localStorage.setItem(key, value); } catch'));
 });
