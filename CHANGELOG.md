@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.25.2 — 2026-12-21
+
+- Naprawiono błąd `readPreference is not defined` w konfiguracji: osobny skrypt układu definiuje własne, bezpieczne odczytywanie i zapisywanie preferencji przeglądarki.
+- Dodano test regresji sprawdzający dostępność helperów preferencji w skrypcie układu i obsługę zablokowanego magazynu przeglądarki.
+
+
 ## 1.25.1 — 2026-12-21
 
 - Uporządkowano checklisty: podstawowe akcje są widoczne, rzadziej używane przeniesiono do menu „Więcej”.
