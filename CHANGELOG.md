@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.25.3 — 2026-12-21
+
+- Naprawiono niezależny błąd `readPreference is not defined` w module zapisanych widoków. `workspace-tools.js` ma własne bezpieczne helpery preferencji i nie zależy od zakresu `app.js`.
+- Dodano test regresji sprawdzający samodzielność modułu zapisanych widoków.
+
+
 ## 1.25.2 — 2026-12-21
 
 - Naprawiono błąd `readPreference is not defined` w konfiguracji: osobny skrypt układu definiuje własne, bezpieczne odczytywanie i zapisywanie preferencji przeglądarki.
