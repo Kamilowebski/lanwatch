@@ -108,9 +108,15 @@ test('workspace tools define their own safe preference helpers',()=>{
 });
 
 
-test('the shared API is explicitly exposed to browser modules',()=>{
- const context={window:{}};
- vm.createContext(context);
- vm.runInContext(extract('async function api(', '\nfunction notify')+'\nwindow.api = api;',context);
+test('the API client is loaded independently before application modules',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'public/api.js'),'utf8');
+ const context={window:{setTimeout,clearTimeout,lanwatchDiagnostics:null},AbortController,performance,fetch:async()=>({status:200,ok:true,json:async()=>({ok:true})}),Date,Math};
+ vm.createContext(context);vm.runInContext(source,context);
  assert.equal(typeof context.window.api,'function');
+ assert.equal(context.window.api,context.api);
+ const appSource=fs.readFileSync(path.join(__dirname,'public/app.js'),'utf8');
+ assert.equal(appSource.includes('async function api('),false);
+ const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+ assert.ok(html.indexOf('src="/api.js"')<html.indexOf('src="/inventory-tools.js"'));
+ assert.ok(html.indexOf('src="/api.js"')<html.indexOf('src="/app.js"'));
 });
