@@ -1354,7 +1354,7 @@ function renderGroupSummaryRow(group) {
     checking.textContent = "Pingowanie…";
     hostCell.append(checking);
   }
-  actionsCell.append(toggle);
+  const printGroup = document.createElement("button");\n  printGroup.className = "row-action";\n  printGroup.type = "button";\n  printGroup.textContent = "Karta grupy";\n  printGroup.addEventListener("click", () => window.printLanwatchGroupCard?.(group));\n  actionsCell.append(toggle, printGroup);
   row.append(actionsCell);
   fixInventoryRowHeight(row);
   return row;
