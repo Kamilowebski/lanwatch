@@ -241,6 +241,9 @@ async function api(url, options = {}) {
   }
 }
 
+// Shared API for the independently loaded browser modules.
+window.api = api;
+
 function notify(message, type = "success") {
   const alert = document.createElement("div");
   alert.className = `alert alert-${type} notification`;
