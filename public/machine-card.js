@@ -96,7 +96,51 @@
         : "Nie udało się zaszyfrować danych. Sprawdź obsługę Web Crypto.";
     }
   }
-  $("machine-card-print").addEventListener("click", () => window.print());
+  function printRoot() {
+    let root = document.getElementById("lanwatch-print-root");
+    if (!root) { root = document.createElement("main"); root.id = "lanwatch-print-root"; document.body.append(root); }
+    root.replaceChildren();
+    return root;
+  }
+  function addPrintField(parent, label, value) {
+    if (value == null || String(value).trim() === "") return;
+    const item = document.createElement("div"); item.className = "lw-print-field";
+    const term = document.createElement("span"); term.textContent = label;
+    const data = document.createElement("strong"); data.textContent = String(value);
+    item.append(term, data); parent.append(item);
+  }
+  function printMachineCard(device) {
+    const root = printRoot();
+    const heading = document.createElement("header"); heading.className = "lw-print-heading";
+    const brand = document.createElement("span"); brand.textContent = "LANWATCH · KARTA MASZYNY";
+    const name = document.createElement("h1"); name.textContent = device.hostName || "Maszyna";
+    heading.append(brand, name); root.append(heading);
+    const fields = document.createElement("section"); fields.className = "lw-print-fields";
+    const values = [["Adres IP",device.ip],["Typ",device.category],["Lokalizacja",device.location],["Grupa",device.groupName],["Nr linii",device.lineNumber],["Numerator",device.numerator],["Producent",device.manufacturer],["Model",device.model],["Numer seryjny",device.serialNumber],["Nr inwentarzowy",device.inventoryNumber],["Opis",device.description],["Tagi",(device.tags||[]).join(", ")]];
+    values.forEach(([label,value])=>addPrintField(fields,label,value));
+    root.append(fields);
+    if (device.devicePhotoData) { const photo=document.createElement("img"); photo.className="lw-print-photo"; photo.src=device.devicePhotoData; photo.alt="Zdjęcie maszyny"; root.append(photo); }
+    const qr = document.querySelector("#machine-card-qr-code canvas, #machine-card-qr-code img");
+    if (qr) { const image=document.createElement("img"); image.className="lw-print-qr"; image.src=qr.tagName==="CANVAS"?qr.toDataURL("image/png"):qr.src; image.alt="Zaszyfrowany kod QR"; root.append(image); }
+    window.print();
+  }
+  function printGroupCard(group) {
+    const root = printRoot();
+    const heading=document.createElement("header"); heading.className="lw-print-heading";
+    const brand=document.createElement("span"); brand.textContent="LANWATCH · KARTA GRUPY";
+    const name=document.createElement("h1"); name.textContent=group.relatedName || group.groupName || "Grupa";
+    const count=document.createElement("p"); count.textContent=group.devices.length+" maszyn";
+    heading.append(brand,name,count); root.append(heading);
+    const table=document.createElement("table"); table.className="lw-print-group-table";
+    const thead=document.createElement("thead"), hr=document.createElement("tr");
+    ["Nazwa","Adres IP","Typ","Lokalizacja","Producent / model","Nr seryjny"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.append(th);});
+    thead.append(hr); table.append(thead);
+    const tbody=document.createElement("tbody");
+    group.devices.forEach(device=>{const tr=document.createElement("tr");[device.hostName,device.ip,device.category,device.location,[device.manufacturer,device.model].filter(Boolean).join(" / "),device.serialNumber].forEach(value=>{const td=document.createElement("td");td.textContent=value||"";tr.append(td);});tbody.append(tr);});
+    table.append(tbody); root.append(table); window.print();
+  }
+  window.printLanwatchGroupCard = printGroupCard;
+  $("machine-card-print").addEventListener("click", () => { if (currentDevice) printMachineCard(currentDevice); });
   $("machine-card-download-qr").addEventListener("click", () => {
     const target = $("machine-card-qr-code");
     const canvas = target.querySelector("canvas");
