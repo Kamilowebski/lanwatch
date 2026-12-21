@@ -1,5 +1,12 @@
 # Historia zmian Lanwatch
 
+## 1.25.1 — 2026-12-21
+
+- Uporządkowano checklisty: podstawowe akcje są widoczne, rzadziej używane przeniesiono do menu „Więcej”.
+- Opcje dodatkowe procedury i kroku są domyślnie zwinięte, dzięki czemu edytor jest krótszy i czytelniejszy.
+- Po dodaniu kroku edytor automatycznie przewija do nowego elementu i ustawia na nim fokus.
+
+
 ## 1.25.0 — 2026-12-20
 
 - Kody QR kart maszyn zawierają zaszyfrowaną migawkę danych, chronioną AES-256-GCM; dane nie są wysyłane do sieci.
