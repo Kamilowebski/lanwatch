@@ -1,5 +1,11 @@
 # Historia zmian Lanwatch
 
+## 1.25.4 — 2026-12-21
+
+- Naprawiono dostępność wspólnego klienta API dla niezależnych modułów przeglądarki przez jawne udostępnienie `window.api`.
+- Dodano test regresji sprawdzający eksport klienta API.
+
+
 ## 1.25.3 — 2026-12-21
 
 - Naprawiono niezależny błąd `readPreference is not defined` w module zapisanych widoków. `workspace-tools.js` ma własne bezpieczne helpery preferencji i nie zależy od zakresu `app.js`.
