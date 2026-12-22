@@ -158,7 +158,12 @@
       });
       rows.append(row);
     });
-    $("lanwatch-group-card-dialog").showModal();
+    const dialog = $("lanwatch-group-card-dialog");
+    // Keep the preview at document level. This prevents a malformed/embedded
+    // parent view (for example the scanner panel) from affecting its layout.
+    if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
   }
   window.openLanwatchGroupCard = openGroupCard;
   $("lanwatch-group-card-print").addEventListener("click", () => {

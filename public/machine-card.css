@@ -49,3 +49,6 @@
 .group-card-table-wrap td{overflow-wrap:anywhere}
 @media(max-width:680px){.device-details-dialog{width:calc(100vw - 18px);max-width:none}.device-details-dialog .machine-card-hero{grid-template-columns:76px minmax(0,1fr);}.lanwatch-group-card-dialog{width:calc(100vw - 18px)}.group-card-preview{padding:12px}}
 @media print{.lanwatch-group-card-dialog{display:none!important}}
+
+/* Group card preview is always a top-level modal, never part of a view panel. */
+#lanwatch-group-card-dialog{position:fixed;inset:0;margin:auto;max-height:min(88vh,900px);overflow:auto;z-index:1000}#lanwatch-group-card-dialog[open]{display:block}#lanwatch-group-card-dialog::backdrop{background:rgba(8,15,28,.62)}

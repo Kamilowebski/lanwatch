@@ -1,5 +1,10 @@
 # Historia zmian Lanwatch
 
+## 1.26.2 — 2026-12-22
+
+- Poprawiono otwieranie podglądu karty grupy: okno jest przenoszone na poziom dokumentu, poza panele widoków, i wyświetlane jako modal.
+
+
 ## 1.26.0 — 2026-12-22
 
 - Uproszczono interfejs Checklist: główne akcje pozostają widoczne, a operacje administracyjne przeniesiono do menu.
