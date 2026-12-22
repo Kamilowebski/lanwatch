@@ -1,5 +1,13 @@
 # Historia zmian Lanwatch
 
+## 1.26.0 — 2026-12-22
+
+- Uproszczono interfejs Checklist: główne akcje pozostają widoczne, a operacje administracyjne przeniesiono do menu.
+- Przebudowano LAN Scanner: podstawowe skanowanie sieci jest na pierwszym planie, a konfiguracja, skanowanie pojedynczego IP i historia są zwijane.
+- Zmieniono etykietę akcji szczegółów urządzenia na „Karta maszyny”.
+- Dodano przycisk „Karta grupy” w wierszach grup, z wydrukiem zbiorczego zestawienia maszyn.
+
+
 ## 1.25.0 — 2026-12-20
 
 - Kody QR kart maszyn zawierają zaszyfrowaną migawkę danych, chronioną AES-256-GCM; dane nie są wysyłane do sieci.
