@@ -1359,7 +1359,7 @@ function renderGroupSummaryRow(group) {
   groupCard.type = "button";
   groupCard.textContent = "Karta grupy";
   groupCard.setAttribute("aria-label", `Drukuj kartę grupy ${group.relatedName || group.groupName}`);
-  groupCard.addEventListener("click", () => window.printLanwatchGroupCard?.({ groupName: group.groupName, relatedName: group.relatedName, devices: group.devices }));
+  groupCard.addEventListener("click", () => window.openLanwatchGroupCard?.({ groupName: group.groupName, relatedName: group.relatedName, devices: group.devices }));
   actionsCell.append(groupCard, toggle);
   row.append(actionsCell);
   fixInventoryRowHeight(row);

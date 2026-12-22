@@ -139,7 +139,31 @@
     group.devices.forEach(device=>{const tr=document.createElement("tr");[device.hostName,device.ip,device.category,device.location,[device.manufacturer,device.model].filter(Boolean).join(" / "),device.serialNumber].forEach(value=>{const td=document.createElement("td");td.textContent=value||"";tr.append(td);});tbody.append(tr);});
     table.append(tbody); root.append(table); window.print();
   }
-  window.printLanwatchGroupCard = printGroupCard;
+  let currentGroupCard = null;
+  function openGroupCard(group) {
+    currentGroupCard = { ...group, devices: [...(group.devices || [])] };
+    const title = group.relatedName || group.groupName || "Grupa";
+    $("lanwatch-group-card-title").textContent = "Karta grupy";
+    $("lanwatch-group-card-name").textContent = title;
+    $("lanwatch-group-card-count").textContent = currentGroupCard.devices.length + " maszyn w grupie";
+    $("lanwatch-group-card-total").textContent = currentGroupCard.devices.length + " urządzeń";
+    const rows = $("lanwatch-group-card-rows");
+    rows.replaceChildren();
+    currentGroupCard.devices.forEach(device => {
+      const row = document.createElement("tr");
+      [device.hostName,device.ip,device.category,device.location,[device.manufacturer,device.model].filter(Boolean).join(" / "),device.serialNumber].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value || "—";
+        row.append(cell);
+      });
+      rows.append(row);
+    });
+    $("lanwatch-group-card-dialog").showModal();
+  }
+  window.openLanwatchGroupCard = openGroupCard;
+  $("lanwatch-group-card-print").addEventListener("click", () => {
+    if (currentGroupCard) printGroupCard(currentGroupCard);
+  });
   $("machine-card-print").addEventListener("click", () => { if (currentDevice) printMachineCard(currentDevice); });
   $("machine-card-download-qr").addEventListener("click", () => {
     const target = $("machine-card-qr-code");

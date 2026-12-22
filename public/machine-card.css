@@ -33,3 +33,19 @@
 .machine-card-pairing canvas,.machine-card-pairing img{display:block;max-width:100%;height:auto}
 @media(max-width:620px){.machine-card-pairing{grid-template-columns:1fr}.machine-card-pairing>div:nth-child(2){justify-self:start}}
 @media print{.machine-card-pairing{display:none!important}}
+
+/* Karta maszyny: szerszy dialog i pełne łamanie długich nazw hostów. */
+.device-details-dialog{width:min(1120px,calc(100vw - 36px));max-width:1120px}
+.device-details-dialog .machine-card-hero{grid-template-columns:112px minmax(0,1fr) 156px}
+.machine-card-identity{min-width:0;max-width:none}
+.machine-card-identity h3{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;line-height:1.2}
+.lanwatch-group-card-dialog{width:min(1180px,calc(100vw - 32px));max-width:1180px}
+.group-card-preview{padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface-muted);overflow:hidden}
+.group-card-preview-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.group-card-preview-heading h3{margin:0;font-size:clamp(20px,3vw,28px);overflow-wrap:anywhere}
+.group-card-preview-heading>span{white-space:nowrap;padding:6px 10px;border-radius:20px;background:var(--surface);font-size:12px;font-weight:700}
+.group-card-table-wrap{max-height:55vh;overflow:auto}
+.group-card-table-wrap table{min-width:760px}
+.group-card-table-wrap td{overflow-wrap:anywhere}
+@media(max-width:680px){.device-details-dialog{width:calc(100vw - 18px);max-width:none}.device-details-dialog .machine-card-hero{grid-template-columns:76px minmax(0,1fr);}.lanwatch-group-card-dialog{width:calc(100vw - 18px)}.group-card-preview{padding:12px}}
+@media print{.lanwatch-group-card-dialog{display:none!important}}

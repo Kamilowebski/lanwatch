@@ -509,6 +509,18 @@
       </div>
     </dialog>
 
+    <dialog class="app-dialog lanwatch-group-card-dialog" id="lanwatch-group-card-dialog">
+      <div class="dialog-header">
+        <div><p class="eyebrow">LANWATCH · KARTA GRUPY</p><h2 id="lanwatch-group-card-title">Karta grupy</h2><p id="lanwatch-group-card-count" class="history-caption"></p></div>
+        <button class="icon-button" type="button" data-close="lanwatch-group-card-dialog" aria-label="Zamknij kartę grupy">×</button>
+      </div>
+      <div class="group-card-preview">
+        <div class="group-card-preview-heading"><div><p class="eyebrow">ZESTAWIENIE URZĄDZEŃ</p><h3 id="lanwatch-group-card-name"></h3></div><span id="lanwatch-group-card-total"></span></div>
+        <div class="history-table-wrap group-card-table-wrap"><table class="history-table"><thead><tr><th>Nazwa maszyny</th><th>Adres IP</th><th>Typ</th><th>Lokalizacja</th><th>Producent / model</th><th>Nr seryjny</th></tr></thead><tbody id="lanwatch-group-card-rows"></tbody></table></div>
+      </div>
+      <div class="dialog-actions"><button class="btn btn-outline-secondary" type="button" data-close="lanwatch-group-card-dialog">Zamknij</button><button class="btn btn-primary" type="button" id="lanwatch-group-card-print">Drukuj / Zapisz PDF</button></div>
+    </dialog>
+
     <dialog class="app-dialog" id="device-journal-dialog"><div class="dialog-header"><h2 id="journal-title">Dziennik prac</h2><button type="button" class="icon-button" data-close="device-journal-dialog" aria-label="Zamknij dziennik">×</button></div><div class="settings-form"><form id="journal-tags-form"><label>Tagi maszyny<input class="form-control" id="journal-tags"></label><button type="submit" class="monitor-action">Zapisz tagi</button></form><form id="journal-form"><label>Nowy wpis<textarea class="form-control" id="journal-body" maxlength="5000" required rows="3"></textarea></label><button type="submit" class="monitor-action">Dodaj wpis</button></form><p id="journal-status" role="status"></p><ol id="journal-list"></ol><button type="button" class="monitor-action" id="journal-more" hidden>Starsze wpisy</button></div></dialog>
     <dialog class="app-dialog" id="machine-events-dialog"><div class="dialog-header"><h2 id="machine-events-title">Zdarzenia maszyny</h2><button type="button" class="icon-button" data-close="machine-events-dialog" aria-label="Zamknij zdarzenia">×</button></div><div class="machine-events-body"><p id="machine-events-message" role="status"></p><ol id="machine-events-list"></ol><button type="button" class="monitor-action" id="machine-events-more" hidden>Starsze zdarzenia</button></div></dialog>
     <dialog class="app-dialog monitor-report-dialog" id="monitor-report-dialog">
