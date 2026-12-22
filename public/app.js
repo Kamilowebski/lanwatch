@@ -959,7 +959,7 @@ async function openDeviceDetails(device) {
     } catch (error) { notify(error.message, "danger"); }
     finally { visibilityButton.disabled = false; }
   };
-  elements.deviceDetailsTitle.textContent = "Karta urządzenia";
+  elements.deviceDetailsTitle.textContent = "Karta maszyny";
   elements.deviceDetailsList.replaceChildren();
   const devicesById = new Map(devices.map((item) => [item.id, item]));
   const detailValues = [
@@ -1207,7 +1207,7 @@ function renderDeviceRow(device, isGroupMember = false) {
   menu.addEventListener("toggle", () => more.setAttribute("aria-expanded",String(menu.matches(":popover-open"))));
   menu.addEventListener("click", event => { if (event.target.closest("button")) close(); });
   const details = document.createElement("button");
-  details.type = "button"; details.className = "inventory-details"; details.textContent = "Szczegóły";
+  details.type = "button"; details.className = "inventory-details"; details.textContent = "Karta maszyny";
   details.addEventListener("click", () => openDeviceDetails(device));
   menu.prepend(details);
   details.className = "row-action";
@@ -1354,7 +1354,13 @@ function renderGroupSummaryRow(group) {
     checking.textContent = "Pingowanie…";
     hostCell.append(checking);
   }
-  actionsCell.append(toggle);
+  const groupCard = document.createElement("button");
+  groupCard.className = "row-action group-card-action";
+  groupCard.type = "button";
+  groupCard.textContent = "Karta grupy";
+  groupCard.setAttribute("aria-label", `Drukuj kartę grupy ${group.relatedName || group.groupName}`);
+  groupCard.addEventListener("click", () => window.printLanwatchGroupCard?.({ groupName: group.groupName, relatedName: group.relatedName, devices: group.devices }));
+  actionsCell.append(groupCard, toggle);
   row.append(actionsCell);
   fixInventoryRowHeight(row);
   return row;
