@@ -179,58 +179,37 @@
         </section>
 
         <section class="view-panel d-none" id="lan-scanner-view">
-          <section class="welcome-row"><div><p class="eyebrow">DIAGNOSTYKA I ODKRYWANIE</p><h1>LAN Scanner</h1><p class="page-subtitle">Wykrywanie urządzeń, rozpoznawanie nazw i kontrolowane skanowanie portów w zatwierdzonych podsieciach.</p></div></section>
-          <div class="ls-warning"><strong>Bezpieczny zakres pracy.</strong> Skaner działa lokalnie na tym komputerze. Skanowanie jest możliwe wyłącznie w jawnie zatwierdzonych prywatnych podsieciach IPv4. Wykluczone adresy są pomijane. Nie używaj bez zgody administratora sieci.</div>
-          <div class="ls-layout" style="margin-top:18px">
-            <section class="ls-card">
-              <h2>Zakresy i wykluczenia</h2><p>Najpierw dodaj wyłącznie sieci, które masz zgodę diagnozować. Puste zatwierdzone zakresy oznaczają całkowitą blokadę skanowania.</p>
-              <div class="ls-form-grid">
-                <label class="ls-field ls-span-2">Zatwierdzone podsieci IPv4 (CIDR, jedna na linię)<textarea class="form-control" id="ls-allowed" placeholder="192.168.10.0/24&#10;10.20.0.0/24"></textarea></label>
-                <label class="ls-field ls-span-2">Wykluczone adresy lub podsieci (kanarki, urządzenia wrażliwe)<textarea class="form-control" id="ls-exclusions" placeholder="192.168.10.15&#10;192.168.10.80/28"></textarea></label>
-              </div>
-              <div class="ls-actions"><button type="button" class="monitor-action monitor-action-primary" id="ls-save-config">Zapisz konfigurację</button></div>
-            </section>
-            <section class="ls-card">
-              <h2>Skanowanie sieci</h2><p>Wykrywanie ICMP, otwartych portów i nazw DNS PTR. Rozpoznawanie nazw może wydłużyć skan.</p>
-              <form id="ls-network-form" class="ls-form-grid">
-                <label class="ls-field ls-span-2">Podsieć CIDR<input class="form-control" id="ls-cidr" placeholder="192.168.10.0/24"></label>
-                <div class="ls-field"><label for="ls-start-ip">albo adres początkowy</label><input class="form-control" id="ls-start-ip" placeholder="192.168.10.1"></div>
-                <div class="ls-field"><label for="ls-end-ip">adres końcowy</label><input class="form-control" id="ls-end-ip" placeholder="192.168.10.254"></div>
-                <label class="ls-field ls-span-2">Porty TCP do sprawdzenia<textarea class="form-control" id="ls-network-ports">22,23,53,80,135,139,443,445,515,631,3389,5900,8080,9100</textarea></label>
-                <label class="ls-field">Timeout (ms)<select class="form-select" id="ls-timeout"><option value="500">500</option><option value="900" selected>900</option><option value="1500">1500</option><option value="2500">2500</option></select></label>
+          <section class="welcome-row"><div><p class="eyebrow">DIAGNOSTYKA I ODKRYWANIE</p><h1>LAN Scanner</h1><p class="page-subtitle">Szybkie wykrywanie urządzeń i sprawdzanie portów w zatwierdzonych sieciach.</p></div></section>
+          <div class="ls-warning"><strong>Skanuj tylko zatwierdzone podsieci.</strong> Skaner działa lokalnie. Wykluczone adresy (w tym kanarki) są pomijane. Nie używaj bez zgody administratora sieci.</div>
+          <section class="ls-card ls-primary-scan"><div class="ls-section-head"><div><h2>Skanowanie sieci</h2><p>Podaj podsieć albo zakres IPv4. Skaner wykryje hosty, nazwy i wybrane porty TCP.</p></div></div>
+            <form id="ls-network-form" class="ls-form-grid">
+              <label class="ls-field ls-span-2">Podsieć CIDR<input class="form-control" id="ls-cidr" placeholder="np. 192.168.10.0/24"></label>
+              <div class="ls-field"><label for="ls-start-ip">Adres początkowy</label><input class="form-control" id="ls-start-ip" placeholder="192.168.10.1"></div>
+              <div class="ls-field"><label for="ls-end-ip">Adres końcowy</label><input class="form-control" id="ls-end-ip" placeholder="192.168.10.254"></div>
+              <details class="ls-advanced ls-span-2"><summary>Opcje zaawansowane skanowania</summary><div class="ls-form-grid">
+                <label class="ls-field ls-span-2">Porty TCP<textarea class="form-control" id="ls-network-ports">22,23,53,80,135,139,443,445,515,631,3389,5900,8080,9100</textarea></label>
+                <label class="ls-field">Timeout<select class="form-select" id="ls-timeout"><option value="500">500 ms</option><option value="900" selected>900 ms</option><option value="1500">1500 ms</option><option value="2500">2500 ms</option></select></label>
                 <label class="ls-field">Równoległe adresy<select class="form-select" id="ls-concurrency"><option>8</option><option selected>24</option><option>48</option></select></label>
-                <label class="ls-field ls-span-2"><span><input type="checkbox" id="ls-resolve-names" checked> Próbuj rozpoznawać nazwy DNS (PTR)</span></label>
-                <div class="ls-actions ls-span-2"><button type="submit" class="monitor-action monitor-action-primary">Rozpocznij skanowanie sieci</button></div>
-              </form>
-            </section>
-            <section class="ls-card">
-              <h2>Skanowanie portów pojedynczego IP</h2><p>Sprawdź wybrane porty TCP na konkretnym urządzeniu z zatwierdzonej podsieci.</p>
-              <form id="ls-port-form" class="ls-form-grid">
-                <label class="ls-field ls-span-2">Adres IPv4<input class="form-control" id="ls-port-ip" placeholder="192.168.10.50" required></label>
-                <label class="ls-field ls-span-2">Porty / zakresy<textarea class="form-control" id="ls-port-list" required placeholder="22,80,443,3389 albo 1-1024"></textarea></label>
-                <label class="ls-field">Timeout (ms)<select class="form-select" id="ls-port-timeout"><option value="500">500</option><option value="900" selected>900</option><option value="2000">2000</option><option value="5000">5000</option></select></label>
-                <div class="ls-actions ls-span-2"><button type="submit" class="monitor-action monitor-action-primary">Skanuj porty</button></div>
-              </form>
-            </section>
-            <section class="ls-card">
-              <div class="ls-section-head"><h2>Postęp skanowania</h2><button class="monitor-action" id="ls-stop" type="button" hidden>Zatrzymaj</button></div>
-              <div id="ls-progress-wrap" hidden><div class="ls-progress"><div id="ls-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div><div class="ls-progress-label" id="ls-progress-label">0 / 0</div></div>
-              <p class="ls-message" id="ls-message" role="status"></p><p id="ls-network-summary" class="page-subtitle"></p>
-            </section>
-          </div>
-          <section class="ls-card" style="margin-top:18px">
-            <div class="ls-section-head"><h2>Wykryte urządzenia</h2><span id="ls-results-count" class="text-muted">0 urządzeń</span></div>
-            <div class="ls-actions" style="margin:0 0 12px"><button type="button" class="monitor-action" id="ls-add-selected">Dodaj zaznaczone</button></div>
-            <div class="ls-table-wrap"><table class="ls-table"><thead><tr><th></th><th>IPv4</th><th>Nazwa</th><th>ICMP</th><th>Otwarte porty TCP</th><th>Inwentarz</th><th>Akcje</th></tr></thead><tbody id="ls-results"><tr><td colspan="6" class="text-muted">Uruchom skanowanie, aby zobaczyć wykryte urządzenia.</td></tr></tbody></table></div>
+                <label class="ls-field ls-span-2"><span><input type="checkbox" id="ls-resolve-names" checked> Rozpoznawaj nazwy DNS (PTR)</span></label>
+              </div></details>
+              <div class="ls-actions ls-span-2"><button type="submit" class="monitor-action monitor-action-primary">▶ Rozpocznij skanowanie</button><button class="monitor-action" id="ls-stop" type="button" hidden>Zatrzymaj</button></div>
+            </form>
+            <div id="ls-progress-wrap" hidden><div class="ls-progress"><div id="ls-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div><div class="ls-progress-label" id="ls-progress-label">0 / 0</div></div>
+            <p class="ls-message" id="ls-message" role="status"></p><p id="ls-network-summary" class="page-subtitle"></p>
           </section>
-          <section class="ls-card" style="margin-top:18px">
-            <div class="ls-section-head"><h2>Wyniki skanowania portów</h2></div><p id="ls-port-summary" class="page-subtitle"></p>
-            <div class="ls-table-wrap"><table class="ls-table"><thead><tr><th>Port TCP</th><th>Stan</th></tr></thead><tbody id="ls-port-results"><tr><td colspan="2" class="text-muted">Brak wyników.</td></tr></tbody></table></div>
-          </section>
-          <section class="ls-card" style="margin-top:18px">
-            <div class="ls-section-head"><h2>Historia skanowań</h2></div>
-            <div class="ls-table-wrap"><table class="ls-table"><thead><tr><th>Data</th><th>Rodzaj</th><th>Status</th><th>Znalezione / otwarte</th><th>Sprawdzone</th></tr></thead><tbody id="ls-history"><tr><td colspan="5" class="text-muted">Brak zapisanych skanowań.</td></tr></tbody></table></div>
-          </section>
+          <details class="ls-advanced ls-config-panel"><summary>Konfiguracja zakresów i wykluczeń</summary><section class="ls-card"><p>Dodaj wyłącznie sieci, które masz zgodę diagnozować. Bez zatwierdzonych zakresów skanowanie jest zablokowane.</p><div class="ls-form-grid">
+            <label class="ls-field ls-span-2">Zatwierdzone podsieci IPv4 (CIDR, jedna na linię)<textarea class="form-control" id="ls-allowed" placeholder="192.168.10.0/24&#10;10.20.0.0/24"></textarea></label>
+            <label class="ls-field ls-span-2">Wykluczone adresy lub podsieci (kanarki, urządzenia wrażliwe)<textarea class="form-control" id="ls-exclusions" placeholder="192.168.10.15&#10;192.168.10.80/28"></textarea></label>
+          </div><div class="ls-actions"><button type="button" class="monitor-action monitor-action-primary" id="ls-save-config">Zapisz konfigurację</button></div></section></details>
+          <details class="ls-advanced ls-port-panel"><summary>Skanowanie portów pojedynczego IP</summary><section class="ls-card"><p>Sprawdź wybrane porty TCP na konkretnym urządzeniu z zatwierdzonej podsieci.</p><form id="ls-port-form" class="ls-form-grid">
+            <label class="ls-field ls-span-2">Adres IPv4<input class="form-control" id="ls-port-ip" placeholder="192.168.10.50" required></label>
+            <label class="ls-field ls-span-2">Porty / zakresy<textarea class="form-control" id="ls-port-list" required placeholder="22,80,443,3389 albo 1-1024"></textarea></label>
+            <label class="ls-field">Timeout<select class="form-select" id="ls-port-timeout"><option value="500">500 ms</option><option value="900" selected>900 ms</option><option value="2000">2000 ms</option><option value="5000">5000 ms</option></select></label>
+            <div class="ls-actions ls-span-2"><button type="submit" class="monitor-action monitor-action-primary">Skanuj porty</button></div>
+          </form><p id="ls-port-summary" class="page-subtitle"></p><div class="ls-table-wrap"><table class="ls-table"><thead><tr><th>Port TCP</th><th>Stan</th></tr></thead><tbody id="ls-port-results"><tr><td colspan="2" class="text-muted">Brak wyników.</td></tr></tbody></table></div></section></details>
+          <section class="ls-card" style="margin-top:18px"><div class="ls-section-head"><h2>Wykryte urządzenia</h2><span id="ls-results-count" class="text-muted">0 urządzeń</span></div><div class="ls-actions" style="margin:0 0 12px"><button type="button" class="monitor-action" id="ls-add-selected">Dodaj zaznaczone</button></div>
+            <div class="ls-table-wrap"><table class="ls-table"><thead><tr><th></th><th>IPv4</th><th>Nazwa</th><th>ICMP</th><th>Otwarte porty TCP</th><th>Inwentarz</th><th>Akcje</th></tr></thead><tbody id="ls-results"><tr><td colspan="7" class="text-muted">Uruchom skanowanie, aby zobaczyć wykryte urządzenia.</td></tr></tbody></table></div></section>
+          <details class="ls-advanced ls-history-panel"><summary>Historia skanowań</summary><section class="ls-card"><div class="ls-table-wrap"><table class="ls-table"><thead><tr><th>Data</th><th>Rodzaj</th><th>Status</th><th>Znalezione / otwarte</th><th>Sprawdzone</th></tr></thead><tbody id="ls-history"><tr><td colspan="5" class="text-muted">Brak zapisanych skanowań.</td></tr></tbody></table></div></section></details>
         </section>
 
         <section class="view-panel d-none" id="snippets-view">
@@ -243,7 +222,7 @@
         </section>
 
         <section class="view-panel d-none" id="checklists-view">
-          <section class="welcome-row"><div><p class="eyebrow">PROCEDURY I INSTRUKCJE</p><h1>Checklisty</h1><p class="page-subtitle">Biblioteka procedur, równoległe realizacje i historia prac.</p></div><div class="cl-header-actions"><button type="button" class="monitor-action" id="cl-manage-categories">Kategorie</button><button type="button" class="monitor-action" id="cl-import">Import JSON</button><input type="file" id="cl-import-file" accept="application/json,.json" hidden><button type="button" class="monitor-action" id="cl-export">Eksport JSON</button><button type="button" class="monitor-action monitor-action-primary" id="cl-add">＋ Nowa checklista</button></div></section>
+          <section class="welcome-row"><div><p class="eyebrow">PROCEDURY I INSTRUKCJE</p><h1>Checklisty</h1><p class="page-subtitle">Biblioteka procedur, równoległe realizacje i historia prac.</p></div><div class="cl-header-actions"><button type="button" class="monitor-action monitor-action-primary" id="cl-add">＋ Nowa checklista</button><details class="cl-toolbar-menu"><summary>Więcej</summary><div><button type="button" class="monitor-action" id="cl-manage-categories">Kategorie</button><button type="button" class="monitor-action" id="cl-import">Import JSON</button><input type="file" id="cl-import-file" accept="application/json,.json" hidden><button type="button" class="monitor-action" id="cl-export">Eksport JSON</button></div></details></div></section>
           <div class="cl-workspace">
             <nav class="cl-tabs" aria-label="Obszary checklist"><button type="button" class="cl-tab active" data-cl-tab="library">Zbiór <span id="cl-library-count">0</span></button><button type="button" class="cl-tab" data-cl-tab="runs">Wykonywanie <span id="cl-runs-count">0</span></button><button type="button" class="cl-tab" data-cl-tab="history">Historia</button></nav>
             <section id="cl-library-panel" class="cl-panel"><div class="cl-layout"><aside class="cl-sidebar"><div class="cl-side-head"><h2>Zbiór procedur</h2><p id="cl-count">Wczytywanie…</p><input id="cl-search" class="form-control" type="search" placeholder="Szukaj instrukcji…" aria-label="Szukaj checklist"><select id="cl-category-filter" class="form-select mt-2" aria-label="Filtr kategorii"><option value="">Wszystkie kategorie</option></select><div class="cl-library-controls"><select id="cl-sort" class="form-select" aria-label="Sortowanie"><option value="recent">Ostatnio aktualizowane</option><option value="name">Nazwa A–Z</option><option value="oldest">Najstarsze</option><option value="used">Najczęściej używane</option></select><select id="cl-layout-mode" class="form-select" aria-label="Układ biblioteki"><option value="list">Lista</option><option value="grid">Kafelki</option></select></div><label class="cl-archived-toggle"><input id="cl-show-archived" type="checkbox"> Pokaż archiwum</label></div><div id="cl-list"></div></aside><section id="cl-detail" class="cl-detail"><div class="cl-empty"><span>☷</span><h2>Wybierz procedurę</h2><p>Otwórz instrukcję lub utwórz nową.</p></div></section></div></section>
@@ -483,8 +462,8 @@
     <dialog class="app-dialog device-details-dialog" id="device-details-dialog">
       <div class="dialog-header">
         <div>
-          <p class="eyebrow">KARTA URZĄDZENIA</p>
-          <h2 id="device-details-title"></h2>
+          <p class="eyebrow">KARTA MASZYNY</p>
+          <h2 id="device-details-title">Karta maszyny</h2>
         </div>
         <button class="icon-button" type="button" data-close="device-details-dialog" aria-label="Zamknij">×</button>
       </div>
