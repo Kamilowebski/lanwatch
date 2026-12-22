@@ -52,3 +52,18 @@
 
 /* Group card preview is always a top-level modal, never part of a view panel. */
 #lanwatch-group-card-dialog{position:fixed;inset:0;margin:auto;max-height:min(88vh,900px);overflow:auto;z-index:1000}#lanwatch-group-card-dialog[open]{display:block}#lanwatch-group-card-dialog::backdrop{background:rgba(8,15,28,.62)}
+
+/* Dedicated print surface: show only the generated card, never app panels/dialogs. */
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body.lanwatch-printing *{visibility:hidden!important}
+  body.lanwatch-printing #lanwatch-print-root,
+  body.lanwatch-printing #lanwatch-print-root *{visibility:visible!important}
+  body.lanwatch-printing #lanwatch-print-root{display:block!important;position:absolute!important;inset:0 auto auto 0!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important;color:#172630!important;z-index:2147483647!important}
+  body.lanwatch-printing #lanwatch-print-root .lw-print-heading{margin:0 0 16px!important;break-after:avoid-page}
+  body.lanwatch-printing #lanwatch-print-root .lw-print-group-table{width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;font-size:9pt!important}
+  body.lanwatch-printing #lanwatch-print-root .lw-print-group-table th,
+  body.lanwatch-printing #lanwatch-print-root .lw-print-group-table td{border:1px solid #aeb8c1!important;padding:6px!important;text-align:left!important;vertical-align:top!important;overflow-wrap:anywhere!important}
+  body.lanwatch-printing #lanwatch-print-root .lw-print-group-table thead{display:table-header-group!important}
+  body.lanwatch-printing #lanwatch-print-root .lw-print-group-table tr{break-inside:avoid!important;page-break-inside:avoid!important}
+}

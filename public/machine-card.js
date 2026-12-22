@@ -102,6 +102,17 @@
     root.replaceChildren();
     return root;
   }
+  function startLanwatchPrint() {
+    document.body.classList.add("lanwatch-printing");
+    const cleanup = () => {
+      document.body.classList.remove("lanwatch-printing");
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    window.print();
+    // Some embedded Chromium builds do not dispatch afterprint reliably.
+    window.setTimeout(cleanup, 1500);
+  }
   function addPrintField(parent, label, value) {
     if (value == null || String(value).trim() === "") return;
     const item = document.createElement("div"); item.className = "lw-print-field";
@@ -122,7 +133,7 @@
     if (device.devicePhotoData) { const photo=document.createElement("img"); photo.className="lw-print-photo"; photo.src=device.devicePhotoData; photo.alt="Zdjęcie maszyny"; root.append(photo); }
     const qr = document.querySelector("#machine-card-qr-code canvas, #machine-card-qr-code img");
     if (qr) { const image=document.createElement("img"); image.className="lw-print-qr"; image.src=qr.tagName==="CANVAS"?qr.toDataURL("image/png"):qr.src; image.alt="Zaszyfrowany kod QR"; root.append(image); }
-    window.print();
+    startLanwatchPrint();
   }
   function printGroupCard(group) {
     const root = printRoot();
@@ -137,7 +148,7 @@
     thead.append(hr); table.append(thead);
     const tbody=document.createElement("tbody");
     group.devices.forEach(device=>{const tr=document.createElement("tr");[device.hostName,device.ip,device.category,device.location,[device.manufacturer,device.model].filter(Boolean).join(" / "),device.serialNumber].forEach(value=>{const td=document.createElement("td");td.textContent=value||"";tr.append(td);});tbody.append(tr);});
-    table.append(tbody); root.append(table); window.print();
+    table.append(tbody); root.append(table); startLanwatchPrint();
   }
   let currentGroupCard = null;
   function openGroupCard(group) {

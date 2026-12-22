@@ -1,6 +1,6 @@
 {
   "name": "lanwatch",
-  "version": "1.26.2",
+  "version": "1.26.3",
   "private": true,
   "description": "Ewidencja maszyn w lokalnej sieci",
   "scripts": {
